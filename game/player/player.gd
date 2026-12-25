@@ -102,7 +102,8 @@ func tick(dt: float) -> void:
 	if walk > 0.001:
 		dir = Vector3(-sin(yaw), 0, -cos(yaw)) * (-1.0 if backwards else 1.0)
 		if raised and going: dir = Vector3(-sin(cam_yaw + atan2(-push.x, push.y)), 0, -cos(cam_yaw + atan2(-push.x, push.y)))
-	velocity = dir * walk_speed * rate * ease_w(walk); velocity.y = 0.0; var before := global_position; move_and_slide(); global_position.y = 0.0
+	velocity = dir * walk_speed * rate * ease_w(walk); velocity.y = 0.0; var before := global_position
+	var real := get_physics_process_delta_time() if Engine.is_in_physics_frame() else get_process_delta_time(); var speed := velocity; velocity *= dt / maxf(real, 0.0001); move_and_slide(); velocity = speed; global_position.y = 0.0      # the engine moves by its own clock; the legs go by ours
 	if walk > 0.3 and dt > 0.0:      # leaning on a wall is not walking
 		var got := (global_position - before).length() / dt
 		if got < velocity.length() * 0.35 or (before + dir * walk_speed * dt).distance_to(global_position) > walk_speed * rate * dt * 1.2: walk = move_toward(walk, minf(walk, 0.12), dt * 6.5)

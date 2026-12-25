@@ -1,0 +1,19 @@
+STASIUN WARINGIN TUA  -  versi uji 0.1
+
+Cara main
+1. Klik kanan berkas zip, pilih "Extract All", lalu buka foldernya. Jangan dijalankan dari dalam zip.
+2. Buka StasiunWaringinTua.exe. Berkas .pck harus tetap satu folder dengannya.
+3. Kalau muncul "Windows protected your PC": klik "More info" lalu "Run anyway".
+   Peringatan itu muncul karena game ini belum punya sertifikat penerbit.
+
+Kontrol
+W A S D      jalan
+Mouse        melihat dan mengarahkan senter
+F            senter (atau klik kanan)
+Shift        jalan lebih cepat
+Esc          menu: kualitas gambar, mouse, volume
+F3           tampilkan atau sembunyikan FPS
+Gamepad juga bisa dipakai.
+
+Butuh Windows 10/11 64-bit dan kartu grafis yang mendukung Vulkan.
+Pertama kali dibuka bisa lebih lama karena shader disiapkan.
