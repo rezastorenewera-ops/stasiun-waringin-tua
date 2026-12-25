@@ -1,6 +1,6 @@
 # Stasiun Waringin Tua
 
-> **Status:** the project is being turned into a horror game for Windows PC, in `game/` (see [The game](#the-game)). It keeps the film's
+> **Status:** the project is being turned into a horror game for PC (Linux first, Windows later), in `game/` (see [The game](#the-game)). It keeps the film's
 > full picture quality; an Android version was set aside because a phone would need a lighter picture. The rest of this page describes
 > the film it started from.
 
@@ -34,7 +34,7 @@ lighting, cloth and walk. Open `game/` in Godot 4.8 and press Play. **WASD** wal
     python3 blender/g05_export.py && python3 blender/g06_sound.py      # buffers and sounds
     tools/game_assets.sh && tools/build_game.sh                        # the film's textures, then the scenes
     godot --headless --path game -- walkbot                            # checks; exits with 1 if one fails
-    tools/export_game.sh Windows OUTDIR
+    tools/export_game.sh Linux OUTDIR
 
 **The game's frame rate on a real graphics card has not been measured yet.**
 

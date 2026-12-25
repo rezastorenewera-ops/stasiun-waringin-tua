@@ -1,0 +1,31 @@
+STASIUN WARINGIN TUA  -  versi uji 0.1.1 (Linux 64-bit)
+
+Cara main
+  tar xzf StasiunWaringinTua_v0.1.1_Linux.tar.gz
+  cd StasiunWaringinTua
+  ./StasiunWaringinTua.x86_64
+
+Berkas .pck harus tetap satu folder dengan programnya.
+
+Butuh driver Vulkan. Di Arch Linux:
+  AMD      sudo pacman -S vulkan-radeon
+  Intel    sudo pacman -S vulkan-intel
+  NVIDIA   sudo pacman -S nvidia-utils
+Untuk memeriksa: sudo pacman -S vulkan-tools, lalu vulkaninfo --summary
+Nama kartu grafismu harus muncul di sana, bukan hanya "llvmpipe".
+
+Laptop dengan dua kartu grafis: game memilih yang kencang sendiri. Kalau nama di
+pojok kiri atas layar salah, coba:
+  ./StasiunWaringinTua.x86_64 --gpu-index 1
+
+Kontrol
+  W A S D      jalan
+  Mouse        melihat dan mengarahkan senter
+  F            senter (atau klik kanan)
+  Shift        jalan lebih cepat
+  Esc          menu: kualitas gambar, mouse, volume
+  F3           tampilkan atau sembunyikan FPS
+Gamepad juga bisa dipakai.
+
+Pertama kali dibuka bisa lebih lama karena shader disiapkan.
+Pengaturan dan log ada di ~/.local/share/godot/app_userdata/Stasiun Waringin Tua/

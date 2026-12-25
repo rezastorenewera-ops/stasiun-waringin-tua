@@ -19,7 +19,7 @@ static func write() -> void:
 static func apply(root: Window, station: Node3D) -> void:
 	# FSR 2 also supplies the anti-aliasing: at scale 1.0 every pixel is drawn, and it only gathers them over time
 	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2; root.scaling_3d_scale = [1.0, 0.77, 0.59][quality]; root.fsr_sharpness = 0.6; root.use_debanding = true
-	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_HIGH, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_LOW][quality])
+	# the softness of the shadows is fixed in project.godot: changing it rebuilds every shader and the picture stands still meanwhile
 	root.positional_shadow_atlas_size = [8192, 8192, 4096][quality]
 	RenderingServer.environment_set_ssao_quality([RenderingServer.ENV_SSAO_QUALITY_HIGH, RenderingServer.ENV_SSAO_QUALITY_MEDIUM, RenderingServer.ENV_SSAO_QUALITY_LOW][quality], true, 0.5, 2, 50, 300)
 	RenderingServer.environment_set_ssil_quality([RenderingServer.ENV_SSIL_QUALITY_MEDIUM, RenderingServer.ENV_SSIL_QUALITY_LOW, RenderingServer.ENV_SSIL_QUALITY_VERY_LOW][quality], true, 0.5, 4, 50, 300)

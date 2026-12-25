@@ -36,7 +36,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif state == PLAY and e.is_action_pressed("senter"): player.toggle_torch()
 func _process(dt: float) -> void:
 	if auto: return
-	dt = minf(dt, 0.1)
+	hud.count(dt); dt = minf(dt, 0.1)
 	if state == PLAY:
 		var stick := Vector2(Input.get_axis("lihat_kiri", "lihat_kanan"), Input.get_axis("lihat_atas", "lihat_bawah")); look += stick * stick.length() * dt * Vector2(2.6, 1.8); player.wish = Input.get_vector("kiri", "kanan", "mundur", "maju"); player.brisk = Input.is_action_pressed("cepat")
 	else: player.wish = Vector2.ZERO
