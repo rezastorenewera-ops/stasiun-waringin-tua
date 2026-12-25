@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_floor.gdshader" id="1_eobl6"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_fgpnu"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_lbxw6"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_yhg6f"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_f13sq"]
+[ext_resource type="Texture2D" path="res://textures/damaged_concrete_floor_col.jpg" id="6_w50a5"]
+[ext_resource type="Texture2D" path="res://textures/damaged_concrete_floor_nrm.jpg" id="7_qopxr"]
+[ext_resource type="Texture2D" path="res://textures/damaged_concrete_floor_rha.jpg" id="8_gyncy"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_eobl6")
+shader_parameter/gi_ext = ExtResource("2_fgpnu")
+shader_parameter/gi_int = ExtResource("3_lbxw6")
+shader_parameter/noise_tex = ExtResource("4_yhg6f")
+shader_parameter/rain_height = ExtResource("5_f13sq")
+shader_parameter/tex_col = ExtResource("6_w50a5")
+shader_parameter/tex_nrm = ExtResource("7_qopxr")
+shader_parameter/tex_rha = ExtResource("8_gyncy")
+shader_parameter/tint = Vector3(4.6, 3.6, 0.9)
+shader_parameter/sat = 0.7
+shader_parameter/wet = 1.0
+shader_parameter/nrm_k = 1.0
+shader_parameter/rough_flat = 0.6
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/has_planar = 0.0

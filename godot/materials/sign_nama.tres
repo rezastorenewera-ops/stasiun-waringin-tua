@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/sign.gdshader" id="1_dbmg7"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_2qpk6"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_clnsr"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_job8b"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_rkfln"]
+[ext_resource type="Texture2D" path="res://textures/sign_nama_col.png" id="6_ho14b"]
+[ext_resource type="Texture2D" path="res://textures/sign_nama_nrm.png" id="7_ad1oo"]
+[ext_resource type="Texture2D" path="res://textures/sign_nama_orm.png" id="8_lm8ec"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_dbmg7")
+shader_parameter/gi_ext = ExtResource("2_2qpk6")
+shader_parameter/gi_int = ExtResource("3_clnsr")
+shader_parameter/noise_tex = ExtResource("4_job8b")
+shader_parameter/rain_height = ExtResource("5_rkfln")
+shader_parameter/tex_col = ExtResource("6_ho14b")
+shader_parameter/tex_nrm = ExtResource("7_ad1oo")
+shader_parameter/tex_orm = ExtResource("8_lm8ec")
+shader_parameter/wet = 0.6

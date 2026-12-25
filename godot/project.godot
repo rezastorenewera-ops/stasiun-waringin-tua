@@ -1,0 +1,70 @@
+; Engine configuration file - Stasiun Waringin Tua, 12-second gameplay reveal
+config_version=5
+
+[application]
+
+config/name="Stasiun Waringin Tua"
+config/description="Original 12-second third-person gameplay reveal. Press R to restart, Space to pause, C for free look."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="viewport"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+lights_and_shadows/positional_shadow/atlas_size=8192
+lights_and_shadows/positional_shadow/atlas_16_bits=false
+lights_and_shadows/positional_shadow/atlas_quadrant_0_subdiv=1
+lights_and_shadows/positional_shadow/atlas_quadrant_1_subdiv=1
+lights_and_shadows/positional_shadow/atlas_quadrant_2_subdiv=2
+lights_and_shadows/positional_shadow/atlas_quadrant_3_subdiv=2
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=3
+lights_and_shadows/contact_shadow/enabled=true
+lights_and_shadows/contact_shadow/shadow_length=0.35
+lights_and_shadows/contact_shadow/surface_thickness=0.03
+anti_aliasing/quality/use_debanding=true
+anti_aliasing/quality/use_taa=false
+anti_aliasing/quality/msaa_3d=0
+environment/volumetric_fog/volume_size=96
+environment/volumetric_fog/volume_depth=96
+environment/ssao/quality=3
+environment/ssil/quality=2
+camera/depth_of_field/depth_of_field_bokeh_quality=2
+textures/default_filters/anisotropic_filtering_level=3
+limits/global_shader_variables/buffer_size=65536
+
+[shader_globals]
+
+scene_time={
+"type": "float",
+"value": 0.0
+}
+frame_seed={
+"type": "float",
+"value": 0.0
+}
+gi_door={
+"type": "vec4",
+"value": Vector4(14, 9, 4.5, 0)
+}
+gi_tube={
+"type": "vec4",
+"value": Vector4(3, 3.4, 3, 0)
+}
+gi_post={
+"type": "vec4",
+"value": Vector4(30, 38, 48, 0)
+}
+gi_sky={
+"type": "vec4",
+"value": Vector4(0.01, 0.014, 0.02, 0)
+}
+torch_state={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

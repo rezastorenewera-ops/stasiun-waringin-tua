@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_solid.gdshader" id="1_vwdpi"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_nfacg"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_6xe0q"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_vo3i6"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_udj4h"]
+[ext_resource type="Texture2D" path="res://textures/wood_table_worn_col.jpg" id="6_wqjo7"]
+[ext_resource type="Texture2D" path="res://textures/wood_table_worn_nrm.jpg" id="7_4q0f2"]
+[ext_resource type="Texture2D" path="res://textures/wood_table_worn_rha.jpg" id="8_yr6dt"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_vwdpi")
+shader_parameter/gi_ext = ExtResource("2_nfacg")
+shader_parameter/gi_int = ExtResource("3_6xe0q")
+shader_parameter/noise_tex = ExtResource("4_vo3i6")
+shader_parameter/rain_height = ExtResource("5_udj4h")
+shader_parameter/tex_col = ExtResource("6_wqjo7")
+shader_parameter/tex_nrm = ExtResource("7_4q0f2")
+shader_parameter/tex_rha = ExtResource("8_yr6dt")
+shader_parameter/tint = Vector3(1.2, 1.1, 1)
+shader_parameter/sat = 0.8
+shader_parameter/wet = 0.6
+shader_parameter/nrm_k = 1.0
+shader_parameter/rough_flat = 0.6
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/has_planar = 0.0

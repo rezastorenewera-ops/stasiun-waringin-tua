@@ -1,0 +1,539 @@
+{
+ "floor_tile": {
+  "tex": "worn_tile_floor",
+  "tint": [
+   1.65,
+   1.55,
+   1.42
+  ],
+  "kind": "floor",
+  "wet": 1.0,
+  "nrm": 1.0,
+  "sat": 0.8,
+  "mean": [
+   0.1159,
+   0.0955,
+   0.0659
+  ]
+ },
+ "concrete": {
+  "tex": "damaged_concrete_floor",
+  "tint": [
+   1.7,
+   1.7,
+   1.7
+  ],
+  "kind": "floor",
+  "wet": 1.0,
+  "nrm": 1.0,
+  "sat": 0.7,
+  "mean": [
+   0.0991,
+   0.0732,
+   0.0517
+  ]
+ },
+ "yellow_line": {
+  "tex": "damaged_concrete_floor",
+  "tint": [
+   4.6,
+   3.6,
+   0.9
+  ],
+  "kind": "floor",
+  "wet": 1.0,
+  "nrm": 1.0,
+  "sat": 0.7,
+  "mean": [
+   0.2681,
+   0.1549,
+   0.0274
+  ]
+ },
+ "ground": {
+  "tex": "brown_mud_leaves_01",
+  "tint": [
+   0.5,
+   0.5,
+   0.55
+  ],
+  "kind": "floor",
+  "wet": 1.0,
+  "nrm": 1.0,
+  "sat": 0.6,
+  "mean": [
+   0.0636,
+   0.0515,
+   0.0347
+  ]
+ },
+ "ballast": {
+  "tex": "rocky_gravel",
+  "tint": [
+   0.85,
+   0.95,
+   1.05
+  ],
+  "kind": "solid",
+  "wet": 0.9,
+  "nrm": 1.0,
+  "sat": 0.35,
+  "mean": [
+   0.0956,
+   0.0751,
+   0.0673
+  ]
+ },
+ "floor_int": {
+  "tex": "terracotta_floor_tiles",
+  "tint": [
+   1.55,
+   1.5,
+   1.45
+  ],
+  "kind": "floorin",
+  "wet": 0.45,
+  "nrm": 0.8,
+  "sat": 0.75,
+  "mean": [
+   0.0964,
+   0.0286,
+   0.0172
+  ]
+ },
+ "wall_ext": {
+  "tex": "worn_mossy_plasterwall",
+  "tint": [
+   0.92,
+   0.89,
+   0.8
+  ],
+  "kind": "wall",
+  "wet": 0.7,
+  "nrm": 1.0,
+  "band": [
+   1.18,
+   0.085,
+   0.165,
+   0.15
+  ],
+  "sat": 1,
+  "mean": [
+   0.2291,
+   0.2028,
+   0.1504
+  ]
+ },
+ "wall_int": {
+  "tex": "worn_plaster_wall",
+  "tint": [
+   1.0,
+   0.97,
+   0.86
+  ],
+  "kind": "wall",
+  "wet": 0.25,
+  "nrm": 1.0,
+  "band": [
+   1.32,
+   0.095,
+   0.15,
+   0.12
+  ],
+  "sat": 1,
+  "mean": [
+   0.1867,
+   0.1538,
+   0.0965
+  ]
+ },
+ "brick": {
+  "tex": "damaged_plaster",
+  "tint": [
+   0.75,
+   0.68,
+   0.6
+  ],
+  "kind": "solid",
+  "wet": 0.6,
+  "nrm": 1.0,
+  "sat": 1,
+  "mean": [
+   0.2306,
+   0.1612,
+   0.1073
+  ]
+ },
+ "plaster_chunk": {
+  "tex": "damaged_plaster",
+  "tint": [
+   0.8,
+   0.77,
+   0.7
+  ],
+  "kind": "solid",
+  "wet": 0.7,
+  "nrm": 1.0,
+  "sat": 0.8,
+  "mean": [
+   0.2364,
+   0.1842,
+   0.1348
+  ]
+ },
+ "roof_sheet": {
+  "tex": "rusty_corrugated_iron",
+  "tint": [
+   1.6,
+   1.5,
+   1.4
+  ],
+  "kind": "solid",
+  "wet": 0.6,
+  "nrm": 0.6,
+  "metal": 0.0,
+  "sat": 0.7,
+  "mean": [
+   0.1278,
+   0.0379,
+   0.0216
+  ]
+ },
+ "steel_green": {
+  "tex": "green_metal_rust",
+  "tint": [
+   1.05,
+   1.15,
+   1.1
+  ],
+  "kind": "solid",
+  "wet": 0.8,
+  "nrm": 1.0,
+  "sat": 0.8,
+  "mean": [
+   0.0523,
+   0.0804,
+   0.0405
+  ]
+ },
+ "rust": {
+  "tex": "rusty_metal_02",
+  "tint": [
+   0.26,
+   0.21,
+   0.19
+  ],
+  "kind": "solid",
+  "wet": 0.7,
+  "nrm": 1.0,
+  "sat": 0.8,
+  "mean": [
+   0.1037,
+   0.0625,
+   0.0327
+  ]
+ },
+ "rail": {
+  "tex": "rusty_metal_02",
+  "tint": [
+   0.16,
+   0.15,
+   0.15
+  ],
+  "kind": "solid",
+  "wet": 1.0,
+  "nrm": 0.7,
+  "sat": 0.6,
+  "mean": [
+   0.0603,
+   0.0451,
+   0.031
+  ]
+ },
+ "wood_dark": {
+  "tex": "weathered_planks",
+  "tint": [
+   0.62,
+   0.52,
+   0.44
+  ],
+  "kind": "solid",
+  "wet": 0.6,
+  "nrm": 1.0,
+  "sat": 1,
+  "mean": [
+   0.0497,
+   0.0287,
+   0.0178
+  ]
+ },
+ "sleeper": {
+  "tex": "weathered_planks",
+  "tint": [
+   0.42,
+   0.36,
+   0.32
+  ],
+  "kind": "solid",
+  "wet": 1.0,
+  "nrm": 1.0,
+  "sat": 0.8,
+  "mean": [
+   0.0319,
+   0.0202,
+   0.0142
+  ]
+ },
+ "wood_door": {
+  "tex": "weathered_planks",
+  "tint": [
+   1.15,
+   1.75,
+   1.55
+  ],
+  "kind": "solid",
+  "wet": 0.5,
+  "nrm": 1.0,
+  "sat": 0.3,
+  "mean": [
+   0.0813,
+   0.0877,
+   0.0583
+  ]
+ },
+ "wood_paint": {
+  "tex": "distressed_painted_planks",
+  "tint": [
+   0.72,
+   0.74,
+   0.66
+  ],
+  "kind": "solid",
+  "wet": 0.5,
+  "nrm": 1.0,
+  "sat": 1,
+  "mean": [
+   0.1619,
+   0.1467,
+   0.093
+  ]
+ },
+ "wood_bench": {
+  "tex": "wood_table_worn",
+  "tint": [
+   1.2,
+   1.1,
+   1.0
+  ],
+  "kind": "solid",
+  "wet": 0.6,
+  "nrm": 1.0,
+  "sat": 0.8,
+  "mean": [
+   0.0926,
+   0.0308,
+   0.0112
+  ]
+ },
+ "carriage": {
+  "tex": "rusty_painted_metal",
+  "tint": [
+   0.62,
+   0.6,
+   0.6
+  ],
+  "kind": "solid",
+  "wet": 1.0,
+  "nrm": 1.0,
+  "sat": 0.8,
+  "mean": [
+   0.0895,
+   0.0286,
+   0.0184
+  ]
+ },
+ "carriage_cream": {
+  "tex": "green_metal_rust",
+  "tint": [
+   5.2,
+   4.5,
+   3.2
+  ],
+  "kind": "solid",
+  "wet": 1.0,
+  "nrm": 1.0,
+  "sat": 0,
+  "mean": [
+   0.3289,
+   0.2846,
+   0.2024
+  ]
+ },
+ "white_enamel": {
+  "tex": "green_metal_rust",
+  "tint": [
+   6.0,
+   6.0,
+   5.6
+  ],
+  "kind": "solid",
+  "wet": 0.7,
+  "nrm": 0.6,
+  "sat": 0,
+  "mean": [
+   0.3795,
+   0.3795,
+   0.3542
+  ]
+ },
+ "black": {
+  "flat": [
+   0.018,
+   0.018,
+   0.019
+  ],
+  "rough": 0.55,
+  "kind": "flat",
+  "wet": 0.6,
+  "mean": [
+   0.018,
+   0.018,
+   0.019
+  ]
+ },
+ "cable": {
+  "flat": [
+   0.012,
+   0.012,
+   0.012
+  ],
+  "rough": 0.5,
+  "kind": "flat",
+  "wet": 0.6,
+  "mean": [
+   0.012,
+   0.012,
+   0.012
+  ]
+ },
+ "glass": {
+  "flat": [
+   0.02,
+   0.024,
+   0.024
+  ],
+  "rough": 0.12,
+  "kind": "flat",
+  "wet": 0.3,
+  "mean": [
+   0.02,
+   0.024,
+   0.024
+  ]
+ },
+ "leaf": {
+  "flat": [
+   0.03,
+   0.052,
+   0.02
+  ],
+  "rough": 0.45,
+  "kind": "leaf",
+  "wet": 1.0,
+  "mean": [
+   0.03,
+   0.052,
+   0.02
+  ]
+ },
+ "grass": {
+  "flat": [
+   0.05,
+   0.072,
+   0.026
+  ],
+  "rough": 0.5,
+  "kind": "leaf",
+  "wet": 1.0,
+  "mean": [
+   0.05,
+   0.072,
+   0.026
+  ]
+ },
+ "bush": {
+  "flat": [
+   0.028,
+   0.046,
+   0.018
+  ],
+  "rough": 0.5,
+  "kind": "leaf",
+  "wet": 1.0,
+  "mean": [
+   0.028,
+   0.046,
+   0.018
+  ]
+ },
+ "paper": {
+  "flat": [
+   0.42,
+   0.38,
+   0.28
+  ],
+  "rough": 0.8,
+  "kind": "flat",
+  "wet": 0.4,
+  "mean": [
+   0.42,
+   0.38,
+   0.28
+  ]
+ },
+ "lamp_glow": {
+  "flat": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "rough": 0.3,
+  "kind": "glow",
+  "wet": 0.0,
+  "mean": [
+   0.8,
+   0.8,
+   0.8
+  ]
+ },
+ "tube_glow": {
+  "flat": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "rough": 0.3,
+  "kind": "glow",
+  "wet": 0.0,
+  "mean": [
+   0.8,
+   0.8,
+   0.8
+  ]
+ },
+ "signal_red": {
+  "flat": [
+   0.5,
+   0.02,
+   0.02
+  ],
+  "rough": 0.3,
+  "kind": "glow",
+  "wet": 0.0,
+  "mean": [
+   0.5,
+   0.02,
+   0.02
+  ]
+ }
+}

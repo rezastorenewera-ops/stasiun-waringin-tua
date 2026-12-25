@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_wall.gdshader" id="1_lk6pa"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_rxr13"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_6as2n"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_7t0vl"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_232gm"]
+[ext_resource type="Texture2D" path="res://textures/worn_mossy_plasterwall_col.jpg" id="6_7f7xo"]
+[ext_resource type="Texture2D" path="res://textures/worn_mossy_plasterwall_nrm.jpg" id="7_31w1m"]
+[ext_resource type="Texture2D" path="res://textures/worn_mossy_plasterwall_rha.jpg" id="8_cpwqj"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_lk6pa")
+shader_parameter/gi_ext = ExtResource("2_rxr13")
+shader_parameter/gi_int = ExtResource("3_6as2n")
+shader_parameter/noise_tex = ExtResource("4_7t0vl")
+shader_parameter/rain_height = ExtResource("5_232gm")
+shader_parameter/tex_col = ExtResource("6_7f7xo")
+shader_parameter/tex_nrm = ExtResource("7_31w1m")
+shader_parameter/tex_rha = ExtResource("8_cpwqj")
+shader_parameter/tint = Vector3(0.92, 0.89, 0.8)
+shader_parameter/sat = 1.0
+shader_parameter/wet = 0.7
+shader_parameter/nrm_k = 1.0
+shader_parameter/rough_flat = 0.6
+shader_parameter/band = Vector4(1.18, 0.085, 0.165, 0.15)
+shader_parameter/has_planar = 0.0

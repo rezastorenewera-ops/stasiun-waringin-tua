@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_solid.gdshader" id="1_vofa3"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_p84ba"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_tf2o8"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_qxdra"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_todad"]
+[ext_resource type="Texture2D" path="res://textures/rocky_gravel_col.jpg" id="6_fwont"]
+[ext_resource type="Texture2D" path="res://textures/rocky_gravel_nrm.jpg" id="7_rs33v"]
+[ext_resource type="Texture2D" path="res://textures/rocky_gravel_rha.jpg" id="8_810ta"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_vofa3")
+shader_parameter/gi_ext = ExtResource("2_p84ba")
+shader_parameter/gi_int = ExtResource("3_tf2o8")
+shader_parameter/noise_tex = ExtResource("4_qxdra")
+shader_parameter/rain_height = ExtResource("5_todad")
+shader_parameter/tex_col = ExtResource("6_fwont")
+shader_parameter/tex_nrm = ExtResource("7_rs33v")
+shader_parameter/tex_rha = ExtResource("8_810ta")
+shader_parameter/tint = Vector3(0.85, 0.95, 1.05)
+shader_parameter/sat = 0.35
+shader_parameter/wet = 0.9
+shader_parameter/nrm_k = 1.0
+shader_parameter/rough_flat = 0.6
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/has_planar = 0.0

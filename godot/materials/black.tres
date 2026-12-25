@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_flat.gdshader" id="1_gitdx"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_85qjb"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_3whn4"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_5dc4v"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_4flul"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_gitdx")
+shader_parameter/gi_ext = ExtResource("2_85qjb")
+shader_parameter/gi_int = ExtResource("3_3whn4")
+shader_parameter/noise_tex = ExtResource("4_5dc4v")
+shader_parameter/rain_height = ExtResource("5_4flul")
+shader_parameter/tint = Vector3(0.018, 0.018, 0.019)
+shader_parameter/sat = 1.0
+shader_parameter/wet = 0.6
+shader_parameter/nrm_k = 1.0
+shader_parameter/rough_flat = 0.55
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/has_planar = 0.0

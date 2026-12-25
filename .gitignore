@@ -1,0 +1,26 @@
+# engine and Python leftovers
+.godot/
+__pycache__/
+*.blend1
+*.so
+# rebuilt by the scripts in blender/ (see "Restoring what is not in the repository" in README.md)
+/work/*.npy
+/work/char.npz
+/work/gd/geo.bin
+/work/shot12/*.npy
+/work/shot12/char.npz
+/blender/cache/
+/godot/assets/cloth_*.res
+/source_textures/
+# rendered film frames and packages
+/output/frame_final/
+*.zip
+# builds and signing keys never belong here
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+/game/android/
+export_credentials.cfg
+.env*

@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_floor_indoor.gdshader" id="1_6ieny"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_2rtq8"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_yh0pv"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_kbv62"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_3fn3q"]
+[ext_resource type="Texture2D" path="res://textures/terracotta_floor_tiles_col.jpg" id="6_ootgt"]
+[ext_resource type="Texture2D" path="res://textures/terracotta_floor_tiles_nrm.jpg" id="7_mjj35"]
+[ext_resource type="Texture2D" path="res://textures/terracotta_floor_tiles_rha.jpg" id="8_y57c5"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_6ieny")
+shader_parameter/gi_ext = ExtResource("2_2rtq8")
+shader_parameter/gi_int = ExtResource("3_yh0pv")
+shader_parameter/noise_tex = ExtResource("4_kbv62")
+shader_parameter/rain_height = ExtResource("5_3fn3q")
+shader_parameter/tex_col = ExtResource("6_ootgt")
+shader_parameter/tex_nrm = ExtResource("7_mjj35")
+shader_parameter/tex_rha = ExtResource("8_y57c5")
+shader_parameter/tint = Vector3(1.55, 1.5, 1.45)
+shader_parameter/sat = 0.75
+shader_parameter/wet = 0.45
+shader_parameter/nrm_k = 0.8
+shader_parameter/rough_flat = 0.6
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/has_planar = 0.0

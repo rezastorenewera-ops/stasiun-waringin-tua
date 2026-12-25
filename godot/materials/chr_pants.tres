@@ -1,0 +1,45 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/chr_cloth.gdshader" id="1_2eniq"]
+[ext_resource type="Texture2D" path="res://textures/beads.png" id="2_85pg3"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="3_0icab"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="4_anapf"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="5_j2emo"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="6_vesdt"]
+[ext_resource type="Texture2D" path="res://assets/cloth_pants_nrm.res" id="7_18xdg"]
+[ext_resource type="Texture2D" path="res://assets/cloth_pants_off.res" id="8_dk4xo"]
+[ext_resource type="Texture2D" path="res://textures/pants_col.png" id="9_aa6ei"]
+[ext_resource type="Texture2D" path="res://textures/pants_nrm.png" id="10_bok7j"]
+[ext_resource type="Texture2D" path="res://textures/pants_orm.png" id="11_ol5ve"]
+[ext_resource type="Texture2D" path="res://textures/denim_fabric_04_nrm.jpg" id="12_qd2ac"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_2eniq")
+shader_parameter/gi_ext = ExtResource("3_0icab")
+shader_parameter/gi_int = ExtResource("4_anapf")
+shader_parameter/noise_tex = ExtResource("5_j2emo")
+shader_parameter/rain_height = ExtResource("6_vesdt")
+shader_parameter/tex_col = ExtResource("9_aa6ei")
+shader_parameter/tex_nrm = ExtResource("10_bok7j")
+shader_parameter/tex_orm = ExtResource("11_ol5ve")
+shader_parameter/weave_nrm = ExtResource("12_qd2ac")
+shader_parameter/beads = ExtResource("2_85pg3")
+shader_parameter/weave_tile = 9.0
+shader_parameter/weave_k = 0.6
+shader_parameter/tint = Vector3(1, 1, 1)
+shader_parameter/tri_scale = 4.0
+shader_parameter/wet = 0.9
+shader_parameter/bead_k = 0.6
+shader_parameter/rough_mul = 1.0
+shader_parameter/rough_flat = -1.0
+shader_parameter/sheen = 0.5
+shader_parameter/metal = 0.0
+shader_parameter/belt = 0.0
+shader_parameter/enamel = 0.0
+shader_parameter/wet_rough = 0.5
+shader_parameter/sim_off = ExtResource("8_dk4xo")
+shader_parameter/sim_oct = ExtResource("7_18xdg")
+shader_parameter/sim_dim = Vector3i(961, 6, 2048)
+shader_parameter/sim_t0 = -7.0000000000000036
+shader_parameter/sim_fps = 30.0

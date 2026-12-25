@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_floor.gdshader" id="1_by1dn"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_eyern"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_b25oa"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_3oesl"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_uag0g"]
+[ext_resource type="Texture2D" path="res://textures/worn_tile_floor_col.jpg" id="6_2gfkk"]
+[ext_resource type="Texture2D" path="res://textures/worn_tile_floor_nrm.jpg" id="7_d7q0h"]
+[ext_resource type="Texture2D" path="res://textures/worn_tile_floor_rha.jpg" id="8_jkse6"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_by1dn")
+shader_parameter/gi_ext = ExtResource("2_eyern")
+shader_parameter/gi_int = ExtResource("3_b25oa")
+shader_parameter/noise_tex = ExtResource("4_3oesl")
+shader_parameter/rain_height = ExtResource("5_uag0g")
+shader_parameter/tex_col = ExtResource("6_2gfkk")
+shader_parameter/tex_nrm = ExtResource("7_d7q0h")
+shader_parameter/tex_rha = ExtResource("8_jkse6")
+shader_parameter/tint = Vector3(1.65, 1.55, 1.42)
+shader_parameter/sat = 0.8
+shader_parameter/wet = 1.0
+shader_parameter/nrm_k = 1.0
+shader_parameter/rough_flat = 0.6
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/has_planar = 0.0

@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_solid.gdshader" id="1_wumr4"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_v7y5v"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_vyfq2"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_k11q7"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_cjuj8"]
+[ext_resource type="Texture2D" path="res://textures/rusty_painted_metal_col.jpg" id="6_b36hq"]
+[ext_resource type="Texture2D" path="res://textures/rusty_painted_metal_nrm.jpg" id="7_lkaxr"]
+[ext_resource type="Texture2D" path="res://textures/rusty_painted_metal_rha.jpg" id="8_7xp8e"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_wumr4")
+shader_parameter/gi_ext = ExtResource("2_v7y5v")
+shader_parameter/gi_int = ExtResource("3_vyfq2")
+shader_parameter/noise_tex = ExtResource("4_k11q7")
+shader_parameter/rain_height = ExtResource("5_cjuj8")
+shader_parameter/tex_col = ExtResource("6_b36hq")
+shader_parameter/tex_nrm = ExtResource("7_lkaxr")
+shader_parameter/tex_rha = ExtResource("8_7xp8e")
+shader_parameter/tint = Vector3(0.62, 0.6, 0.6)
+shader_parameter/sat = 0.8
+shader_parameter/wet = 1.0
+shader_parameter/nrm_k = 1.0
+shader_parameter/rough_flat = 0.6
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/has_planar = 0.0

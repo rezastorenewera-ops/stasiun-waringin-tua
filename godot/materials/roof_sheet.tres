@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_solid.gdshader" id="1_watab"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_sl1cv"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_2f1wa"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_alm2w"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_qiefn"]
+[ext_resource type="Texture2D" path="res://textures/rusty_corrugated_iron_col.jpg" id="6_ck1l3"]
+[ext_resource type="Texture2D" path="res://textures/rusty_corrugated_iron_nrm.jpg" id="7_eh3d2"]
+[ext_resource type="Texture2D" path="res://textures/rusty_corrugated_iron_rha.jpg" id="8_2qkrj"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_watab")
+shader_parameter/gi_ext = ExtResource("2_sl1cv")
+shader_parameter/gi_int = ExtResource("3_2f1wa")
+shader_parameter/noise_tex = ExtResource("4_alm2w")
+shader_parameter/rain_height = ExtResource("5_qiefn")
+shader_parameter/tex_col = ExtResource("6_ck1l3")
+shader_parameter/tex_nrm = ExtResource("7_eh3d2")
+shader_parameter/tex_rha = ExtResource("8_2qkrj")
+shader_parameter/tint = Vector3(1.6, 1.5, 1.4)
+shader_parameter/sat = 0.7
+shader_parameter/wet = 0.6
+shader_parameter/nrm_k = 0.6
+shader_parameter/rough_flat = 0.6
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/has_planar = 0.0

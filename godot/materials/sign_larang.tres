@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/sign.gdshader" id="1_qt862"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_qxu6a"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_nnfpp"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_jyl2f"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_gx1e5"]
+[ext_resource type="Texture2D" path="res://textures/sign_larang_col.png" id="6_ndw7k"]
+[ext_resource type="Texture2D" path="res://textures/sign_larang_nrm.png" id="7_6kfx3"]
+[ext_resource type="Texture2D" path="res://textures/sign_larang_orm.png" id="8_54jl4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_qt862")
+shader_parameter/gi_ext = ExtResource("2_qxu6a")
+shader_parameter/gi_int = ExtResource("3_nnfpp")
+shader_parameter/noise_tex = ExtResource("4_jyl2f")
+shader_parameter/rain_height = ExtResource("5_gx1e5")
+shader_parameter/tex_col = ExtResource("6_ndw7k")
+shader_parameter/tex_nrm = ExtResource("7_6kfx3")
+shader_parameter/tex_orm = ExtResource("8_54jl4")
+shader_parameter/wet = 0.6

@@ -1,0 +1,4 @@
+"""camera smoothness: speed, acceleration and turn rates, and the size of any step at the joins. """
+import numpy as np,os; W=os.path.dirname(os.path.abspath(__file__))+'/../work/'; K=np.load(W+'camera.npz'); T=K['T']; p=K['pos']; g=lambda x:np.gradient(x,1/60,axis=0); v,a,j=g(p),g(g(p)),g(g(g(p))); y,q=np.degrees(np.unwrap(K['yaw'])),np.degrees(K['pitch']); i=(T>=-6.5)&(T<=24.5)
+for n,x in (('speed m/s',np.linalg.norm(v,axis=1)),('accel m/s2',np.linalg.norm(a,axis=1)),('jerk m/s3',np.linalg.norm(j,axis=1)),('yaw rate deg/s',abs(g(y))),('yaw accel',abs(g(g(y)))),('pitch rate',abs(g(q))),('pitch accel',abs(g(g(q)))),('fov rate',abs(g(K['fov'])))):
+    print(f'{n:16s} max {x[i].max():8.2f} at t={T[i][x[i].argmax()]:6.2f} | near t=0 {x[abs(T)<.05].max():7.2f} | near t=12 {x[abs(T-12)<.05].max():7.2f} | median {np.median(x[i]):7.2f}')

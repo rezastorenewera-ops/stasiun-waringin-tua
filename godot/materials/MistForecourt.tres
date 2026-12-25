@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/mist.gdshader" id="1_2okix"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="2_sva2n"]
+
+[resource]
+shader = ExtResource("1_2okix")
+shader_parameter/noise_tex = ExtResource("2_sva2n")
+shader_parameter/density = 0.01
+shader_parameter/height = 2.0
+shader_parameter/drift = Vector2(0.1, 0.045)
+shader_parameter/ragged = 0.8
