@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/chr_strap.gdshader" id="1_p3yvg"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_peron.res" id="2_gdnjg"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_hall.res" id="3_dakkd"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="4_hiupe"]
+[ext_resource type="Texture2D" path="res://lite/data/fold_nrm.res" id="5_83eui"]
+[ext_resource type="Texture2D" path="res://lite/data/fold_off.res" id="6_sn1o3"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="7_dmrxk"]
+[ext_resource type="Texture2D" path="res://lite/textures/denim_fabric_04_a.png" id="8_0nauy"]
+[ext_resource type="Texture2D" path="res://lite/textures/denim_fabric_04_b.png" id="9_6l5yr"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_p3yvg")
+shader_parameter/cookie = ExtResource("4_hiupe")
+shader_parameter/tex_a = ExtResource("8_0nauy")
+shader_parameter/tex_b = ExtResource("9_6l5yr")
+shader_parameter/weave_k = 0.8
+shader_parameter/noise_tex = ExtResource("7_dmrxk")
+shader_parameter/air_ext = ExtResource("2_gdnjg")
+shader_parameter/air_int = ExtResource("3_dakkd")
+shader_parameter/fold_off = ExtResource("6_sn1o3")
+shader_parameter/fold_nrm = ExtResource("5_83eui")
+shader_parameter/fold_dim = Vector2i(2048, 6)
+shader_parameter/skinned = true

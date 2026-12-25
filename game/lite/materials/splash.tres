@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/splash.gdshader" id="1_j325d"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_j325d")

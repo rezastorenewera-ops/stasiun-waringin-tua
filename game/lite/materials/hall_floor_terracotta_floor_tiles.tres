@@ -1,0 +1,30 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/floor.gdshader" id="1_cpha6"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_sk2xc"]
+[ext_resource type="Cubemap" path="res://lite/data/mirror_hall.res" id="3_u2dik"]
+[ext_resource type="Texture2D" path="res://lite/data/light_hall.res" id="4_1yikp"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="5_ja56m"]
+[ext_resource type="Texture2D" path="res://lite/textures/ripples.png" id="6_wy2kh"]
+[ext_resource type="Texture2D" path="res://lite/textures/terracotta_floor_tiles_a.png" id="7_8eipe"]
+[ext_resource type="Texture2D" path="res://lite/textures/terracotta_floor_tiles_b.png" id="8_pb5wn"]
+[ext_resource type="Texture2D" path="res://lite/textures/wet_hall.png" id="9_fhcna"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_cpha6")
+shader_parameter/cookie = ExtResource("2_sk2xc")
+shader_parameter/tex_a = ExtResource("7_8eipe")
+shader_parameter/tex_b = ExtResource("8_pb5wn")
+shader_parameter/noise_tex = ExtResource("5_ja56m")
+shader_parameter/light_tex = ExtResource("4_1yikp")
+shader_parameter/indoor = true
+shader_parameter/wet_all = 0.45
+shader_parameter/relief = 0.8
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/wet_tex = ExtResource("9_fhcna")
+shader_parameter/ripple_tex = ExtResource("6_wy2kh")
+shader_parameter/cube = ExtResource("3_u2dik")
+shader_parameter/cube_at = Vector3(2.4, 1.6, -7.6)
+shader_parameter/cube_lo = Vector3(-1.6, 0, -14.2)
+shader_parameter/cube_hi = Vector3(6.6, 4.45, -2.35)

@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/chr_gear.gdshader" id="1_3m6ux"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_peron.res" id="2_tb3rj"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_hall.res" id="3_04jjd"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="4_1c1mm"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="5_2jny7"]
+[ext_resource type="Texture2D" path="res://lite/textures/fabric_leather_02_a.png" id="6_7ybsd"]
+[ext_resource type="Texture2D" path="res://lite/textures/fabric_leather_02_b.png" id="7_qint4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_3m6ux")
+shader_parameter/cookie = ExtResource("4_1c1mm")
+shader_parameter/tex_a = ExtResource("6_7ybsd")
+shader_parameter/tex_b = ExtResource("7_qint4")
+shader_parameter/weave_k = 0.8
+shader_parameter/noise_tex = ExtResource("5_2jny7")
+shader_parameter/air_ext = ExtResource("2_tb3rj")
+shader_parameter/air_int = ExtResource("3_04jjd")

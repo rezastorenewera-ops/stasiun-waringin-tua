@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/solid.gdshader" id="1_u35hs"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_u8x28"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="3_6urv0"]
+[ext_resource type="Texture2D" path="res://lite/textures/rusty_painted_metal_a.png" id="4_otal8"]
+[ext_resource type="Texture2D" path="res://lite/textures/rusty_painted_metal_b.png" id="5_ewl42"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_u35hs")
+shader_parameter/cookie = ExtResource("2_u8x28")
+shader_parameter/tex_a = ExtResource("4_otal8")
+shader_parameter/tex_b = ExtResource("5_ewl42")
+shader_parameter/noise_tex = ExtResource("3_6urv0")
+shader_parameter/indoor = false
+shader_parameter/wet_all = 0.6
+shader_parameter/relief = 1.0
+shader_parameter/band = Vector4(0, 0, 0, 0)

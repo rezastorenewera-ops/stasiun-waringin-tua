@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/solid_map.gdshader" id="1_8638j"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_qemm5"]
+[ext_resource type="Texture2D" path="res://lite/data/light_hall.res" id="3_3278w"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="4_vtsxn"]
+[ext_resource type="Texture2D" path="res://lite/textures/distressed_painted_planks_a.png" id="5_7j3du"]
+[ext_resource type="Texture2D" path="res://lite/textures/distressed_painted_planks_b.png" id="6_rbu6m"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_8638j")
+shader_parameter/cookie = ExtResource("2_qemm5")
+shader_parameter/tex_a = ExtResource("5_7j3du")
+shader_parameter/tex_b = ExtResource("6_rbu6m")
+shader_parameter/noise_tex = ExtResource("4_vtsxn")
+shader_parameter/light_tex = ExtResource("3_3278w")
+shader_parameter/indoor = true
+shader_parameter/wet_all = 0.5
+shader_parameter/relief = 1.0
+shader_parameter/band = Vector4(0, 0, 0, 0)

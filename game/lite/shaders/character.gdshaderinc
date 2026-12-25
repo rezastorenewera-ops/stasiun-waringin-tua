@@ -1,0 +1,89 @@
+// People (and, with DEPTH_ONLY, their outline in the flashlight's shadow map). Light comes from the baked air volumes, read per vertex.  CLOTH: folds simulated for the film, stored in each vertex's own frame.  TEXTURED: scanned surface
+#include "res://lite/shaders/common.gdshaderinc"
+#ifndef DEPTH_ONLY
+#include "res://lite/shaders/torch.gdshaderinc"
+#endif
+#ifdef TEXTURED
+uniform sampler2D tex_a : filter_linear_mipmap, repeat_enable;
+uniform sampler2D tex_b : filter_linear_mipmap, repeat_enable;
+uniform float weave_k = 0.8;
+#endif
+uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler3D air_ext : filter_linear, repeat_disable; uniform sampler3D air_int : filter_linear, repeat_disable;
+const vec3 EXT_LO = vec3(-4.6, -15.0, 0.06); const vec3 EXT_HI = vec3(5.4, 2.07, 4.9);
+const vec3 INT_LO = vec3(-1.43, 2.47, 0.06); const vec3 INT_HI = vec3(6.5, 14.1, 4.42);
+#ifdef CLOTH
+uniform sampler2D fold_off : filter_nearest, repeat_disable; uniform sampler2D fold_nrm : filter_nearest, repeat_disable; uniform ivec2 fold_dim = ivec2(2048, 6);
+instance uniform vec4 fold_a = vec4(0.0);       // legs and torso: frame, next frame, blend, share of clip B
+instance uniform vec4 fold_b = vec4(0.0);
+instance uniform vec4 fold_c = vec4(0.0);       // arms: the same, w = how far the arms are raised
+void fold(int id, vec4 f, out vec3 o, out vec3 n) { ivec2 c = ivec2(id % fold_dim.x, id / fold_dim.x); ivec2 a = c + ivec2(0, int(f.x) * fold_dim.y), b = c + ivec2(0, int(f.y) * fold_dim.y); o = mix(texelFetch(fold_off, a, 0).xyz, texelFetch(fold_off, b, 0).xyz, f.z); n = mix(texelFetch(fold_nrm, a, 0).xyz, texelFetch(fold_nrm, b, 0).xyz, f.z) * 2.0 - 1.0; }
+#endif
+#ifndef DEPTH_ONLY
+// The engine's OpenGL skinning hands every vertex the same tangent (4.8), so the bones are applied here: CUSTOM1 = four bones, CUSTOM2 = their shares
+uniform bool skinned = false; uniform sampler2D bones : filter_nearest, repeat_disable;
+void carry(vec4 b, vec4 w, inout vec3 v, inout vec3 n, inout vec3 t) {
+	vec4 r0 = vec4(0.0), r1 = vec4(0.0), r2 = vec4(0.0); for (int i = 0; i < 4; i++) { int k = int(b[i] + 0.5); r0 += w[i] * texelFetch(bones, ivec2(k, 0), 0); r1 += w[i] * texelFetch(bones, ivec2(k, 1), 0); r2 += w[i] * texelFetch(bones, ivec2(k, 2), 0); }
+	v = vec3(dot(r0, vec4(v, 1.0)), dot(r1, vec4(v, 1.0)), dot(r2, vec4(v, 1.0))); n = normalize(vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n))); t = normalize(vec3(dot(r0.xyz, t), dot(r1.xyz, t), dot(r2.xyz, t)));
+}
+#endif
+varying vec3 amb; varying vec3 key; varying vec4 tint; varying vec3 wpos; varying float depth;
+void gather(sampler3D vol, vec3 q, mat4 L, float k, inout vec3 c0, inout vec3 c1) {
+	vec3 sz = vec3(textureSize(vol, 0)); float nz = sz.z / 4.0; vec3 n = vec3(sz.xy, nz); vec3 u = (clamp(q, 0.0, 1.0) * (n - 1.0) + 0.5) / n;
+	for (int g = 0; g < 4; g++) { vec4 s = textureLod(vol, vec3(u.xy, (u.z + float(g)) / 4.0), 0.0); vec3 col = L[g].rgb * k; c0 += col * s.x; c1 += dot(col, vec3(0.3, 0.55, 0.15)) * vec3(s.y, s.w, -s.z); }
+}
+void vertex() {
+	tint = CUSTOM0;
+#ifndef DEPTH_ONLY
+	if (skinned) carry(CUSTOM1, CUSTOM2, VERTEX, NORMAL, TANGENT);
+#endif
+#ifdef TEXTURED
+	float hand = UV2.y > 1.5 ? -1.0 : 1.0; vec3 B = cross(NORMAL, TANGENT) * hand;
+	#ifndef CLOTH
+	BINORMAL = B;
+	#endif
+#endif
+#ifdef CLOTH
+	float arm = UV2.y > 1.5 ? UV2.y - 2.0 : UV2.y; int id = int(UV2.x + 0.5); vec3 oa, na, ob, nb; fold(id, fold_a, oa, na); if (fold_a.w > 0.001) { fold(id, fold_b, ob, nb); oa = mix(oa, ob, fold_a.w); na = mix(na, nb, fold_a.w); }
+	float m = fold_c.w * smoothstep(0.10, 0.70, arm); if (m > 0.001) { fold(id, fold_c, ob, nb); oa = mix(oa, ob, m); na = mix(na, nb, m); }
+	VERTEX += TANGENT * oa.x + B * oa.y + NORMAL * oa.z; vec3 nn = normalize(TANGENT * na.x + B * na.y + NORMAL * na.z); TANGENT = normalize(TANGENT - nn * dot(nn, TANGENT)); NORMAL = nn; BINORMAL = cross(TANGENT, nn) * hand;      // these UVs run the other way up
+#endif
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wpos = w; depth = (dot(w - torch_at, torch_dir) + 0.15) / TORCH_FAR;      // the outline is coarser than the body it stands for, so it stays a little behind it
+#ifndef DEPTH_ONLY
+	vec3 p = vec3(w.x, -w.z, w.y); float k = smoothstep(2.05, 2.55, p.y); amb = vec3(0.0); key = vec3(0.0);
+	if (k < 1.0) gather(air_ext, (p - EXT_LO) / (EXT_HI - EXT_LO), lamps_ext, 1.0 - k, amb, key);
+	if (k > 0.0) gather(air_int, (p - INT_LO) / (INT_HI - INT_LO), lamps_int, k * mix(1.0, 0.30, smoothstep(5.0, 9.0, p.y)), amb, key);
+	amb *= mix(0.78, 1.0, k); key *= mix(0.78, 1.0, k);
+#endif
+}
+#ifdef DEPTH_ONLY
+void fragment() { ALBEDO = vec3(floor(clamp(depth, 0.0, 1.0) * 255.0) / 255.0, fract(clamp(depth, 0.0, 0.9999) * 255.0), 0.0); }
+#else
+void fragment() {
+	vec3 N = normalize(NORMAL); float occ = 1.0; vec3 Nn = N; float ro, soak, mt = 0.0; vec3 col;
+#ifdef TEXTURED
+	vec4 a = texture(tex_a, UV), b = texture(tex_b, UV); a.rgb = lin(a.rgb); vec2 tn = unpack_xy(b.xy, weave_k);
+	#ifdef CLOTH_MAPS
+	col = a.rgb; ro = a.a; occ = b.b; soak = clamp(b.a * 1.1, 0.0, 1.0) * tint.a;
+	#else
+	float lu = dot(a.rgb, vec3(0.333)); col = tint.rgb * (0.45 + 1.1 * clamp(lu * 3.2, 0.0, 1.3)); ro = a.a; vec3 mac = texture(noise_tex, UV * 0.13).rgb; col *= 0.72 + 0.56 * mac.g; soak = clamp(tint.a * (0.55 + 0.9 * mac.r), 0.0, 1.0);
+	#endif
+	Nn = normalize(TANGENT * tn.x - BINORMAL * tn.y + N * sqrt(max(1.0 - dot(tn, tn), 0.05)));
+#else
+	col = tint.rgb; ro = tint.a; soak = 0.0; mt = ro < 0.2 ? 1.0 : 0.0;
+#endif
+	if (!FRONT_FACING) { Nn = -Nn; occ *= 0.35; }
+	col *= mix(1.0, 0.52, soak); ro = mix(ro, 0.50, soak * 0.8);
+	vec3 Wn = normalize((INV_VIEW_MATRIX * vec4(Nn, 0.0)).xyz), V = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz); float la = max(dot(amb, vec3(0.3, 0.55, 0.15)), 1e-6); vec3 d = key / la;
+	float dl = min(length(d), 1.0); vec3 L = normalize(d + 1e-6); float ka = (1.0 - dl) / (1.0 + dl), pw = 1.0 + 2.0 * dl;      // light from one side or from all round: the usual non-linear reading of first-order harmonics
+	vec3 light = amb * (ka + (1.0 - ka) * (pw + 1.0) * pow(0.5 + 0.5 * dot(L, Wn), pw)) * occ; vec3 spec = amb * (1.0 + 1.75 * dl) * min(dl * 1.3, 1.0) * glint(Wn, V, L, max(ro, 0.22), 0.035) * occ;
+	float fr = pow(1.0 - clamp(dot(Wn, V), 0.0, 1.0), 4.0); spec += amb * (ka + (1.0 - ka) * (pw + 1.0) * pow(0.5 + 0.5 * dot(L, reflect(-V, Wn)), pw)) * (0.045 + 0.16 * fr) * occ;      // the wet skin of everything mirrors the air around it
+#ifdef CLOTH_MAPS
+	light *= 1.0 + 0.5 * fr;
+#endif
+	vec3 l; vec3 t = torch_light(wpos, Wn, l) * mix(occ, 1.0, 0.45); vec3 sd = wpos - torch_at; light += t + bounce_light(wpos, Wn);
+	if (t.r > 1e-5) spec += t / max(dot(Wn, l), 0.05) * glint(Wn, V, l, max(ro, 0.16), 0.035);
+	float s2 = dot(sd, sd); if (s2 < 0.72) { float k = 1.0 - s2 / 0.72; light += vec3(1.0, 0.93, 0.82) * 0.15 * torch_state.x * k * k * max(dot(Wn, -sd) / sqrt(s2 + 1e-5), 0.0) / pow(max(s2, 0.0016), 0.8); }      // scattered back by the wet air in front of the lens
+	ALBEDO = finish(air(col * (1.0 - mt * 0.6) * light + spec * mix(vec3(1.0), col, mt), wpos, CAMERA_POSITION_WORLD), SCREEN_UV);
+}
+#endif

@@ -7,38 +7,61 @@ const Settings = preload("res://core/settings.gd"); const Curves = preload("res:
 @onready var master = $StationMaster
 @onready var sound = $Sound
 @onready var hud = $Hud
+const KEEP := "user://lanjut.cfg"      # where the player stood when the game reopens itself in another graphics mode
 enum {TITLE, PLAY, PAUSED}
 var state := TITLE
 var look := Vector2.ZERO
 var told := {}
 var lost := -1.0            # seconds since the light failed in front of him
+var alive := 0.0
 var auto: Node = null       # a test at the controls
 
 func _ready() -> void:
-	Settings.read(); Settings.actions(); Settings.apply(get_window(), station); sound.setup(player, station, master); cam.snap(player.global_position, player.rotation.y)
-	hud.began.connect(begin); hud.resumed.connect(func() -> void: pause(false)); hud.quality_changed.connect(func() -> void: Settings.apply(get_window(), station); Settings.write()); hud.quit_asked.connect(leave); Input.joy_connection_changed.connect(func(_d: int, on: bool) -> void: if not on and state == PLAY: pause(true))
+	Settings.read(); Settings.actions(); if Settings.lite(): Settings.quality = Settings.LITE
+	elif Settings.quality == Settings.LITE: Settings.quality = 3 if not Settings.testing() else 0      # opened by hand with the other renderer
+	Settings.buses(); sound.setup(player, station, master); Settings.place(get_window()); Settings.apply(get_window(), station); get_window().size_changed.connect(func() -> void: Settings.rescale(get_window())); cam.snap(player.global_position, player.rotation.y); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	hud.began.connect(begin); hud.resumed.connect(func() -> void: pause(false)); hud.changed.connect(retune); hud.restart_wanted.connect(func() -> void: note_down(); Settings.restart(get_tree())); hud.quit_asked.connect(leave); Input.joy_connection_changed.connect(func(_d: int, on: bool) -> void: if not on and state == PLAY: pause(true))
 	get_tree().auto_accept_quit = false; frame(0.0); var a := OS.get_cmdline_user_args()
+	if a.is_empty(): take_up()
 	if a.size() > 0 and ResourceLoader.exists("res://tests/%s.gd" % a[0]): auto = load("res://tests/%s.gd" % a[0]).new(); auto.game = self; add_child(auto)
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST: leave()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and state == PLAY and auto == null: pause(true)
-func leave() -> void: Settings.write(); get_tree().quit()
+func leave() -> void: Settings.write(); Settings.remember("film_dibuka", false); get_tree().quit()
+func retune(what: String) -> void:      # only what the setting touches, so a slider moves without hitches
+	match what:
+		"master", "ambience", "effects", "suara": Settings.sound()
+		"bright": station.brightness(Settings.bright)
+		"mouse", "stick", "invert", "tombol", "kontrol", "show_fps": pass
+		"layar", "grafis": Settings.place(get_window()); Settings.apply(get_window(), station)
+		_: Settings.apply(get_window(), station)
+# ---- the game reopens itself for another renderer: put everything back where it was
+func note_down() -> void:
+	if state == TITLE: return
+	var c := ConfigFile.new(); for k in STAY: c.set_value("main", k[0] + "." + k[1], get(k[0]).get(k[1]) if k[0] != "game" else get(k[1]))
+	c.save(KEEP)
+const STAY := [["player", "position"], ["player", "yaw"], ["player", "torch_up"], ["player", "lit"], ["cam", "yaw"], ["cam", "pitch"], ["station", "time"], ["station", "door_t"], ["station", "door_level"], ["master", "visible"], ["master", "seen"], ["game", "told"], ["game", "lost"]]
+func take_up() -> void:
+	var c := ConfigFile.new(); if c.load(KEEP) != OK: return
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KEEP)); for k in STAY: (get(k[0]) if k[0] != "game" else self).set(k[1], c.get_value("main", k[0] + "." + k[1]))
+	var y: float = cam.yaw; var t: float = cam.pitch; player.rotation.y = player.yaw; cam.snap(player.global_position, y); cam.pitch = t; if player.torch_up: player.arm = 1.0; player.settle = 1.0; player.power = 1.0; player.lit = true; cam.aim_w = 1.0
+	begin(); hud.fade = 0.0; hud.fade_to = 0.0; frame(0.0); pause(true)
 func begin() -> void:
 	if state != TITLE: return
-	state = PLAY; hud.title.visible = false; hud.veil(0.0, 2.6); player.control = true; if auto == null: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	state = PLAY; hud.start(); player.control = true; if auto == null: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 func pause(on: bool) -> void: state = PAUSED if on else PLAY; hud.pause(on); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED; if not on: Settings.write()
 func _unhandled_input(e: InputEvent) -> void:
 	if auto: return
-	if state == TITLE and (e.is_action_pressed("mulai") or (e is InputEventMouseButton and e.pressed)): begin()
-	elif e.is_action_pressed("fps"): Settings.show_fps = not Settings.show_fps
+	if e.is_action_pressed("fps"): Settings.show_fps = not Settings.show_fps
 	elif e.is_action_pressed("jeda") and state != TITLE: pause(state == PLAY)
-	elif state == PLAY and e is InputEventMouseMotion: look += e.screen_relative * 0.0019 * Settings.mouse
+	elif state == PLAY and e is InputEventMouseMotion: look += e.screen_relative * 0.0019 * Settings.mouse * Vector2(1, -1 if Settings.invert else 1)
 	elif state == PLAY and e.is_action_pressed("senter"): player.toggle_torch()
 func _process(dt: float) -> void:
 	if auto: return
-	hud.count(dt); dt = minf(dt, 0.1)
+	hud.count(dt); Settings.watch(dt, get_window()); if alive < 6.0: alive += minf(dt, 0.1); if alive >= 6.0: Settings.remember("film_dibuka", false)      # the picture runs: this mode is safe to open again
+	dt = minf(dt, 0.1)
 	if state == PLAY:
-		var stick := Vector2(Input.get_axis("lihat_kiri", "lihat_kanan"), Input.get_axis("lihat_atas", "lihat_bawah")); look += stick * stick.length() * dt * Vector2(2.6, 1.8); player.wish = Input.get_vector("kiri", "kanan", "mundur", "maju"); player.brisk = Input.is_action_pressed("cepat")
+		var stick := Vector2(Input.get_axis("lihat_kiri", "lihat_kanan"), Input.get_axis("lihat_atas", "lihat_bawah")); look += stick * stick.length() * dt * Vector2(2.6, -1.8 if Settings.invert else 1.8) * Settings.stick; player.wish = Input.get_vector("kiri", "kanan", "mundur", "maju"); player.brisk = Input.is_action_pressed("cepat")
 	else: player.wish = Vector2.ZERO
 	frame(0.0 if state == PAUSED else dt); hud.tick(dt, player.arm if state == PLAY else 0.0)
 func frame(dt: float) -> void:      # everything that happens between two pictures
@@ -51,10 +74,10 @@ func once(k: String) -> bool:
 func story(dt: float) -> void:
 	if state == TITLE: return
 	var p: Vector3 = player.global_position; var inside := p.z < -2.6
-	if station.time > 3.0 and once("jalan"): hud.say("W A S D untuk berjalan, mouse untuk melihat", 7.0)
+	if station.time > 3.0 and once("jalan"): hud.say("%s %s %s %s untuk berjalan, mouse untuk melihat" % ["maju", "kiri", "mundur", "kanan"].map(Settings.key_name), 7.0)
 	if p.z > 12.9 and cam.yaw != 0.0 and absf(cam.yaw) > 2.2 and once("gerbang"): sound.at("gate_rattle", Vector3(0.55, 1.1, 14.9), -4.0); hud.say("Gerbangnya terantai.", 4.0)
 	if p.z < 0.9 and once("lampu"): station.fail_door()
-	if p.z < -0.2 and not player.torch_up and station.door_t > 6.6 and once("senter"): hud.say("F untuk senter", 6.0)
+	if p.z < -0.2 and not player.torch_up and station.door_t > 6.6 and once("senter"): hud.say("%s untuk senter" % Settings.key_name("senter"), 6.0)
 	var near: float = p.distance_to(master.global_position); var want := 0.0
 	if master.visible and inside: want = 0.45 + 0.55 * smoothstep(8.0, 4.0, near)
 	sound.dread = move_toward(sound.dread, want, dt * (0.22 if want > sound.dread else 2.5))

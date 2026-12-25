@@ -17,6 +17,11 @@ var tube_level := [1.0, 1.0]
 var base := {}
 var glow_door: ShaderMaterial; var glow_a: ShaderMaterial; var glow_b: ShaderMaterial
 var frame := 0
+func brightness(b: float) -> void: ($WorldEnvironment.environment as Environment).tonemap_exposure = 1.8 * b
+func detail(q: int) -> void:      # 0 = the film, 3 = the least that still looks like it
+	mirror_scale = [0.5, 0.5, 0.40, 0.25][q]; ($WorldEnvironment.environment as Environment).ssil_enabled = q < 3
+	for m in $Atmosphere.find_children("*", "MultiMeshInstance3D", true, false): m.multimesh.visible_instance_count = -1 if q < 3 else int(m.multimesh.instance_count * 0.6)
+	var a: CameraAttributesPractical = get_node("../Camera3D").attributes; a.dof_blur_far_enabled = q < 3
 func rgb(c: Color, k: float) -> Vector4: var l := c.srgb_to_linear(); return Vector4(l.r * k, l.g * k, l.b * k, 0.0)
 func _ready() -> void:
 	base = {"door": door.light_energy, "t0": tubes[0].light_energy, "t1": tubes[1].light_energy, "ps": post.light_specular, "ts": tubes[1].light_specular}

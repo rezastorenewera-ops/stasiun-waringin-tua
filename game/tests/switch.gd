@@ -11,5 +11,5 @@ func run() -> void:
 	var w := get_window(); game.begin(); game.hud.black.visible = false; var R := RenderingServer
 	for i in 6: game.frame(0.02); await R.frame_post_draw
 	await still("tanpa perubahan", func() -> void: pass)
-	for i in [2, 1, 0]: await still("mode " + S.NAMES[i], func() -> void: S.quality = i; S.apply(w, game.station))
+	for i in [3, 2, 1, 0]: await still("mode " + S.MODES[i], func() -> void: S.quality = i; S.apply(w, game.station))
 	get_tree().quit()

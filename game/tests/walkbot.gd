@@ -63,18 +63,30 @@ func cameras(p) -> void:
 	check(worst < 0.10, "kamera tidak meloncat (terbesar %.0f mm per frame, di %s)" % [worst * 1000.0, where]); check(walls == 0, "kamera tidak masuk dinding (%d dari %d frame)" % [walls, frames]); check(blocked < frames * 0.01, "kepala tidak menutupi layar (terdekat %.2f m, %d frame)" % [close, blocked])
 	if not p.torch_up: p.toggle_torch(); go(3.0, Vector2.ZERO)
 
-# a mouse on the pause menu, at several window shapes: every button must answer where it is drawn
+# a mouse on the pause menu and the settings window, at several window shapes: everything must answer where it is drawn
 func menu() -> void:
-	const Settings = preload("res://core/settings.gd"); var hud = game.hud; var kept := [Settings.quality, Settings.mouse, Settings.volume, Settings.window]
+	const Settings = preload("res://core/settings.gd"); var hud = game.hud; var w = hud.settings; var kept := FileAccess.get_file_as_bytes(Settings.FILE); var film := not Settings.lite(); await click(hud.buttons["judul/Mulai"]) if game.state == game.TITLE else null
 	for size in [Vector2i(640, 360), Vector2i(1366, 768), Vector2i(1920, 1080), Vector2i(1920, 1200), Vector2i(2560, 1080)]:
 		get_window().size = size; game.pause(true); for i in 3: await get_tree().process_frame
-		for i in [2, 1, 0]: Settings.quality = (i + 1) % 3; await click(hud.picks[i]); check(Settings.quality == i, "%s: klik %s" % [size, Settings.NAMES[i]])
-		var v: Control = hud.menu.get_child(0); var low := 0.0
-		for c in v.get_children(): low = maxf(low, (c.get_global_transform_with_canvas() * Vector2(0, c.size.y)).y)
-		check(low < get_viewport().get_visible_rect().size.y, "%s: menu muat di layar" % size)
-		await click(v.get_child(2)); check(game.state == game.PLAY and not hud.menu.visible, "%s: klik Lanjutkan" % size)
-	Settings.quality = kept[0]; Settings.mouse = kept[1]; Settings.volume = kept[2]; Settings.window = kept[3]; Settings.write()
-func click(c: Control) -> void:
-	var at: Vector2 = c.get_global_transform_with_canvas() * (c.size * 0.5); var m := InputEventMouseMotion.new(); m.position = at; m.global_position = at; get_viewport().push_input(m, true); await get_tree().process_frame
+		await click(hud.buttons["jeda/Pengaturan"]); check(w.visible, "%s: Pengaturan terbuka" % size); await get_tree().process_frame; var r := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size); var f: Transform2D = w.frame.get_global_transform_with_canvas(); check(r.encloses(Rect2(f.origin, w.frame.size * f.get_scale())), "%s: jendelanya muat di layar" % size)
+		for t in ["suara", "kontrol", "grafis"]: await click(w.tabs[t]); check(w.at == t and w.pages[t].is_visible_in_tree(), "%s: tab %s" % [size, t])
+		var v := Settings.vsync; await click(w.fields.vsync); check(Settings.vsync != v, "%s: VSync berubah" % size); await click(w.fields.vsync); check(Settings.vsync == v, "%s: VSync kembali" % size)
+		await click(w.tabs.suara); await click(w.fields.effects, 0.25); check(absf(Settings.effects - 0.25) < 0.06 and absf(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efek"))) - Settings.effects * Settings.effects) < 0.01, "%s: penggeser Efek ke %.2f" % [size, Settings.effects])
+		await click(w.find_child("Bawaan", true, false)); check(Settings.effects == 1.0, "%s: kembali ke bawaan" % size); await click(w.find_child("Kembali", true, false)); check(not w.visible and hud.menu.visible, "%s: Kembali ke menu jeda" % size)
+		await click(hud.buttons["jeda/Lanjutkan"]); check(game.state == game.PLAY and not hud.menu.visible, "%s: Lanjutkan" % size)
+	game.pause(true); w.open(); w.open_tab("grafis"); var was := Settings.quality
+	for i in 5:
+		w.picked("mode", i); if film == (i < 4): check(Settings.quality == i and w.asking == null, "mode %s langsung dipakai" % Settings.MODES[i])
+		else: check(Settings.quality != i and w.asking != null, "mode %s minta buka ulang" % Settings.MODES[i]); w.drop()
+	if film: Settings.quality = was
+	Settings.window = false; Settings.height = 0; w.fill(); var names: Array = []; for i in w.fields.height.item_count: names.append(w.fields.height.get_item_text(i))
+	check(names.size() > 4, "pilihan resolusi: %s" % ", ".join(names)); w.picked("height", names.size() - 2); check(Settings.height > 0, "resolusi %d baris, skala 3D %.2f" % [Settings.height, get_window().scaling_3d_scale]); Settings.height = 0
+	w.open_tab("kontrol"); await key_for(w, "senter", KEY_G); check(Settings.key("senter") == KEY_G and InputMap.event_is_action(press(KEY_G), "senter") and not InputMap.event_is_action(press(KEY_F), "senter"), "senter pindah ke G"); await key_for(w, "maju", KEY_G); check(Settings.key("maju") == KEY_G and Settings.key("senter") == KEY_W, "tombol yang sama bertukar"); Settings.reset("kontrol"); check(Settings.key("maju") == KEY_W and InputMap.event_is_action(press(KEY_F), "senter"), "tombol kembali ke bawaan")
+	var esc := press(KEY_ESCAPE); esc.keycode = KEY_ESCAPE; get_viewport().push_input(esc, true); await get_tree().process_frame; check(not w.visible and game.state == game.PAUSED, "Esc menutup Pengaturan, bukan jedanya")
+	Settings.quality = was; var out := FileAccess.open(Settings.FILE, FileAccess.WRITE); out.store_buffer(kept); out.close()
+func press(k: Key) -> InputEventKey: var e := InputEventKey.new(); e.physical_keycode = k; e.pressed = true; return e
+func key_for(w, a: String, k: Key) -> void: w.listen(a); await get_tree().process_frame; get_viewport().push_input(press(k), true); await get_tree().process_frame
+func click(c: Control, along := 0.5) -> void:
+	var at: Vector2 = c.get_global_transform_with_canvas() * (c.size * Vector2(along, 0.5)); var m := InputEventMouseMotion.new(); m.position = at; m.global_position = at; get_viewport().push_input(m, true); await get_tree().process_frame
 	for down in [true, false]: var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = down; e.position = at; e.global_position = at; get_viewport().push_input(e, true)
 	await get_tree().process_frame

@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/chr_cloth.gdshader" id="1_nj61p"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_peron.res" id="2_mw2wx"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_hall.res" id="3_wago4"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="4_3lalf"]
+[ext_resource type="Texture2D" path="res://lite/data/fold_nrm.res" id="5_sk7bj"]
+[ext_resource type="Texture2D" path="res://lite/data/fold_off.res" id="6_bfwfp"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="7_iqu7p"]
+[ext_resource type="Texture2D" path="res://lite/textures/jacket_a.png" id="8_ak1gl"]
+[ext_resource type="Texture2D" path="res://lite/textures/jacket_b.png" id="9_abnso"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_nj61p")
+shader_parameter/cookie = ExtResource("4_3lalf")
+shader_parameter/tex_a = ExtResource("8_ak1gl")
+shader_parameter/tex_b = ExtResource("9_abnso")
+shader_parameter/weave_k = 0.8
+shader_parameter/noise_tex = ExtResource("7_iqu7p")
+shader_parameter/air_ext = ExtResource("2_mw2wx")
+shader_parameter/air_int = ExtResource("3_wago4")
+shader_parameter/fold_off = ExtResource("6_bfwfp")
+shader_parameter/fold_nrm = ExtResource("5_sk7bj")
+shader_parameter/fold_dim = Vector2i(2048, 6)
+shader_parameter/skinned = true

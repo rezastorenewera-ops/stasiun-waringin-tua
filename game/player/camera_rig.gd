@@ -49,4 +49,4 @@ func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 	if room > now and inside_wall(sh + b.z * o.z * room): room = now      # only a wall in the lens is worth a sudden move
 	var p := sh + b.z * o.z * room; p.y = maxf(p.y, 0.16); global_transform = Transform3D(b, p); fov = lerpf(42.0, 40.0, aim_w)
 	var fwd := -b.z; var start := p + fwd * maxf(o.z * room + 0.35, 0.6); var q := PhysicsRayQueryParameters3D.create(start, start + fwd * 30.0, 1); var hit := get_world_3d().direct_space_state.intersect_ray(q); aim_point = hit.position if hit else start + fwd * 30.0
-	focus = lerpf(focus, lerpf(o.z * room + 0.6, clampf(p.distance_to(aim_point), 2.5, 12.0), 0.35 + 0.65 * aim_w), 1.0 - exp(-dt * 4.0)); var at: CameraAttributesPractical = attributes; at.dof_blur_far_distance = focus * 1.25 + 1.4; at.dof_blur_far_transition = focus * 3.4 + 2.0
+	focus = lerpf(focus, lerpf(o.z * room + 0.6, clampf(p.distance_to(aim_point), 2.5, 12.0), 0.35 + 0.65 * aim_w), 1.0 - exp(-dt * 4.0)); if attributes: var at: CameraAttributesPractical = attributes; at.dof_blur_far_distance = focus * 1.25 + 1.4; at.dof_blur_far_transition = focus * 3.4 + 2.0

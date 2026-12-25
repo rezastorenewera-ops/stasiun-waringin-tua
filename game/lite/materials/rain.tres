@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/rain.gdshader" id="1_xoldb"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="2_mpscp"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_xoldb")
+shader_parameter/roof_tex = ExtResource("2_mpscp")

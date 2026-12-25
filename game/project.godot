@@ -13,7 +13,8 @@ config_version=5
 config/name="Stasiun Waringin Tua"
 config/description="Horor orang ketiga di stasiun kereta yang ditinggalkan."
 config/version="0.1.1"
-run/main_scene="res://core/main.tscn"
+config/project_settings_override="user://mesin.cfg"
+run/main_scene="res://core/boot.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/show_image=false
@@ -28,7 +29,7 @@ window/stretch/aspect="expand"
 
 [rendering]
 
-occlusion_culling/use_occlusion_culling=true
+renderer/rendering_method.template="gl_compatibility"
 lights_and_shadows/contact_shadow/enabled=true
 lights_and_shadows/contact_shadow/shadow_length=0.35
 lights_and_shadows/contact_shadow/surface_thickness=0.03
@@ -40,6 +41,7 @@ environment/ssao/quality=3
 anti_aliasing/quality/use_debanding=true
 environment/volumetric_fog/volume_size=96
 environment/volumetric_fog/volume_depth=96
+occlusion_culling/use_occlusion_culling=true
 lights_and_shadows/positional_shadow/atlas_size=8192
 lights_and_shadows/positional_shadow/atlas_quadrant_0_subdiv=1
 lights_and_shadows/positional_shadow/atlas_quadrant_1_subdiv=1
@@ -75,4 +77,36 @@ gi_sky={
 torch_state={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
+}
+lamps_ext={
+"type": "mat4",
+"value": Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+}
+lamps_int={
+"type": "mat4",
+"value": Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+}
+torch_beam={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+torch_at={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+torch_dir={
+"type": "vec3",
+"value": Vector3(0, 0, -1)
+}
+torch_mat={
+"type": "mat4",
+"value": Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+}
+torch_bounce={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+exposure={
+"type": "float",
+"value": 1.8
 }

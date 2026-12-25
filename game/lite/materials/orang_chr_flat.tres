@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/chr_flat.gdshader" id="1_b7vpg"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_peron.res" id="2_rujc3"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_hall.res" id="3_wqpy5"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="4_2ep56"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="5_ebsd4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_b7vpg")
+shader_parameter/cookie = ExtResource("4_2ep56")
+shader_parameter/noise_tex = ExtResource("5_ebsd4")
+shader_parameter/air_ext = ExtResource("2_rujc3")
+shader_parameter/air_int = ExtResource("3_wqpy5")
+shader_parameter/skinned = true

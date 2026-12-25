@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/chr_gear.gdshader" id="1_m3s0f"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_peron.res" id="2_qxphy"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_hall.res" id="3_wh3qy"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="4_4pjcy"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="5_xmpr0"]
+[ext_resource type="Texture2D" path="res://lite/textures/denim_fabric_04_a.png" id="6_i0mpm"]
+[ext_resource type="Texture2D" path="res://lite/textures/denim_fabric_04_b.png" id="7_sgoa5"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_m3s0f")
+shader_parameter/cookie = ExtResource("4_4pjcy")
+shader_parameter/tex_a = ExtResource("6_i0mpm")
+shader_parameter/tex_b = ExtResource("7_sgoa5")
+shader_parameter/weave_k = 0.8
+shader_parameter/noise_tex = ExtResource("5_xmpr0")
+shader_parameter/air_ext = ExtResource("2_qxphy")
+shader_parameter/air_int = ExtResource("3_wh3qy")
+shader_parameter/skinned = true

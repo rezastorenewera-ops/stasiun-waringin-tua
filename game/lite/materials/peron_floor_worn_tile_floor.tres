@@ -1,0 +1,30 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/floor.gdshader" id="1_p18os"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_c87ac"]
+[ext_resource type="Cubemap" path="res://lite/data/mirror_peron.res" id="3_1ikno"]
+[ext_resource type="Texture2D" path="res://lite/data/light_peron.res" id="4_csv4a"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="5_bwpsi"]
+[ext_resource type="Texture2D" path="res://lite/textures/ripples.png" id="6_rvro3"]
+[ext_resource type="Texture2D" path="res://lite/textures/worn_tile_floor_a.png" id="7_lq17s"]
+[ext_resource type="Texture2D" path="res://lite/textures/worn_tile_floor_b.png" id="8_j175v"]
+[ext_resource type="Texture2D" path="res://lite/textures/wet_peron.png" id="9_xpnjo"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_p18os")
+shader_parameter/cookie = ExtResource("2_c87ac")
+shader_parameter/tex_a = ExtResource("7_lq17s")
+shader_parameter/tex_b = ExtResource("8_j175v")
+shader_parameter/noise_tex = ExtResource("5_bwpsi")
+shader_parameter/light_tex = ExtResource("4_csv4a")
+shader_parameter/indoor = false
+shader_parameter/wet_all = 1.0
+shader_parameter/relief = 1.0
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/wet_tex = ExtResource("9_xpnjo")
+shader_parameter/ripple_tex = ExtResource("6_rvro3")
+shader_parameter/cube = ExtResource("3_1ikno")
+shader_parameter/cube_at = Vector3(0.55, 1.55, 3.2)
+shader_parameter/cube_lo = Vector3(-1.9, 0, -2.15)
+shader_parameter/cube_hi = Vector3(3.5, 3.7, 15)

@@ -55,7 +55,7 @@ func _ready() -> void:
 	for n in ["clavicle.R", "shoulder01.R", "upperarm01.R"]: b_arm.append(skel.find_bone(n))
 	for n in ["foot.L", "foot.R", "toe.L", "toe.R"]: b_foot.append(skel.find_bone(n))
 	for m in skel.get_children():
-		if m is MeshInstance3D and m.mesh.surface_get_material(0) is ShaderMaterial and (m.mesh.surface_get_material(0) as ShaderMaterial).shader.resource_path.get_file() in ["chr_cloth.gdshader", "chr_strap.gdshader"]: cloth.append(m)
+		if m is MeshInstance3D and m.mesh.surface_get_material(0) is ShaderMaterial and (m.mesh.surface_get_material(0) as ShaderMaterial).shader.resource_path.get_file() in ["chr_cloth.gdshader", "chr_strap.gdshader", "chr_shadow.gdshader"]: cloth.append(m)
 	yaw = rotation.y; cam_yaw = yaw; light_up(0.0); pose()
 
 # ---- the flashlight

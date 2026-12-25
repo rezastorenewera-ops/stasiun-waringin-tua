@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/halo.gdshader" id="1_0kt3l"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_0kt3l")
+shader_parameter/colour = Vector3(0.78, 1, 0.82)
+shader_parameter/energy = 0.3
+shader_parameter/size = 2.6

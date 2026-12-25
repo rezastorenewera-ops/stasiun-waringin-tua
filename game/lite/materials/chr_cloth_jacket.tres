@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/chr_cloth.gdshader" id="1_tvpyw"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_peron.res" id="2_bogot"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_hall.res" id="3_ipyy4"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="4_1xce4"]
+[ext_resource type="Texture2D" path="res://lite/data/fold_nrm.res" id="5_u6aio"]
+[ext_resource type="Texture2D" path="res://lite/data/fold_off.res" id="6_dintg"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="7_johfi"]
+[ext_resource type="Texture2D" path="res://lite/textures/jacket_a.png" id="8_x0vib"]
+[ext_resource type="Texture2D" path="res://lite/textures/jacket_b.png" id="9_ir2uc"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tvpyw")
+shader_parameter/cookie = ExtResource("4_1xce4")
+shader_parameter/tex_a = ExtResource("8_x0vib")
+shader_parameter/tex_b = ExtResource("9_ir2uc")
+shader_parameter/weave_k = 0.8
+shader_parameter/noise_tex = ExtResource("7_johfi")
+shader_parameter/air_ext = ExtResource("2_bogot")
+shader_parameter/air_int = ExtResource("3_ipyy4")
+shader_parameter/fold_off = ExtResource("6_dintg")
+shader_parameter/fold_nrm = ExtResource("5_u6aio")
+shader_parameter/fold_dim = Vector2i(2048, 6)
