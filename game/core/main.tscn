@@ -12,27 +12,27 @@
 dof_blur_far_enabled = true
 dof_blur_amount = 0.035
 
-[node name="Main" type="Node3D" unique_id=402868807]
+[node name="Main" type="Node3D" unique_id=2041660960]
 script = ExtResource("1_cus2n")
 
-[node name="Station" parent="." unique_id=1574403825 instance=ExtResource("2_brq4u")]
+[node name="Station" parent="." unique_id=1033613667 instance=ExtResource("2_brq4u")]
 
-[node name="StationMaster" parent="." unique_id=1539470658 instance=ExtResource("3_jsmgm")]
+[node name="StationMaster" parent="." unique_id=539475230 instance=ExtResource("3_jsmgm")]
 transform = Transform3D(0.99254614, 0, -0.12186935, 0, 1, 0, 0.12186935, 0, 0.99254614, 0.98, 0, -9.45)
 
-[node name="Player" parent="." unique_id=264621818 instance=ExtResource("4_xhu5d")]
+[node name="Player" parent="." unique_id=140378940 instance=ExtResource("4_xhu5d")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0, 11.6)
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=1871452904]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=541964535]
 attributes = SubResource("CameraAttributesPractical_ntwa4")
 current = true
 fov = 43.0
 far = 160.0
 script = ExtResource("5_rayt5")
 
-[node name="Sound" type="Node" parent="." unique_id=558766597]
+[node name="Sound" type="Node" parent="." unique_id=2109975071]
 script = ExtResource("6_510js")
 
-[node name="Hud" type="CanvasLayer" parent="." unique_id=1358908076]
+[node name="Hud" type="CanvasLayer" parent="." unique_id=894546783]
 layer = 5
 script = ExtResource("7_7ua4h")

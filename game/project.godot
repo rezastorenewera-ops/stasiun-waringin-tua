@@ -28,6 +28,7 @@ window/stretch/aspect="expand"
 
 [rendering]
 
+occlusion_culling/use_occlusion_culling=true
 lights_and_shadows/contact_shadow/enabled=true
 lights_and_shadows/contact_shadow/shadow_length=0.35
 lights_and_shadows/contact_shadow/surface_thickness=0.03

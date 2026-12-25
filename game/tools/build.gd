@@ -62,9 +62,12 @@ func _init() -> void:
 	fl.call("chr_plastic", Vector3(0.018, 0.018, 0.019), 0.42); fl.call("chr_skin", Vector3(0.30, 0.17, 0.11), 0.5, {"wet": 0.3, "bead_k": 0.3}); fl.call("chr_torch_body", Vector3(0.028, 0.028, 0.030), 0.38, {"wet": 0.4, "bead_k": 0.35, "metal": 0.0, "enamel": 1.0}); fl.call("chr_torch_button", Vector3(0.30, 0.075, 0.02), 0.55, {"wet": 0.3, "bead_k": 0.0}); fl.call("chr_torch_reflector", Vector3(0.7, 0.7, 0.7), 0.12, {"wet": 0.0, "bead_k": 0.0, "metal": 1.0})
 	mats["chr_torch_led"] = shader_mat("torch_glass", {"energy": 90.0}, "chr_torch_led"); mats["chr_torch_lens"] = shader_mat("torch_glass", {"energy": 7.0, "off_colour": Vector3(0.012, 0.014, 0.016)}, "chr_torch_lens")
 	g.call("chr_fig_coat", "denim_fabric_04", Vector3(0.013, 0.016, 0.029), 4.0, {"wet": 0.25, "bead_k": 0.0}); g.call("chr_fig_trousers", "denim_fabric_04", Vector3(0.017, 0.018, 0.024), 4.0, {"wet": 0.35, "bead_k": 0.0}); fl.call("chr_fig_skin", Vector3(0.120, 0.074, 0.050), 0.55, {"wet": 0.2, "bead_k": 0.0}); fl.call("chr_fig_hair", Vector3(0.016, 0.014, 0.013), 0.6, {"wet": 0.0, "bead_k": 0.0}); fl.call("chr_fig_shoe", Vector3(0.02, 0.018, 0.017), 0.35, {"wet": 0.3, "bead_k": 0.0}); fl.call("chr_fig_black", Vector3(0.012, 0.012, 0.013), 0.30, {"wet": 0.0, "bead_k": 0.0}); fl.call("chr_fig_red", Vector3(0.34, 0.018, 0.014), 0.7, {"wet": 0.0, "bead_k": 0.0}); fl.call("chr_fig_gold", Vector3(0.60, 0.40, 0.13), 0.36, {"wet": 0.0, "bead_k": 0.0, "metal": 0.7}); fl.call("chr_fig_wood", Vector3(0.14, 0.085, 0.045), 0.6, {"wet": 0.0, "bead_k": 0.0}); fl.call("chr_fig_green", Vector3(0.02, 0.13, 0.05), 0.55, {"wet": 0.0, "bead_k": 0.0}); fl.call("chr_fig_white", Vector3(0.52, 0.50, 0.42), 0.6, {"wet": 0.0, "bead_k": 0.0})
+	# ---- what only throws shadows
+	var sm := StandardMaterial3D.new(); ResourceSaver.save(sm, "res://materials/shadow.tres"); sm.take_over_path("res://materials/shadow.tres"); mats["shadow"] = sm; var sk := StandardMaterial3D.new(); sk.cull_mode = BaseMaterial3D.CULL_DISABLED; ResourceSaver.save(sk, "res://materials/shadow_skin.tres"); sk.take_over_path("res://materials/shadow_skin.tres"); mats["shadow_skin"] = sk; mats["shadow_cloth"] = shader_mat("chr_shadow", {"fold_off": fold[0], "fold_nrm": fold[1], "fold_dim": Vector2i(int(V.width), int(V.rows))}, "shadow_cloth")
 	# ---- nodes
 	var station := own(Node3D.new(), root3, "Station"); var groups := {}
 	for k in ["static", "interior", "foliage", "dynamic"]: groups[k] = own(Node3D.new(), station, k.capitalize())
+	var casters := own(Node3D.new(), station, "ShadowCasters")
 	var player := CharacterBody3D.new(); player.name = "Player"; player.set_script(load("res://player/player.gd")); top = player; var actor := own(Node3D.new(), player, "Explorer"); var skel: Skeleton3D = own(Skeleton3D.new(), actor, "Skeleton3D"); var S = J.skeleton; var nb: int = S.names.size()
 	for i in nb: skel.add_bone(S.names[i])
 	var skin := Skin.new()
@@ -74,41 +77,41 @@ func _init() -> void:
 	ResourceSaver.save(skin, "res://assets/explorer_skin.res"); skin.take_over_path("res://assets/explorer_skin.res")
 	var master := Node3D.new(); master.name = "StationMaster"; master.set_script(load("res://master/master.gd")); top = master; var piv = J.figure_pivot; var headn := own(Node3D.new(), master, "Head"); headn.position = Vector3(piv[0], piv[1], piv[2])
 	for m in J.meshes:
-		var am := ArrayMesh.new()
+		var am := ArrayMesh.new(); var whole: String = String(m.name).get_slice("~", 0)      # "name~3" is the fourth length of a long thing
 		for s in m.surfaces:
 			var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v3(s.v); a[Mesh.ARRAY_NORMAL] = v3(s.n); a[Mesh.ARRAY_TEX_UV] = by(s.uv).to_vector2_array(); a[Mesh.ARRAY_INDEX] = by(s.i).to_int32_array(); var fl2 := 0
 			if s.has("uv2"): a[Mesh.ARRAY_TEX_UV2] = by(s.uv2).to_vector2_array()
 			if s.has("t"): a[Mesh.ARRAY_TANGENT] = f32(s.t)
 			if s.has("c0"): a[Mesh.ARRAY_CUSTOM0] = f32(s.c0); fl2 |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 			if s.has("b"): a[Mesh.ARRAY_BONES] = by(s.b).to_int32_array(); a[Mesh.ARRAY_WEIGHTS] = f32(s.w); fl2 |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
-			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, fl2); var mn: String = s.material
+			var ld := {}; for q in s.get("lods", []): ld[float(q[0])] = by(q[1]).to_int32_array()
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], ld, fl2); var mn: String = s.material
 			if m.name == "door_lamp_bulb": mn = "door_glow"
 			elif m.name == "post_bulb": mn = "post_glow"
 			elif m.name == "tube_glow_0": mn = "tube_glow_a"
 			elif m.name == "tube_glow_1": mn = "tube_glow_b"
 			if not mats.has(mn): push_error("no material " + mn)
 			am.surface_set_material(am.get_surface_count() - 1, mats.get(mn))
-		var f := "res://meshes/%s_%s.res" % [m.group, String(m.name).replace(".", "p").replace("-", "m")]; ResourceSaver.save(am, f, ResourceSaver.FLAG_COMPRESS); am.take_over_path(f); var mi := MeshInstance3D.new(); mi.mesh = am; top = player if m.group == "character" else master if String(m.group).begins_with("figure") else root3
-		match m.group:
-			"character": own(mi, skel, m.name); mi.skin = skin; mi.skeleton = NodePath(".."); mi.custom_aabb = AABB(Vector3(-1.2, -0.3, -1.2), Vector3(2.4, 2.6, 2.4))
+		var f := "res://meshes/%s_%s.res" % [m.group, String(m.name).replace(".", "p").replace("-", "m").replace("~", "_part")]; ResourceSaver.save(am, f, ResourceSaver.FLAG_COMPRESS); am.take_over_path(f); var mi := MeshInstance3D.new(); mi.mesh = am; var who: String = "character" if m.name.begins_with("orang") else "figure_head" if m.name == "dia_kepala" else "figure" if m.name == "dia_badan" else "" if m.group == "shadow" else String(m.group); top = player if who == "character" else master if who.begins_with("figure") else root3
+		match who:
+			"": own(mi, casters, m.name)
+			"character": own(mi, skel, m.name); mi.skin = skin; mi.skeleton = NodePath(".."); mi.custom_aabb = AABB(Vector3(-0.85, -0.15, -1.05), Vector3(1.7, 2.15, 1.60))
 			"figure": own(mi, master, m.name)
 			"figure_head": own(mi, headn, m.name); mi.position = -headn.position
-			_: own(mi, groups[m.group], String(m.name).replace(".", "p"))
+			_: own(mi, groups[m.group], String(m.name).replace(".", "p").replace("~", "_part"))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if m.group == "shadow": mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; mi.layers = 32 if m.name == "lampu" else 64 if who != "character" else 32 | 64; continue
 		var kind := ""
 		if m.surfaces.size() > 0 and J.materials.has(m.surfaces[0].material): kind = J.materials[m.surfaces[0].material].kind
-		if (kind in ["floor", "floorin"]) or m.name in ["platform_face", "ballast_stones", "sleepers_0", "sleepers_1", "rail_0-1", "rail_01", "rail_1-1", "rail_11", "bank", "wet_leaves"]: mi.layers = 2
-		# who throws shadows for whom: layer 6 = platform lamps, layer 7 = flashlight
-		var fine: bool = m.name in ["ballast_stones", "ballast", "sleepers_0", "sleepers_1", "bank", "ground_far", "wet_leaves", "weeds", "wall_front_side", "wall_front", "wall_right", "platform_face", "cables", "yellow_line"] or String(m.name).begins_with("coping") or String(m.name).begins_with("floor") or kind == "leaf"
-		match m.group:
-			"character": mi.layers |= 32 | 64 | (0 if String(m.name).begins_with("torch") else 512)      # layer 10: may catch the light scattered back from the lens
-			"figure", "figure_head", "interior": mi.layers |= 64
-			"static": mi.layers |= 512 | (0 if fine else 32) | (64 if String(m.name).begins_with("door") or String(m.name).begins_with("rubble") or String(m.name).begins_with("wall_front") else 0)
-		if m.group == "dynamic" or m.name in ["torch_lens", "torch_led"]: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if (kind in ["floor", "floorin"]) or whole in ["platform_face", "ballast_stones", "sleepers_0", "sleepers_1", "rail_0-1", "rail_01", "rail_1-1", "rail_11", "bank", "wet_leaves"]: mi.layers = 2
+		# layer 10: may catch the light scattered back from the lens
+		if m.group == "static" or (m.group == "character" and not String(m.name).begins_with("torch")): mi.layers |= 512
 	top = root3
 	# simple slabs inside the thick walls stand in for them in the lamps' shadow maps
 	var slabs := own(Node3D.new(), station, "ShadowSlabs")
 	for b in [[Vector3(-1.72, -0.2, -2.33), Vector3(-0.30, 4.9, -2.22)], [Vector3(1.40, -0.2, -2.33), Vector3(6.6, 4.9, -2.22)], [Vector3(-0.30, 3.10, -2.33), Vector3(1.40, 4.9, -2.22)], [Vector3(-1.72, -0.2, -14.0), Vector3(-1.60, 4.9, -2.33)], [Vector3(3.46, -0.2, -2.2), Vector3(3.56, 4.9, 15.0)], [Vector3(-3.2, -0.30, -30.0), Vector3(6.0, -0.12, 16.0)], [Vector3(-2.0, -0.2, -17.6), Vector3(-1.9, 6.5, -13.9)], [Vector3(-2.0, 4.9, -17.6), Vector3(6.6, 5.0, -2.2)], [Vector3(-2.0, -0.2, -17.7), Vector3(6.6, 5.0, -17.6)]]:
 		var bm := BoxMesh.new(); bm.size = b[1] - b[0]; var bi := MeshInstance3D.new(); bi.mesh = bm; bi.position = (b[0] + b[1]) * 0.5; bi.layers = 32; bi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; own(bi, slabs, "Slab%d" % slabs.get_child_count())
+		if b[1].y > 3.0: var oc := OccluderInstance3D.new(); var bo := BoxOccluder3D.new(); bo.size = bm.size; oc.occluder = bo; oc.position = bi.position; own(oc, slabs, "Hides%d" % slabs.get_child_count())
 	# ---- the clips cut from the performance, as editable animations; player.gd blends them
 	top = player; var lib := AnimationLibrary.new()
 	for c in J.clips:

@@ -45,6 +45,7 @@ void vertex() {
 #endif
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
+#ifndef SHADOW_ONLY
 void fragment() {
 	if (CAMERA_POSITION_WORLD.y < 0.0 && wpos.y < -0.02) discard;
 	vec3 N = normalize(NORMAL); vec3 col; float ro; float occ = 1.0; float soak = wet; vec3 Nn; float bd = 0.0;
@@ -83,3 +84,4 @@ void fragment() {
 	float fr = pow(1.0 - clamp(dot(Nn, VIEW), 0.0, 1.0), 4.0);
 	IRRADIANCE = vec4(gi_volume(wpos, Wn) * (1.0 + sheen * fr), 1.0); RADIANCE = vec4(gi_volume(wpos, reflect(-V, Wn)) * 1.2, 1.0);
 }
+#endif

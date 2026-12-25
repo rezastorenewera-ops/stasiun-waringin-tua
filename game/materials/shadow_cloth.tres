@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/chr_shadow.gdshader" id="1_sx2yg"]
+[ext_resource type="Texture2D" path="res://assets/fold_nrm.res" id="2_a6oeq"]
+[ext_resource type="Texture2D" path="res://assets/fold_off.res" id="3_3rbyj"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_sx2yg")
+shader_parameter/weave_tile = 12.0
+shader_parameter/weave_k = 0.6
+shader_parameter/tint = Vector3(1, 1, 1)
+shader_parameter/tri_scale = 4.0
+shader_parameter/wet = 0.6
+shader_parameter/bead_k = 0.6
+shader_parameter/rough_mul = 1.0
+shader_parameter/rough_flat = -1.0
+shader_parameter/sheen = 0.0
+shader_parameter/metal = 0.0
+shader_parameter/belt = 0.0
+shader_parameter/enamel = 0.0
+shader_parameter/wet_rough = 0.5
+shader_parameter/fold_off = ExtResource("3_3rbyj")
+shader_parameter/fold_nrm = ExtResource("2_a6oeq")
+shader_parameter/fold_dim = Vector2i(2048, 17)
