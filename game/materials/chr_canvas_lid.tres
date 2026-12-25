@@ -1,0 +1,36 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/chr_gear.gdshader" id="1_5qcqx"]
+[ext_resource type="Texture2D" path="res://textures/beads.png" id="2_h6vxg"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="3_hko4r"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="4_uphbj"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="5_4i562"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="6_r42rg"]
+[ext_resource type="Texture2D" path="res://textures/denim_fabric_04_col.jpg" id="7_q4q7k"]
+[ext_resource type="Texture2D" path="res://textures/denim_fabric_04_nrm.jpg" id="8_x8acu"]
+[ext_resource type="Texture2D" path="res://textures/denim_fabric_04_rha.jpg" id="9_p2xaq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_5qcqx")
+shader_parameter/gi_ext = ExtResource("3_hko4r")
+shader_parameter/gi_int = ExtResource("4_uphbj")
+shader_parameter/noise_tex = ExtResource("5_4i562")
+shader_parameter/rain_height = ExtResource("6_r42rg")
+shader_parameter/tex_col = ExtResource("7_q4q7k")
+shader_parameter/tex_nrm = ExtResource("8_x8acu")
+shader_parameter/tex_orm = ExtResource("9_p2xaq")
+shader_parameter/beads = ExtResource("2_h6vxg")
+shader_parameter/weave_tile = 12.0
+shader_parameter/weave_k = 0.8
+shader_parameter/tint = Vector3(0.092, 0.094, 0.056)
+shader_parameter/tri_scale = 3.6
+shader_parameter/wet = 0.8
+shader_parameter/bead_k = 0.7
+shader_parameter/rough_mul = 1.0
+shader_parameter/rough_flat = -1.0
+shader_parameter/sheen = 0.0
+shader_parameter/metal = 0.0
+shader_parameter/belt = 0.0
+shader_parameter/enamel = 0.0
+shader_parameter/wet_rough = 0.58

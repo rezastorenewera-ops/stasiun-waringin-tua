@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/sign.gdshader" id="1_clmwp"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_bq16c"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_165xb"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_3dilb"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_iqguu"]
+[ext_resource type="Texture2D" path="res://textures/sign_jalur_col.png" id="6_srw8r"]
+[ext_resource type="Texture2D" path="res://textures/sign_jalur_nrm.png" id="7_klotl"]
+[ext_resource type="Texture2D" path="res://textures/sign_jalur_orm.png" id="8_2ltci"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_clmwp")
+shader_parameter/gi_ext = ExtResource("2_bq16c")
+shader_parameter/gi_int = ExtResource("3_165xb")
+shader_parameter/noise_tex = ExtResource("4_3dilb")
+shader_parameter/rain_height = ExtResource("5_iqguu")
+shader_parameter/tex_col = ExtResource("6_srw8r")
+shader_parameter/tex_nrm = ExtResource("7_klotl")
+shader_parameter/tex_orm = ExtResource("8_2ltci")
+shader_parameter/wet = 0.6

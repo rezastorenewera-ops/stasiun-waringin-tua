@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_solid.gdshader" id="1_ina5h"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_8io77"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_povg4"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_6offw"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_qwduj"]
+[ext_resource type="Texture2D" path="res://textures/damaged_plaster_col.jpg" id="6_fp4hj"]
+[ext_resource type="Texture2D" path="res://textures/damaged_plaster_nrm.jpg" id="7_qo078"]
+[ext_resource type="Texture2D" path="res://textures/damaged_plaster_rha.jpg" id="8_hvces"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ina5h")
+shader_parameter/gi_ext = ExtResource("2_8io77")
+shader_parameter/gi_int = ExtResource("3_povg4")
+shader_parameter/noise_tex = ExtResource("4_6offw")
+shader_parameter/rain_height = ExtResource("5_qwduj")
+shader_parameter/tex_col = ExtResource("6_fp4hj")
+shader_parameter/tex_nrm = ExtResource("7_qo078")
+shader_parameter/tex_rha = ExtResource("8_hvces")
+shader_parameter/tint = Vector3(0.75, 0.68, 0.6)
+shader_parameter/sat = 1.0
+shader_parameter/wet = 0.6
+shader_parameter/nrm_k = 1.0
+shader_parameter/rough_flat = 0.6
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/has_planar = 0.0

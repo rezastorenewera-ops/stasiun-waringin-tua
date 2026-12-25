@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/beam.gdshader" id="1_pbilp"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="2_at5qw"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_pbilp")
+shader_parameter/noise_tex = ExtResource("2_at5qw")
+shader_parameter/gain = 1.7
+shader_parameter/len = 3.2
+shader_parameter/r0 = 0.021
+shader_parameter/slope = 0.3

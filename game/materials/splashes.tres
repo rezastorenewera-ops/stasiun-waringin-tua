@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/splash.gdshader" id="1_hv43g"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_503do"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_21rg1"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_jngxd"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_w7eii"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_hv43g")
+shader_parameter/gi_ext = ExtResource("2_503do")
+shader_parameter/gi_int = ExtResource("3_21rg1")
+shader_parameter/noise_tex = ExtResource("4_jngxd")
+shader_parameter/rain_height = ExtResource("5_w7eii")
+shader_parameter/gain = 1.0

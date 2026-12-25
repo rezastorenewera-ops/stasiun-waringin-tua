@@ -1,0 +1,43 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/chr_cloth.gdshader" id="1_5n2d5"]
+[ext_resource type="Texture2D" path="res://textures/beads.png" id="2_vcysk"]
+[ext_resource type="Texture2D" path="res://assets/fold_nrm.res" id="3_dnfha"]
+[ext_resource type="Texture2D" path="res://assets/fold_off.res" id="4_w0r2w"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="5_eu5i6"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="6_4vahl"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="7_o6ukv"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="8_g3n5f"]
+[ext_resource type="Texture2D" path="res://textures/jacket_col.png" id="9_1gix3"]
+[ext_resource type="Texture2D" path="res://textures/jacket_nrm.png" id="10_s8rfb"]
+[ext_resource type="Texture2D" path="res://textures/jacket_orm.png" id="11_bhdt1"]
+[ext_resource type="Texture2D" path="res://textures/denim_fabric_04_nrm.jpg" id="12_qp3a5"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_5n2d5")
+shader_parameter/gi_ext = ExtResource("5_eu5i6")
+shader_parameter/gi_int = ExtResource("6_4vahl")
+shader_parameter/noise_tex = ExtResource("7_o6ukv")
+shader_parameter/rain_height = ExtResource("8_g3n5f")
+shader_parameter/tex_col = ExtResource("9_1gix3")
+shader_parameter/tex_nrm = ExtResource("10_s8rfb")
+shader_parameter/tex_orm = ExtResource("11_bhdt1")
+shader_parameter/weave_nrm = ExtResource("12_qp3a5")
+shader_parameter/beads = ExtResource("2_vcysk")
+shader_parameter/weave_tile = 9.0
+shader_parameter/weave_k = 0.45
+shader_parameter/tint = Vector3(1, 1, 1)
+shader_parameter/tri_scale = 4.0
+shader_parameter/wet = 0.9
+shader_parameter/bead_k = 0.6
+shader_parameter/rough_mul = 1.0
+shader_parameter/rough_flat = -1.0
+shader_parameter/sheen = 0.5
+shader_parameter/metal = 0.0
+shader_parameter/belt = 0.0
+shader_parameter/enamel = 0.0
+shader_parameter/wet_rough = 0.5
+shader_parameter/fold_off = ExtResource("4_w0r2w")
+shader_parameter/fold_nrm = ExtResource("3_dnfha")
+shader_parameter/fold_dim = Vector2i(2048, 17)

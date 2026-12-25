@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_solid.gdshader" id="1_tavl6"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_8raow"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_0jlik"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_sians"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_o123p"]
+[ext_resource type="Texture2D" path="res://textures/distressed_painted_planks_col.jpg" id="6_puo1l"]
+[ext_resource type="Texture2D" path="res://textures/distressed_painted_planks_nrm.jpg" id="7_45dk6"]
+[ext_resource type="Texture2D" path="res://textures/distressed_painted_planks_rha.jpg" id="8_t4xwu"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tavl6")
+shader_parameter/gi_ext = ExtResource("2_8raow")
+shader_parameter/gi_int = ExtResource("3_0jlik")
+shader_parameter/noise_tex = ExtResource("4_sians")
+shader_parameter/rain_height = ExtResource("5_o123p")
+shader_parameter/tex_col = ExtResource("6_puo1l")
+shader_parameter/tex_nrm = ExtResource("7_45dk6")
+shader_parameter/tex_rha = ExtResource("8_t4xwu")
+shader_parameter/tint = Vector3(0.72, 0.74, 0.66)
+shader_parameter/sat = 1.0
+shader_parameter/wet = 0.5
+shader_parameter/nrm_k = 1.0
+shader_parameter/rough_flat = 0.6
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/has_planar = 0.0

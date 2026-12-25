@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/sign.gdshader" id="1_ji4bc"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_6ql3e"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_82myr"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_h01qs"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_pu5ri"]
+[ext_resource type="Texture2D" path="res://textures/sign_loket_col.png" id="6_2osu7"]
+[ext_resource type="Texture2D" path="res://textures/sign_loket_nrm.png" id="7_7b38e"]
+[ext_resource type="Texture2D" path="res://textures/sign_loket_orm.png" id="8_b2t25"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ji4bc")
+shader_parameter/gi_ext = ExtResource("2_6ql3e")
+shader_parameter/gi_int = ExtResource("3_82myr")
+shader_parameter/noise_tex = ExtResource("4_h01qs")
+shader_parameter/rain_height = ExtResource("5_pu5ri")
+shader_parameter/tex_col = ExtResource("6_2osu7")
+shader_parameter/tex_nrm = ExtResource("7_7b38e")
+shader_parameter/tex_orm = ExtResource("8_b2t25")
+shader_parameter/wet = 0.6

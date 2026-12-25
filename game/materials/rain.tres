@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/rain.gdshader" id="1_xpmcn"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_4gwp1"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_ei4yb"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_y8gov"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_q1482"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_xpmcn")
+shader_parameter/gi_ext = ExtResource("2_4gwp1")
+shader_parameter/gi_int = ExtResource("3_ei4yb")
+shader_parameter/noise_tex = ExtResource("4_y8gov")
+shader_parameter/rain_height = ExtResource("5_q1482")
+shader_parameter/streak_time = 0.0167
+shader_parameter/gain = 1.0
+shader_parameter/cam_fix = Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+shader_parameter/cam_was = Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+shader_parameter/span = Vector2(-9, 17)

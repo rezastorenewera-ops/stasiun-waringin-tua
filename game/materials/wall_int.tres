@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_wall.gdshader" id="1_bj3dn"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_tf6ts"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_goi2d"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_mha0r"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_0gmbo"]
+[ext_resource type="Texture2D" path="res://textures/worn_plaster_wall_col.jpg" id="6_g4fij"]
+[ext_resource type="Texture2D" path="res://textures/worn_plaster_wall_nrm.jpg" id="7_i4eyy"]
+[ext_resource type="Texture2D" path="res://textures/worn_plaster_wall_rha.jpg" id="8_1f8u8"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_bj3dn")
+shader_parameter/gi_ext = ExtResource("2_tf6ts")
+shader_parameter/gi_int = ExtResource("3_goi2d")
+shader_parameter/noise_tex = ExtResource("4_mha0r")
+shader_parameter/rain_height = ExtResource("5_0gmbo")
+shader_parameter/tex_col = ExtResource("6_g4fij")
+shader_parameter/tex_nrm = ExtResource("7_i4eyy")
+shader_parameter/tex_rha = ExtResource("8_1f8u8")
+shader_parameter/tint = Vector3(1, 0.97, 0.86)
+shader_parameter/sat = 1.0
+shader_parameter/wet = 0.25
+shader_parameter/nrm_k = 1.0
+shader_parameter/rough_flat = 0.6
+shader_parameter/band = Vector4(1.32, 0.095, 0.15, 0.12)
+shader_parameter/has_planar = 0.0

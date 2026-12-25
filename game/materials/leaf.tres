@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/leaf.gdshader" id="1_c3vr0"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_ojxfu"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_tbrg8"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_gnhv0"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_4ks77"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_c3vr0")
+shader_parameter/gi_ext = ExtResource("2_ojxfu")
+shader_parameter/gi_int = ExtResource("3_tbrg8")
+shader_parameter/noise_tex = ExtResource("4_gnhv0")
+shader_parameter/rain_height = ExtResource("5_4ks77")
+shader_parameter/tint = Vector3(0.03, 0.052, 0.02)
+shader_parameter/rough_flat = 0.45

@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world_floor.gdshader" id="1_giw81"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_7wus0"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_xlowl"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_xwd3q"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_wdr3o"]
+[ext_resource type="Texture2D" path="res://textures/brown_mud_leaves_01_col.jpg" id="6_s7un4"]
+[ext_resource type="Texture2D" path="res://textures/brown_mud_leaves_01_nrm.jpg" id="7_idgac"]
+[ext_resource type="Texture2D" path="res://textures/brown_mud_leaves_01_rha.jpg" id="8_espam"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_giw81")
+shader_parameter/gi_ext = ExtResource("2_7wus0")
+shader_parameter/gi_int = ExtResource("3_xlowl")
+shader_parameter/noise_tex = ExtResource("4_xwd3q")
+shader_parameter/rain_height = ExtResource("5_wdr3o")
+shader_parameter/tex_col = ExtResource("6_s7un4")
+shader_parameter/tex_nrm = ExtResource("7_idgac")
+shader_parameter/tex_rha = ExtResource("8_espam")
+shader_parameter/tint = Vector3(0.5, 0.5, 0.55)
+shader_parameter/sat = 0.6
+shader_parameter/wet = 1.0
+shader_parameter/nrm_k = 1.0
+shader_parameter/rough_flat = 0.6
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/has_planar = 0.0

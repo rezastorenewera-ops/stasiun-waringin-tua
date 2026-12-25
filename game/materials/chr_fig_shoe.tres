@@ -1,0 +1,30 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/chr_flat.gdshader" id="1_63ci7"]
+[ext_resource type="Texture2D" path="res://textures/beads.png" id="2_5vvdp"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="3_561oj"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="4_fdn51"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="5_5oj5l"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="6_cydmd"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_63ci7")
+shader_parameter/gi_ext = ExtResource("3_561oj")
+shader_parameter/gi_int = ExtResource("4_fdn51")
+shader_parameter/noise_tex = ExtResource("5_5oj5l")
+shader_parameter/rain_height = ExtResource("6_cydmd")
+shader_parameter/beads = ExtResource("2_5vvdp")
+shader_parameter/weave_tile = 12.0
+shader_parameter/weave_k = 0.6
+shader_parameter/tint = Vector3(0.02, 0.018, 0.017)
+shader_parameter/tri_scale = 4.0
+shader_parameter/wet = 0.3
+shader_parameter/bead_k = 0.0
+shader_parameter/rough_mul = 1.0
+shader_parameter/rough_flat = 0.35
+shader_parameter/sheen = 0.0
+shader_parameter/metal = 0.0
+shader_parameter/belt = 0.0
+shader_parameter/enamel = 0.0
+shader_parameter/wet_rough = 0.5

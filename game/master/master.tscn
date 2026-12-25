@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://master/master.gd" id="1_uo67j"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_head_head_skin.res" id="2_4s5wc"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_head_head_hair.res" id="3_yg8uk"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_head_head_capband.res" id="4_haadr"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_head_head_capcrown.res" id="5_f8iuj"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_head_head_captrim.res" id="6_ydb0w"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_head_head_capvisor.res" id="7_gkgft"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_trousers.res" id="8_7q8p7"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_coat.res" id="9_mm1yd"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_hands.res" id="10_1i1i3"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_boot.res" id="11_hti25"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_sole.res" id="12_d4hxl"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_disc_handle.res" id="13_1jyvv"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_disc_ring.res" id="14_n37am"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_disc_face.res" id="15_82rmi"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_placket.res" id="16_1q1t8"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_pockets.res" id="17_tms6c"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_collar.res" id="18_owqqi"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_collar_tabs.res" id="19_6x3ec"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_belt.res" id="20_3w5vq"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_buckle.res" id="21_6wy4e"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_cuff_braid.res" id="22_5km6h"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_shoulder_boards.res" id="23_vbjis"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_shoulder_bars.res" id="24_xlqj0"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_buttons.res" id="25_pcouu"]
+[ext_resource type="ArrayMesh" path="res://meshes/figure_nameplate.res" id="26_3kc2g"]
+
+[node name="StationMaster" type="Node3D" unique_id=1539470658]
+script = ExtResource("1_uo67j")
+
+[node name="Head" type="Node3D" parent="." unique_id=1066287518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00020303384, 1.5288883, -0.035205737)
+
+[node name="head_skin" type="MeshInstance3D" parent="Head" unique_id=800724541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
+layers = 2113
+mesh = ExtResource("2_4s5wc")
+
+[node name="head_hair" type="MeshInstance3D" parent="Head" unique_id=1371610375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
+layers = 2113
+mesh = ExtResource("3_yg8uk")
+
+[node name="head_capband" type="MeshInstance3D" parent="Head" unique_id=1874701006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
+layers = 2113
+mesh = ExtResource("4_haadr")
+
+[node name="head_capcrown" type="MeshInstance3D" parent="Head" unique_id=488328796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
+layers = 2113
+mesh = ExtResource("5_f8iuj")
+
+[node name="head_captrim" type="MeshInstance3D" parent="Head" unique_id=1631686928]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
+layers = 2113
+mesh = ExtResource("6_ydb0w")
+
+[node name="head_capvisor" type="MeshInstance3D" parent="Head" unique_id=1156456709]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
+layers = 2113
+mesh = ExtResource("7_gkgft")
+
+[node name="trousers" type="MeshInstance3D" parent="." unique_id=991011463]
+layers = 2113
+mesh = ExtResource("8_7q8p7")
+
+[node name="coat" type="MeshInstance3D" parent="." unique_id=1487750415]
+layers = 2113
+mesh = ExtResource("9_mm1yd")
+
+[node name="hands" type="MeshInstance3D" parent="." unique_id=1329868508]
+layers = 2113
+mesh = ExtResource("10_1i1i3")
+
+[node name="boot" type="MeshInstance3D" parent="." unique_id=51516137]
+layers = 2113
+mesh = ExtResource("11_hti25")
+
+[node name="sole" type="MeshInstance3D" parent="." unique_id=404948781]
+layers = 2113
+mesh = ExtResource("12_d4hxl")
+
+[node name="disc_handle" type="MeshInstance3D" parent="." unique_id=2042071991]
+layers = 2113
+mesh = ExtResource("13_1jyvv")
+
+[node name="disc_ring" type="MeshInstance3D" parent="." unique_id=721545664]
+layers = 2113
+mesh = ExtResource("14_n37am")
+
+[node name="disc_face" type="MeshInstance3D" parent="." unique_id=2109624335]
+layers = 2113
+mesh = ExtResource("15_82rmi")
+
+[node name="placket" type="MeshInstance3D" parent="." unique_id=538900984]
+layers = 2113
+mesh = ExtResource("16_1q1t8")
+
+[node name="pockets" type="MeshInstance3D" parent="." unique_id=1956687669]
+layers = 65
+mesh = ExtResource("17_tms6c")
+
+[node name="collar" type="MeshInstance3D" parent="." unique_id=2072372749]
+layers = 2113
+mesh = ExtResource("18_owqqi")
+
+[node name="collar_tabs" type="MeshInstance3D" parent="." unique_id=1946125295]
+layers = 2113
+mesh = ExtResource("19_6x3ec")
+
+[node name="belt" type="MeshInstance3D" parent="." unique_id=601572809]
+layers = 2113
+mesh = ExtResource("20_3w5vq")
+
+[node name="buckle" type="MeshInstance3D" parent="." unique_id=799232596]
+layers = 2113
+mesh = ExtResource("21_6wy4e")
+
+[node name="cuff_braid" type="MeshInstance3D" parent="." unique_id=2043785679]
+layers = 2113
+mesh = ExtResource("22_5km6h")
+
+[node name="shoulder_boards" type="MeshInstance3D" parent="." unique_id=56264462]
+layers = 2113
+mesh = ExtResource("23_vbjis")
+
+[node name="shoulder_bars" type="MeshInstance3D" parent="." unique_id=740308616]
+layers = 2113
+mesh = ExtResource("24_xlqj0")
+
+[node name="buttons" type="MeshInstance3D" parent="." unique_id=1092122202]
+layers = 2113
+mesh = ExtResource("25_pcouu")
+
+[node name="nameplate" type="MeshInstance3D" parent="." unique_id=888135527]
+layers = 2113
+mesh = ExtResource("26_3kc2g")

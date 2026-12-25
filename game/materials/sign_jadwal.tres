@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/sign.gdshader" id="1_ylmdp"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="2_y5okm"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="3_h8lni"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_mdvhi"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="5_b823y"]
+[ext_resource type="Texture2D" path="res://textures/sign_jadwal_col.png" id="6_vaxoy"]
+[ext_resource type="Texture2D" path="res://textures/sign_jadwal_nrm.png" id="7_ksa5v"]
+[ext_resource type="Texture2D" path="res://textures/sign_jadwal_orm.png" id="8_yxldo"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ylmdp")
+shader_parameter/gi_ext = ExtResource("2_y5okm")
+shader_parameter/gi_int = ExtResource("3_h8lni")
+shader_parameter/noise_tex = ExtResource("4_mdvhi")
+shader_parameter/rain_height = ExtResource("5_b823y")
+shader_parameter/tex_col = ExtResource("6_vaxoy")
+shader_parameter/tex_nrm = ExtResource("7_ksa5v")
+shader_parameter/tex_orm = ExtResource("8_yxldo")
+shader_parameter/wet = 0.25

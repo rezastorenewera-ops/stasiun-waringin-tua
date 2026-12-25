@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/glow.gdshader" id="1_m1ty2"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_m1ty2")
+shader_parameter/colour = Color(1, 0.72, 0.4, 1)
+shader_parameter/energy = 30.0

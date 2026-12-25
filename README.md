@@ -1,6 +1,8 @@
 # Stasiun Waringin Tua
 
-> **Status:** the project is being turned into an Android game, in `game/`. This page describes the film it started from.
+> **Status:** the project is being turned into a horror game for Windows PC, in `game/` (see [The game](#the-game)). It keeps the film's
+> full picture quality; an Android version was set aside because a phone would need a lighter picture. The rest of this page describes
+> the film it started from.
 
 A 31-second third-person gameplay reveal in one uncut shot. At night, an explorer walks through the rain into an abandoned
 Indonesian station, stops at a dark doorway, raises a flashlight, thumbs the switch and finds that someone is already inside.
@@ -12,6 +14,29 @@ Then the battery fails. When the light comes back, he is not where he was.
 | `godot/` | Godot 4.8 project (Forward+). Open it and press Play. |
 | `blender/stasiun_scene.blend` | editable scene for Blender 5.x: station, rig with baked action, cloth caches, lamps, camera |
 | `blender/*.py`, `tools/` | everything that generated the two, stage by stage |
+
+## The game
+
+Third person, one chapter planned. Playable so far: the platform and the waiting hall, with the film's own meshes, textures,
+lighting, cloth and walk. Open `game/` in Godot 4.8 and press Play. **WASD** walk, **mouse** look and aim, **F** or right button flashlight,
+**Shift** walk faster, **Esc** menu (picture quality, mouse, volume), **F3** frame counter; gamepads work too.
+
+| | |
+|---|---|
+| `game/player/player.gd` | blends the clips cut from the performance, aims the flashlight, drapes the matching cloth folds |
+| `game/player/camera_rig.gd` | the film's framing, with walls taken into account |
+| `game/world/station.gd`, `game/master/master.gd` | lamps, puddle mirror, and the station master |
+| `game/core/game.gd` | order of events within a frame, and the story so far |
+| `game/tests/` | `walkbot` plays both rooms and checks them, `shots` takes stills, `clip` records a played stretch |
+
+    python3 blender/g01_clips.py && python3 blender/g02_rooms.py       # clips with their folds; gate and collision
+    GAME=1 python3 blender/s12_gi.py                                   # bounced light, with the gate in place
+    python3 blender/g05_export.py && python3 blender/g06_sound.py      # buffers and sounds
+    tools/game_assets.sh && tools/build_game.sh                        # the film's textures, then the scenes
+    godot --headless --path game -- walkbot                            # checks; exits with 1 if one fails
+    tools/export_game.sh Windows OUTDIR
+
+**The game's frame rate on a real graphics card has not been measured yet.**
 
 ## Godot project
 
@@ -55,7 +80,7 @@ Original for this project: station, train, props, signs, clothing patterns, pack
 shaders, and the entire soundtrack (synthesised, no samples or music). The place is fictional.
 
 Public domain (CC0) inputs: the body and head base mesh from MakeHuman/MPFB, and surface scans from Poly Haven (floors, plaster, rust,
-planks, gravel, fabric). Sign lettering is set in Inter (SIL Open Font License); only rendered images are included.
+planks, gravel, fabric). Sign lettering is set in Inter (SIL Open Font License); the film contains only rendered images of it; the game includes the font with its licence in `game/ui/fonts/`.
 
 ## Rebuilding from scratch
 

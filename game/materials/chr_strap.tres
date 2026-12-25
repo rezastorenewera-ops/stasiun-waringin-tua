@@ -1,0 +1,41 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/chr_strap.gdshader" id="1_rcxlb"]
+[ext_resource type="Texture2D" path="res://textures/beads.png" id="2_3m3h4"]
+[ext_resource type="Texture2D" path="res://assets/fold_nrm.res" id="3_ifeck"]
+[ext_resource type="Texture2D" path="res://assets/fold_off.res" id="4_1t6yl"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_ext.res" id="5_h5jvw"]
+[ext_resource type="ImageTexture3D" path="res://assets/gi_int.res" id="6_08k3k"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="7_tf3e3"]
+[ext_resource type="Texture2D" path="res://assets/rain_height.res" id="8_vnsms"]
+[ext_resource type="Texture2D" path="res://textures/denim_fabric_04_col.jpg" id="9_vioj2"]
+[ext_resource type="Texture2D" path="res://textures/denim_fabric_04_nrm.jpg" id="10_rjvab"]
+[ext_resource type="Texture2D" path="res://textures/denim_fabric_04_rha.jpg" id="11_mqcpt"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_rcxlb")
+shader_parameter/gi_ext = ExtResource("5_h5jvw")
+shader_parameter/gi_int = ExtResource("6_08k3k")
+shader_parameter/noise_tex = ExtResource("7_tf3e3")
+shader_parameter/rain_height = ExtResource("8_vnsms")
+shader_parameter/tex_col = ExtResource("9_vioj2")
+shader_parameter/tex_nrm = ExtResource("10_rjvab")
+shader_parameter/tex_orm = ExtResource("11_mqcpt")
+shader_parameter/beads = ExtResource("2_3m3h4")
+shader_parameter/weave_tile = 12.0
+shader_parameter/weave_k = 0.9
+shader_parameter/tint = Vector3(0.04, 0.038, 0.034)
+shader_parameter/tri_scale = 5.0
+shader_parameter/wet = 0.6
+shader_parameter/bead_k = 0.5
+shader_parameter/rough_mul = 1.0
+shader_parameter/rough_flat = -1.0
+shader_parameter/sheen = 0.0
+shader_parameter/metal = 0.0
+shader_parameter/belt = 0.0
+shader_parameter/enamel = 0.0
+shader_parameter/wet_rough = 0.5
+shader_parameter/fold_off = ExtResource("4_1t6yl")
+shader_parameter/fold_nrm = ExtResource("3_ifeck")
+shader_parameter/fold_dim = Vector2i(2048, 17)

@@ -7,6 +7,7 @@ __pycache__/
 /work/*.npy
 /work/char.npz
 /work/gd/geo.bin
+/work/game/
 /work/shot12/*.npy
 /work/shot12/char.npz
 /blender/cache/
