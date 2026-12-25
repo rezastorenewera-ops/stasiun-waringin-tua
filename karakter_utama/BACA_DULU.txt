@@ -1,0 +1,31 @@
+PENJELAJAH - karakter utama "Stasiun Waringin Tua"
+
+penjelajah.blend  bisa diedit penuh (dibuat dengan Blender 5.3). Tekstur ada di folder textures/, jangan dipisah.
+penjelajah.glb    satu berkas utuh untuk Godot, Unreal, Unity (perlu paket glTFast), atau Blender versi lama.
+
+ISI
+  19 bagian terpisah: kepala, jaket, celana, sarung tangan, sepatu, sol, ransel (7 bagian), tali bahu, senter (5 bagian)
+  157.124 segitiga, 79 tulang (jari lengkap), tinggi badan 1,74 m tanpa sepatu. Ini versi detail penuh dari video.
+
+GERAKAN (30 fps)
+  jalan           0-35     berputar mulus, di tempat. Kecepatan aslinya sekitar 1,0 m/detik
+  diam            0-114    berputar
+  menyorot        0-102    berputar, senter terangkat
+  angkat_senter   0-60     sekali jalan
+  film_31_detik   0-929    seluruh adegan video, posisinya ikut maju
+
+GANTI GERAKAN DI BLENDER
+  Pilih "Rig", buka Action Editor, pilih gerakannya, lalu sesuaikan akhir timeline.
+  Untuk gerakan yang berputar, pakai akhir timeline = angka terakhir dikurangi 1 (jalan: 0-34).
+
+LIPATAN KAIN
+  Di .blend, lipatan jaket, celana, dan tali bahu dari simulasi kain ikut otomatis pada empat gerakan game.
+  Di .glb dan pada film_31_detik, kain hanya mengikuti tulang.
+
+WARNA
+  Material di sini versi kering. Efek basah dan tenunan halus dari dekat dibuat oleh shader di dalam game.
+  Gambar *_orm: merah = bayangan celah, hijau = kekasaran. Pada jaket dan celana, biru = bagian yang basah, bukan logam.
+
+ASAL
+  Dasar tubuh dan kepala: MakeHuman/MPFB (CC0). Pindaian kain dan kulit: Poly Haven (CC0).
+  Pakaian, ransel, senter, rig hasil olahan, animasi, dan simulasi kain dibuat untuk proyek ini.
