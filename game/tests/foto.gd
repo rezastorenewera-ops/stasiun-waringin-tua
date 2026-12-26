@@ -19,7 +19,7 @@ func run() -> void:
 		for k in 40: game.frame(1.0 / 60.0)
 		if q.has("ui"): await screen(q)
 		if q.has("eye"): game.cam.global_position = Vector3(q.eye[0], q.eye[1], q.eye[2]); game.cam.look_at(Vector3(q.at[0], q.at[1], q.at[2])); game.cam.fov = q.get("fov", 60.0); s.tick(0.0, game.cam, p)
-		RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%02d_%s.jpg" % [a[1], i, q.get("n", "")], 0.92); RenderingServer.render_loop_enabled = false
+		RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%02d_%s.jpg" % [a[1], i, q.get("n", "")], 0.92); print("beban %s: %d gambar, %d ribu segitiga" % [q.get("n", ""), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000]); RenderingServer.render_loop_enabled = false
 	get_tree().quit()
 func screen(q: Dictionary) -> void:      # story screens: "main" (aim, thought, prompt), "catatan", "rekaman", "tamat", "jatuh"
 	var h = game.hud; var c = game.chapter; h.visible = true; h.fade = 0.0; h.fade_to = 0.0; c.live = true; c.f = q.get("f", {}); c.kept = {"f": c.f, "at": game.player.global_position, "yaw": game.player.yaw, "charge": q.get("charge", 0.6), "goal": "", "where": "uji", "torch": q.get("torch", true)}; c.restore()
@@ -32,4 +32,6 @@ func screen(q: Dictionary) -> void:      # story screens: "main" (aim, thought, 
 		"jatuh": h.fade = 1.0; h.fade_to = 1.0; h.card(q.text, 4.0, true)
 	if q.get("goal", "") != "": h.goal(q.goal)
 	if q.get("tell", "") != "": h.tell(q.tell, 5.0)
+	if q.has("dia"): game.master.visible = true; game.master.global_position = Vector3(q.dia[0], s_height(q), q.dia[1]); game.master.rotation.y = deg_to_rad(q.dia[2]); c.due.clear()
 	for k in int(q.get("sec", 1.0) * 60.0): game.frame(1.0 / 60.0); h.tick(1.0 / 60.0, 60.0); h.touch.charge = game.player.charge; h.touch.shown.kocok = game.player.charge < 0.16; h.touch.tick(1.0 / 60.0)
+func s_height(q: Dictionary) -> float: return game.station.height(Vector3(q.dia[0], 0, q.dia[1]))
