@@ -43,7 +43,7 @@ func run() -> void:
 	for d in [Vector2(1, 0), Vector2(0, -1), Vector2(-1, 0), Vector2(0, 1), Vector2(0.7, 0.7), Vector2(-0.7, -0.7)]: go(5.0, d)      # into the walls
 	var q: Vector3 = p.global_position; check(q.x > -1.5 and q.x < 6.6 and q.z < 2.6 and q.z > -14.2, "tidak menembus dinding  %s" % q)
 	p.toggle_torch(); go(1.5, Vector2.ZERO); check(p.brightness() < 0.01 and p.arm < 0.01, "senter mati, lengan turun"); print("SELESAI, gagal: ", bad); get_tree().quit(1 if bad else 0)
-func foot_height(i: int, ph: float) -> float: var p = game.player; var a: float = p.phase; var w: float = p.walk; p.phase = ph; p.walk = 1.0; p.pose(); var y: float = (p.skel.global_transform * p.skel.get_bone_global_pose(p.b_foot[i])).origin.y; p.phase = a; p.walk = w; p.pose(); return y
+func foot_height(i: int, ph: float) -> float: var p = game.player; var a: float = p.phase; var w: float = p.walk; p.phase = ph; p.walk = 1.0; p.feet.fresh = true; p.pose(); var y: float = (p.skel.global_transform * p.skel.get_bone_global_pose(p.b_foot[i])).origin.y; p.phase = a; p.walk = w; p.feet.fresh = true; p.pose(); return y
 
 # through the doorway and along the walls: the picture must never jump
 func cameras(p) -> void:

@@ -9,7 +9,7 @@ signal shaken
 @export var walk_speed := 0.9963        # metres per second the walk clip was performed at
 const Curves = preload("res://core/curves.gd")
 const STRIKE := [[0.497, 0], [0.001, 1]]      # share of the stride at which each boot lands
-const START_PHASE := 0.53               # left boot in front, right about to lift: the way the explorer stands
+const START_PHASE := 0.56               # left boot in front, right about to lift: the way the explorer stands
 const PRESS := 1.43                     # seconds into the raise clip at which the thumb closes the switch
 const RAISE_RATE := 1.2
 @onready var skel: Skeleton3D = $Explorer/Skeleton3D
@@ -69,7 +69,8 @@ func _ready() -> void:
 	for n in ["foot.L", "foot.R", "toe.L", "toe.R"]: b_foot.append(skel.find_bone(n))
 	for m in skel.get_children():
 		if m is MeshInstance3D and m.mesh.surface_get_material(0) is ShaderMaterial and (m.mesh.surface_get_material(0) as ShaderMaterial).shader.resource_path.get_file() in ["chr_cloth.gdshader", "chr_strap.gdshader", "chr_shadow.gdshader"]: cloth.append(m)
-	stand_y = skel.position.y; yaw = rotation.y; cam_yaw = yaw; light_up(0.0); pose()
+	axis_lock_linear_y = true; stand_y = skel.position.y; yaw = rotation.y; cam_yaw = yaw; light_up(0.0); feet = Feet.new(skel); feet.landed.connect(func(i: int, k: float) -> void: stepped.emit(i, k)); pose(); feet.rest = minf(feet.L[0].a_at.y, feet.L[1].a_at.y) - global_position.y
+const Feet = preload("res://player/feet.gd"); var feet: Feet = null; var spin := 0.0; var lean := 0.0      # boots that stay put; how fast the body turns, and how far it leans into it
 
 # ---- the flashlight
 func toggle_torch() -> void:
@@ -119,24 +120,24 @@ func tick(dt: float) -> void:
 		if turning: face = cam_yaw; want = 0.0
 		elif not is_nan(face_to): face = face_to
 	var most := 3.4 + 4.6 * smoothstep(0.75, 1.15, absf(angle_difference(yaw, cam_yaw)))      # the camera never gets round to his face: the further it is ahead, the faster he follows
-	yaw = wrapf(yaw + clampf(angle_difference(yaw, face) * (1.0 - exp(-dt * (6.5 if going else 4.2 + 4.0 * smoothstep(0.75, 1.15, absf(angle_difference(yaw, cam_yaw)))))), -most * dt, most * dt), -PI, PI); rotation.y = yaw
+	var late := smoothstep(0.75, 1.15, absf(angle_difference(yaw, cam_yaw))); spin = move_toward(spin, clampf(angle_difference(yaw, face) * (7.0 if going else 4.6 + 4.0 * late), -most, most), dt * (34.0 if going else 13.0 + 40.0 * late)); yaw = wrapf(yaw + spin * dt, -PI, PI); rotation.y = yaw
 	if walk < 0.02 and want > 0.0: phase = START_PHASE
-	var old := phase; walk = move_toward(walk, want, dt * (3.0 if want > walk else 3.6)); var shuffle := 0.30 if turning and walk < 0.05 else 0.0
+	var old := phase; walk = move_toward(walk, want, dt * (3.0 if want > walk else 3.6)); 
 	var dir := Vector3.ZERO
 	if walk > 0.001:
 		dir = Vector3(-sin(yaw), 0, -cos(yaw)) * (-1.0 if backwards else 1.0)
 		if going: dir = Vector3(-sin(cam_yaw + atan2(-push.x, push.y)), 0, -cos(cam_yaw + atan2(-push.x, push.y)))
 	velocity = dir * walk_speed * rate * ease_w(walk); velocity.y = 0.0; var before := global_position
-	var real := get_physics_process_delta_time() if Engine.is_in_physics_frame() else get_process_delta_time(); var speed := velocity; velocity *= dt / maxf(real, 0.0001); move_and_slide(); velocity = speed; var floor_y: float = ground.call(global_position) if ground.is_valid() else 0.0; global_position.y = lerpf(global_position.y, floor_y, 1.0 - exp(-dt * 13.0)) if dt > 0.0 and absf(floor_y - global_position.y) < 1.5 else floor_y      # the engine moves by its own clock; the legs go by ours
+	var real := get_physics_process_delta_time() if Engine.is_in_physics_frame() else get_process_delta_time(); var speed := velocity; velocity *= dt / maxf(real, 0.0001); move_and_slide(); velocity = speed; var went := global_position - before; var most_ := maxf(speed.length() * 1.25, 0.6) * dt; if went.length() > most_: global_position = before + went.limit_length(most_)      # squeezed out of a corner: slowly
+	var floor_y: float = ground.call(global_position) if ground.is_valid() else 0.0; global_position.y = lerpf(global_position.y, floor_y, 1.0 - exp(-dt * 13.0)) if dt > 0.0 and absf(floor_y - global_position.y) < 1.5 else floor_y      # the engine moves by its own clock; the legs go by ours
 	if walk > 0.3 and dt > 0.0:      # leaning on a wall is not walking
 		var got := (global_position - before).length() / dt
 		if got < velocity.length() * 0.35 or (before + dir * walk_speed * dt).distance_to(global_position) > walk_speed * rate * dt * 1.2: walk = move_toward(walk, minf(walk, 0.12), dt * 6.5)
-	if walk > 0.001 or shuffle > 0.0: phase = fposmod(phase + dt / c_walk.length * rate * (-1.0 if backwards else 1.0) * (0.8 if shuffle > 0.0 else 1.0), 1.0)
-	turn_step = lerpf(turn_step, shuffle, 1.0 - exp(-dt * 7.0))
-	if ease_w(walk) > 0.35 or turn_step > 0.2:
+	if walk > 0.001: phase = fposmod(phase + dt / c_walk.length * rate * (-1.0 if backwards else 1.0), 1.0)
+	strides = going; if ease_w(walk) > 0.35:
 		for s in STRIKE:
 			var a := fposmod(s[0] - old, 1.0); var b := fposmod(phase - old, 1.0)
-			if (not backwards and a > 0.0 and a <= b) or (backwards and fposmod(old - s[0], 1.0) <= fposmod(old - phase, 1.0) and old != phase): stepped.emit(s[1], ease_w(walk) * (1.12 if brisk else 1.0) if walk > 0.1 else 0.45)
+			if (not backwards and a > 0.0 and a <= b) or (backwards and fposmod(old - s[0], 1.0) <= fposmod(old - phase, 1.0) and old != phase): stepped.emit(s[1], ease_w(walk) * (1.12 if brisk else 1.0))
 	# arm
 	if raise_t >= 0.0:
 		raise_t += dt * RAISE_RATE; arm = minf(arm + dt * 4.0, 1.0)
@@ -145,12 +146,12 @@ func tick(dt: float) -> void:
 	elif torch_up: settle = minf(settle + dt / 0.8, 1.0); arm = 1.0
 	else: arm = maxf(arm - dt / 0.85, 0.0)
 	battery(dt); light_up(dt); aim_soft = aim_soft.lerp(aim_at, 1.0 - exp(-dt * 11.0)); pose(dt)
-var turn_step := 0.0
+var strides := false
 func ease_w(x: float) -> float: return x * x * (3.0 - 2.0 * x)
 
 # ---- the body
 func pose(dt := 0.0) -> void:
-	var ws := maxf(ease_w(walk), turn_step); var a := ease_w(arm); var ti := fposmod(clock, c_idle.length); var tw := phase * c_walk.length; var ta := fposmod(clock, c_aim.length); var s := 1.0 if raise_t < 0.0 else 0.0; s *= ease_w(settle) if torch_up else 1.0; var tr := raise_t if raise_t >= 0.0 else c_raise.length
+	var ws := ease_w(walk); var a := ease_w(arm); var ti := fposmod(clock, c_idle.length); var tw := phase * c_walk.length; var ta := fposmod(clock, c_aim.length); var s := 1.0 if raise_t < 0.0 else 0.0; s *= ease_w(settle) if torch_up else 1.0; var tr := raise_t if raise_t >= 0.0 else c_raise.length
 	var m := [a * (1.0 - ws), a * (1.0 - 0.55 * ws), a * (1.0 - 0.6 * ws), a, a * (1.0 - 0.85 * ws)]
 	for i in nb:
 		var r := c_idle.rotation_track_interpolate(2 * i, ti); var p := c_idle.position_track_interpolate(2 * i + 1, ti)
@@ -162,13 +163,19 @@ func pose(dt := 0.0) -> void:
 			if s > 0.0: var ra := c_aim.rotation_track_interpolate(2 * i, ta); var pa := c_aim.position_track_interpolate(2 * i + 1, ta); r2 = ra if s >= 1.0 else r2.slerp(ra, s); p2 = pa if s >= 1.0 else p2.lerp(pa, s)
 			r = r.slerp(r2, k); p = p.lerp(p2, k)
 		skel.set_bone_pose_rotation(i, r); skel.set_bone_pose_position(i, p)
-	if sit > 0.001 or skel.position.y != stand_y: seated(ease_w(sit))
+	if sit > 0.001: seated(ease_w(sit)); feet.fresh = true
+	else: stand(dt, ws)
 	point(dt, a * smoothstep(0.55, 1.0, tr / c_raise.length) if raise_t >= 0.0 else a); drape(ws, a, s, tr, tw)
 	free_hand(dt); var from := beam_from(); var q := PhysicsRayQueryParameters3D.create(from, from + beam_dir() * 16.0, 9); var hit := get_world_3d().direct_space_state.intersect_ray(q); beam_hit = hit.position + hit.normal * 0.30 if hit else from + beam_dir() * 9.0
 
 var stand_y := 0.0
+func stand(dt: float, ws: float) -> void:      # boots on the ground, hips over them
+	skel.position = Vector3(0.0, stand_y, 0.0) if dt <= 0.0 else Vector3(skel.position.x, stand_y, skel.position.z); var t0 := skel.global_transform; t0.origin -= t0.basis * Vector3(skel.position.x, 0, skel.position.z)
+	feet.tick(dt, t0, global_position, strides, ws, phase, backwards, spin, ground); var low := feet.reach_down(t0); feet.drop = maxf(low, lerpf(feet.drop, low, 1.0 - exp(-dt * 9.0))) if dt > 0.0 else 0.0
+	skel.position = Vector3(feet.shift.x, stand_y - feet.drop, feet.shift.z); var t1 := skel.global_transform; feet.place(t1); feet.solve(t1, 1.0)
+	lean = lerpf(lean, clampf(spin * 0.034, -0.10, 0.10) * ws, 1.0 - exp(-dt * 6.0)) if dt > 0.0 else 0.0
 func seated(w: float) -> void:      # thighs forward, shins down, hands in the lap; the whole figure lower
-	skel.position.y = stand_y - 0.415 * w
+	skel.position = Vector3(0.0, stand_y - 0.415 * w, 0.0)
 	for s in ["L", "R"]:
 		var o := 1.0 if s == "L" else -1.0; turn_bone(skel.find_bone("upperleg01." + s), Quaternion(Vector3.UP, 0.07 * o * w) * Quaternion(Vector3.RIGHT, 1.47 * w)); turn_bone(skel.find_bone("lowerleg01." + s), Quaternion(Vector3.RIGHT, -1.50 * w)); turn_bone(skel.find_bone("upperarm01." + s), Quaternion(Vector3.RIGHT, 0.42 * w) * Quaternion(Vector3.FORWARD, -0.10 * o * w)); turn_bone(skel.find_bone("lowerarm01." + s), Quaternion(Vector3.UP, -0.35 * o * w) * Quaternion(Vector3.RIGHT, 0.62 * w))
 func turn_bone(b: int, q: Quaternion) -> void:      # turn a bone by q, given in skeleton space
@@ -178,8 +185,9 @@ func point(dt: float, k: float) -> void:
 	var inv := skel.global_transform.affine_inverse(); var tb := skel.get_bone_global_pose(b_torch); var beam := tb.basis.y.normalized(); var to := (inv * aim_soft - tb.origin); var soft := 1.0 - exp(-dt * 14.0) if dt > 0.0 else 1.0
 	if to.length() < 0.6: to = Vector3.FORWARD
 	to = to.normalized(); var side := clampf(angle_difference(atan2(-beam.x, -beam.z), atan2(-to.x, -to.z)), -1.25, 1.25); var up := clampf(asin(clampf(to.y, -1, 1)) - asin(clampf(beam.y, -1, 1)), -0.9, 0.8)
-	spine_turn = spine_turn.lerp(Vector2(side * 0.62, up * 0.24) * k, soft)
-	for b in b_spine: turn_bone(b, Quaternion(Vector3.UP, spine_turn.x / 5.0) * Quaternion(Vector3.RIGHT, spine_turn.y / 5.0))
+	var ahead := angle_difference(yaw, cam_yaw); ahead = clampf(ahead, -1.1, 1.1) * 0.36 * (1.0 - sit) if absf(ahead) < 2.2 and bow <= 0.0 else 0.0      # first the eyes, then the chest, the hips last
+	spine_turn = spine_turn.lerp(Vector2(side * 0.62, up * 0.24) * k + Vector2(ahead * (1.0 - k), 0.0), soft if k > 0.5 else 1.0 - exp(-dt * 5.0) if dt > 0.0 else 1.0)
+	for b in b_spine: turn_bone(b, Quaternion(Vector3.UP, spine_turn.x / 5.0) * Quaternion(Vector3.RIGHT, spine_turn.y / 5.0) * Quaternion(Vector3.BACK, lean / 5.0))
 	if k > 0.001:
 		# turning the arm also carries the lens along, so the direction is worked out again from where it ends up
 		var sway := Vector3(sin(clock * 1.7) * 0.0030 + sin(clock * 0.63 + 1.0) * 0.0040, sin(clock * 2.1 + 0.6) * 0.0028 + sin(clock * 0.81) * 0.0036, 0.0) + Vector3(sin(clock * 27.0) * sin(clock * 5.0), sin(clock * 31.0 + 1.0) * sin(clock * 6.3), 0.0) * 0.007 * scared; var goal := inv * aim_soft; var b := b_arm[2]; var keep := skel.get_bone_pose_rotation(b); var all := Quaternion.IDENTITY
