@@ -12,6 +12,7 @@ func step() -> void:
 	charge_low = minf(charge_low, p.charge); worst_floor = maxf(worst_floor, absf(p.global_position.y - s.height(p.global_position))) if p.walk < 0.05 else worst_floor
 	if p.lit and game.hud.hint_t > 0.0 and game.hud.hint_key == "senter": hint_bug += DT
 func face_shown() -> float:      # degrees between where his nose points and the direction to the camera, taken from 180: 180 would be full face
+	if game.hud.black.color.a > 0.97: return 0.0      # nothing is on the screen
 	var h: Vector3 = p.bone_at("head"); var nose := Vector3(-sin(p.yaw + p.head_turn.x + p.spine_turn.x), 0, -cos(p.yaw + p.head_turn.x + p.spine_turn.x)); var to: Vector3 = game.cam.global_position - h; to.y = 0.0; return 180.0 - rad_to_deg(nose.angle_to(to))
 func wait(sec: float) -> void:
 	for i in int(sec / DT): p.wish = Vector2.ZERO; step(); if i % 240 == 0: await get_tree().physics_frame
