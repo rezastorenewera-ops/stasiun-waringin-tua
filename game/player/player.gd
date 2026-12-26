@@ -48,6 +48,7 @@ var ground: Callable = Callable()       # height of the floor under a point
 var hand_at := Vector3.ZERO; var hand_w := 0.0; var hand_to := 0.0; var hand_rate := 4.0; var hand_up := Vector3.ZERO
 var scared := 0.0                       # 0..1: the light trembles
 var stroll := false                     # walks by itself, for a filmed moment
+var bow := 0.0                           # his head sinks
 var sit := 0.0                           # 1: seated, the bench under him
 var face_to := NAN                      # turned towards something he is working at
 var spine_turn := Vector2.ZERO; var arm_fix := Quaternion.IDENTITY; var head_turn := Vector2.ZERO
@@ -190,6 +191,7 @@ func point(dt: float, k: float) -> void:
 	# the head looks where the camera looks, before the body has come round
 	var look := Vector2(clampf(angle_difference(yaw, cam_yaw), -1.2, 1.2) - spine_turn.x, clampf(cam_pitch, -0.5, 0.4) - spine_turn.y) * (0.75 if k > 0.3 else 0.5)
 	if absf(angle_difference(yaw, cam_yaw)) > 2.2: look = Vector2.ZERO
+	if bow > 0.0: look = Vector2(0.0, -0.80 * bow)
 	head_turn = head_turn.lerp(look, 1.0 - exp(-dt * 5.0) if dt > 0.0 else 0.0)
 	for b in b_neck: turn_bone(b, Quaternion(Vector3.UP, head_turn.x / 4.0) * Quaternion(Vector3.RIGHT, head_turn.y / 4.0))
 # ---- the free hand reaches for things: shoulder and elbow worked out from where the hand should be

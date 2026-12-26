@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/game.gd" id="1_32ys7"]
+[ext_resource type="PackedScene" path="res://lite/kali.tscn" id="2_u31xo"]
+[ext_resource type="PackedScene" path="res://lite/penelepon.tscn" id="3_dnh8a"]
+[ext_resource type="PackedScene" path="res://lite/player.tscn" id="4_g4m6g"]
+[ext_resource type="Script" path="res://player/camera_rig.gd" id="5_glt21"]
+[ext_resource type="Script" path="res://audio/sound.gd" id="6_fm60r"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="7_vy1qa"]
+
+[node name="Main" type="Node3D" unique_id=219117215]
+script = ExtResource("1_32ys7")
+part = 3
+
+[node name="Station" parent="." unique_id=1249778879 instance=ExtResource("2_u31xo")]
+
+[node name="StationMaster" parent="." unique_id=1405039124 instance=ExtResource("3_dnh8a")]
+
+[node name="Player" parent="." unique_id=444514647 instance=ExtResource("4_g4m6g")]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1908231345]
+cull_mask = 524287
+current = true
+fov = 43.0
+far = 160.0
+script = ExtResource("5_glt21")
+
+[node name="Sound" type="Node" parent="." unique_id=2116339875]
+script = ExtResource("6_fm60r")
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1690678239]
+layer = 5
+script = ExtResource("7_vy1qa")

@@ -52,6 +52,18 @@ func rush(z: float, v: float) -> void:      # the last train
 func darken(on: bool) -> void: yard_level = 0.0 if on else 1.0; tube_level = [0.0, 0.0] if on else [1.0, 1.0]; if on: door_t = -1.0; door_level = 0.0
 func signal_green(on: bool) -> void: var c := Color(0.10, 1.0, 0.45) if on else Color(1.0, 0.05, 0.03); glow.signal_lens.set_shader_parameter("colour", c); halo.Signal.set_shader_parameter("colour", Vector3(0.08, 1.0, 0.42) if on else Vector3(1.0, 0.06, 0.03))
 var flare: Array[MeshInstance3D] = []
+var morning := 0.0           # 0 night .. 1 a quarter past four, the rain over
+var guest: Array[Node3D] = []      # KA 63 at track one, seen from close by: engine and two carriages; the open door of the first one is at DOOR63
+const DOOR63 := Vector3(-2.62, 0.0, 3.10)
+func park(on: bool, lit_ := false) -> void:
+	if on and guest.is_empty():
+		for q in [["loko63", -8.55], ["gerbong63", 2.55], ["gerbong63", 14.45]]:
+			var n: Node3D = (load("res://lite/%s.tscn" % q[0]) as PackedScene).instantiate(); n.position = Vector3(-4.35, -0.85, q[1]); $Props.add_child(n); guest.append(n); var a: Dictionary = places["rel"]
+			for m in n.get_children():
+				if not m is MeshInstance3D: continue
+				var x: ShaderMaterial = m.mesh.surface_get_material(0).duplicate(); m.material_override = x; dress(x); map_into(x)
+				for k in ["air_", "lo_", "hi_", "zone_"]: x.set_shader_parameter(k + "a", a[k + "a"]); x.set_shader_parameter(k + "b", a[k + "a"])
+	for n in guest: n.visible = on; for m in n.get_children(): if String(m.name).begins_with("bola_"): m.visible = lit_; (m.material_override as ShaderMaterial).set_shader_parameter("colour", Color(1.0, 0.68, 0.36)); (m.material_override as ShaderMaterial).set_shader_parameter("energy", 1.6)
 var used_to_dark := 0.0      # eyes open up when every lamp is out
 func train_gone() -> bool: return train_on > 0.0 and train_z < -110.0
 func tick(dt: float, cam: Camera3D, player: Node3D) -> void:
@@ -74,7 +86,7 @@ func tick(dt: float, cam: Camera3D, player: Node3D) -> void:
 	glow.door_lamp_bulb.set_shader_parameter("energy", 34.0 * pow(maxf(d, 0.0), 0.8)); glow.door_lamp_bulb.set_shader_parameter("colour", warm.lerp(Color(1, 0.8, 0.5), 0.35 * d)); glow.tube_glow_0.set_shader_parameter("energy", 9.0 * h0); glow.tube_glow_1.set_shader_parameter("energy", 6.0 * h1); glow.post_bulb.set_shader_parameter("energy", 60.0 * yard_level)
 	halo.Door.set_shader_parameter("energy", 0.24 * pow(maxf(d, 0.0), 0.6)); halo.TubeNear.set_shader_parameter("energy", 0.32 * h0); halo.TubeFar.set_shader_parameter("energy", 0.28 * h1); halo.Post.set_shader_parameter("energy", 0.75 * yard_level)
 	for n in BULBS: for b in BULBS[n]: glow["bola_" + b].set_shader_parameter("energy", (30.0 if n != "lentera" else 9.0) * h[n]); glow["bola_" + b].set_shader_parameter("colour", bulb.call(h[n])); halo["L_" + b].set_shader_parameter("energy", (0.34 if n != "lentera" else 0.42) * h[n])
-	used_to_dark = lerpf(used_to_dark, 1.0 - yard_level, 1.0 - exp(-dt * 0.35)) if yard_level < 0.5 else maxf(used_to_dark - dt * 2.0, 0.0); var sky := Vector4(0.0085, 0.0125, 0.0190, 0.0) * (1.0 + 1.6 * used_to_dark); var yard := rgb(Color(0.72, 0.86, 1.0), 90.0 * yard_level); var tubes := rgb(Color(0.90, 1.0, 0.88), 11.0 * (0.5 * h0 + 0.5 * h1)); var into := yard * 0.80 + tubes * 1.9 * 0.27      # what of it reaches the rooms
+	used_to_dark = lerpf(used_to_dark, 1.0 - yard_level, 1.0 - exp(-dt * 0.35)) if yard_level < 0.5 else maxf(used_to_dark - dt * 2.0, 0.0); var sky := Vector4(0.0085, 0.0125, 0.0190, 0.0) * (1.0 + 1.6 * used_to_dark * (1.0 - morning)) + Vector4(0.36, 0.47, 0.64, 0.0) * morning * morning; rs.global_shader_parameter_set("dawn", Vector4(0.022 * morning, 0.030 * morning, 0.043 * morning, 1.0 if morning > 0.3 else 0.0)); var yard := rgb(Color(0.72, 0.86, 1.0), 90.0 * yard_level); var tubes := rgb(Color(0.90, 1.0, 0.88), 11.0 * (0.5 * h0 + 0.5 * h1)); var into := yard * 0.80 + tubes * 1.9 * 0.27      # what of it reaches the rooms
 	var one := func(n: String, k: float) -> Vector4: return rgb(bulb.call(h[n]), k * h[n])
 	rs.global_shader_parameter_set("lamps_ext", Projection(rgb(warm, 13.5 * d), tubes, yard, sky)); rs.global_shader_parameter_set("lamps_int", Projection(rgb(warm, 13.5 * d), one.call("hall", 22.0), yard, sky))
 	rs.global_shader_parameter_set("lamps_wing", Projection(one.call("lorong", 13.0), one.call("kantor", 24.0), into, sky)); rs.global_shader_parameter_set("lamps_shed", Projection(one.call("gudang", 13.0), one.call("hall", 22.0), yard, sky)); rs.global_shader_parameter_set("lamps_car", Projection(one.call("lentera", 7.0), Vector4.ZERO, yard, sky))
@@ -83,8 +95,10 @@ func tick(dt: float, cam: Camera3D, player: Node3D) -> void:
 	engine = lerpf(engine, engine_to, 1.0 - exp(-dt * 0.9)); engine_turn = fposmod(engine_turn + engine * 26.0 * dt, TAU); prop("roda").rotation.x = engine_turn
 	if train_on > 0.0:
 		train_z -= train_v * dt; prop("kereta_loko").position.z = train_z; for i in 3: prop(["kereta_gerbong", "kereta_gerbong_2", "kereta_gerbong_3"][i]).position.z = train_z + 14.4 + i * 15.7
-		glow.jendela_kereta.set_shader_parameter("colour", Color(1.0, 0.76, 0.45)); glow.jendela_kereta.set_shader_parameter("energy", 1.15 * (0.94 + 0.06 * sin(time * 23.0))); var front := smoothstep(-6.0, 2.0, train_z - cam.global_position.z); for i in 2: flare[i].global_position = Vector3(-4.35, [2.66, 0.95][i], train_z + 0.15); flare[i].material_override.set_shader_parameter("energy", [1.7, 1.0][i] * front); rs.global_shader_parameter_set("train", Vector4(train_z, 0.0, 42.0, 3.4))
+		running(cam)
 	light_and_shadow(player, master); rooms(cam)
+func running(cam: Camera3D) -> void:
+	glow.jendela_kereta.set_shader_parameter("colour", Color(1.0, 0.76, 0.45)); glow.jendela_kereta.set_shader_parameter("energy", 1.15 * (0.94 + 0.06 * sin(time * 23.0))); var front := smoothstep(-6.0, 2.0, train_z - cam.global_position.z); for i in 2: flare[i].global_position = Vector3(-4.35, [2.66, 0.95][i], train_z + 0.15); flare[i].material_override.set_shader_parameter("energy", [1.7, 1.0][i] * front); RenderingServer.global_shader_parameter_set("train", Vector4(train_z, 0.0, 42.0, 3.4))
 # ---- rooms nobody can see from here are not drawn
 func rooms(cam: Camera3D) -> void:
 	var c := cam.global_position; var f := -cam.global_basis.z; var z := place_of(c); var out := z in ["peron", "rel"]

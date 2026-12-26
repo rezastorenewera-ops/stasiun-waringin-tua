@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/blob.gdshader" id="1_ilui7"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ilui7")
+shader_parameter/k = 0.62

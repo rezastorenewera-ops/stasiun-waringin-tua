@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/w2/rain.gdshader" id="1_o0mk5"]
+[ext_resource type="Texture2D" path="res://lite/kali/data/roofs.res" id="2_wgeme"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_o0mk5")
+shader_parameter/roof_tex = ExtResource("2_wgeme")
+shader_parameter/LO = Vector2(-12, -14)
+shader_parameter/HI = Vector2(12, 60)

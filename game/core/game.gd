@@ -8,7 +8,7 @@ const Settings = preload("res://core/settings.gd"); const Curves = preload("res:
 @onready var sound = $Sound
 @onready var hud = $Hud
 const Story = preload("res://core/bab.gd")
-const SCENES := {1: "res://lite/main.tscn", 2: "res://lite/bab2.tscn", 3: "res://lite/bab3.tscn"}; const TALES := {1: "res://core/chapter.gd", 2: "res://core/bab2.gd", 3: "res://core/bab3.gd"}
+const SCENES := {1: "res://lite/main.tscn", 2: "res://lite/bab2.tscn", 3: "res://lite/bab3.tscn", 4: "res://lite/penutup.tscn", 5: "res://lite/buruk.tscn"}; const TALES := {1: "res://core/chapter.gd", 2: "res://core/bab2.gd", 3: "res://core/bab3.gd", 4: "res://core/penutup.gd", 5: "res://core/buruk.gd"}
 @export var part := 1
 static var arriving := {}    # on the way from one chapter to the next: {carry, resume}
 var chapter: Node = null     # the story, where the station has all its rooms
@@ -37,8 +37,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST: leave()
 	elif what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and state == PLAY and auto == null: pause(true)
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST: back()      # Android's own back gesture
-func go(n: int, carry := {}, resume := false) -> void: arriving = {"carry": carry, "resume": resume}; get_tree().change_scene_to_file(SCENES[n])
-func home() -> void: arriving = {}; get_tree().change_scene_to_file(SCENES[1])
+func go(n: int, carry := {}, resume := false) -> void: arriving = {"carry": carry, "resume": resume}; get_tree().change_scene_to_file.call_deferred(SCENES[n])
+func home() -> void: arriving = {}; get_tree().change_scene_to_file.call_deferred(SCENES[1])
 func arrive() -> void:      # the next chapter begins behind the black picture
 	var a := arriving; arriving = {}; state = PLAY; player.control = true; if auto == null: pointer(false)
 	hud.touch.visible = Settings.touch

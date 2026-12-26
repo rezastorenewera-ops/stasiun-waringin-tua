@@ -118,6 +118,7 @@ def body(kind,dr):
         if woman: pass
         else:
             nk=np.radians(90+16+(360-32)*np.linspace(0,1,25)); c0=np.array([0,.010,1.494]); cl=[np.stack([(.060+a)*np.cos(nk),c0[1]+(.063+a)*np.sin(nk),c0[2]+z-.022*np.sin(nk).clip(0)-dz*np.sin(nk).clip(0)**3],1) for a,z,dz in((.010,-.012,0),(.005,.030,0),(.0075,.034,0),(.014,.026,.004),(.030,-.006,.030),(.029,-.008,.030))]; V,T=loft(cl,close=False); V=(V-R.h('neck01'))@D[ix['spine01']].T+Q[ix['neck01']]; T=T if (vnorm(V,T)*(V-V.mean(0)))[25*3:25*5].sum()>0 else T[:,::-1]; V,T=two(V,T,.001); o.append((V,T,np.tile(o[0][2][0],(len(V),1)),.8,1.,'kerah',190))
+            t_=np.linspace(0,2*np.pi,25); V,T=loft([np.stack([(.052+a)*np.cos(t_),c0[1]+(.055+a)*np.sin(t_),np.full(25,c0[2]+z)-.016*np.sin(t_).clip(0)],1) for a,z in((.0,.012),(.002,-.004),(.008,-.022),(.016,-.044),(.022,-.066))],close=False); V=(V-R.h('neck01'))@D[ix['spine01']].T+Q[ix['neck01']]; T=T if (vnorm(V,T)*(V-V.mean(0))).sum()>0 else T[:,::-1]; o.append((V,T,np.tile([.30,.28,.24],(len(V),1)),.85,0.,'kaos',160))      # the vest under it
     for sel,name,nt in(((R.W[:,[i for i,n in enumerate(nm) if n.startswith(('neck','spine01','clavicle','spine02'))]].sum(1)>.6)&(BV[:,2]>(1.33 if woman else 1.34))&(BV[:,2]<1.555),'leher',210 if woman else 200),(hand>.05,'tangan',620)):
         T=BT[sel[BT].all(1)]; T,V,N=h1.compact(T,P,BN); V=V-(vnorm(V,T)*.0025 if name=='leher' else 0); o.append((V,T,np.tile(SKIN*(.92 if kind=='nenek' else 1.),(len(V),1)),.48,0.,name,nt))
     b=np.load(WORK+'/g_boots.npz')
@@ -152,7 +153,7 @@ def caller():
     from scipy.spatial import cKDTree; out_=up&(r>far[i]*.95); tr=cKDTree(u[out_]); ro=r[out_]; share=lambda w,x:S(w[:,1],.02,.34)*S(w[:,2],-.86,-.66)*(np.abs(x)<.0745)
     def env(w): dd,jj=tr.query(w,k=6); q=1/(dd+.01); return (ro[jj]*q).sum(1)/q.sum(1)
     m=share(u,V[:,0]); rad=lambda w:(lambda m:env(w)*(1-m)+fit(w)*m)(S(w[:,1],.02,.34)*S(w[:,2],-.86,-.66))-.0045*S(w[:,2],.66,.78); cs=np.array([.235,.215,.185]); dim=lambda P,u:1-.12*np.exp(-((np.abs(P[:,:1]-c[0])-.031)**2+(P[:,2:]-c[2]-.02)**2)/.016**2)*(u[:,1:2]>.4)
-    t=T[(m[T]<.30).any(1)]; V1=V-vnorm(V,T)*(.0022*S(share(u,V[:,0]*0),.0,.25))[:,None]; t,V1=h1.compact(t,V1); hp=[(V1,t,cs*dim(V1,norm(V1-c)),.27,0.,'kulit',1500)]
+    t=T[(m[T]<.30).any(1)]; V1=V-vnorm(V,T)*(.0060*S(share(u,V[:,0]*0),.0,.16))[:,None]; t,V1=h1.compact(t,V1); hp=[(V1,t,cs*dim(V1,norm(V1-c)),.27,0.,'kulit',1500)]
     az,el=np.meshgrid(np.radians(np.linspace(-84,84,57)),np.radians(np.linspace(-58,66,45))); w=np.stack([np.sin(az)*np.cos(el),np.cos(az)*np.cos(el),np.sin(el)],2).reshape(-1,3); q=np.arange(57*45).reshape(45,57); ms=S(w[:,1],.02,.34)*S(w[:,2],-.86,-.66); T1=np.concatenate([np.stack([q[:-1,:-1],q[:-1,1:],q[1:,1:]],2).reshape(-1,3),np.stack([q[:-1,:-1],q[1:,1:],q[1:,:-1]],2).reshape(-1,3)]); T1=T1[(ms[T1]>.12).all(1)]
     P=c+w*(rad(w)+.0004)[:,None]; T1=T1 if (vnorm(P,T1)*w).sum()>0 else T1[:,::-1]; T1,P=h1.compact(T1,P); hp.append((P,T1,cs*dim(P,norm(P-c)),.27,0.,'wajah',1500)); N=vnorm(V,T); P=V; print('wajah kosong',len(P),'puncak',round(float(np.abs(fit(w)-env(w))[ms>.95].max()),4))
     V=F['head_hair/V'].astype(float); T=F['head_hair/T']

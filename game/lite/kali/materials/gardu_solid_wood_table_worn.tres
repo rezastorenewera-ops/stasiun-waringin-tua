@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/w2/solid.gdshader" id="1_52deo"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_khfeh"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="3_nwp6a"]
+[ext_resource type="Texture2D" path="res://lite/textures/wood_table_worn_a.png" id="4_1u4dc"]
+[ext_resource type="Texture2D" path="res://lite/textures/wood_table_worn_b.png" id="5_1anfm"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_52deo")
+shader_parameter/cookie = ExtResource("2_khfeh")
+shader_parameter/tex_a = ExtResource("4_1u4dc")
+shader_parameter/tex_b = ExtResource("5_1anfm")
+shader_parameter/noise_tex = ExtResource("3_nwp6a")
+shader_parameter/zone = 1
+shader_parameter/wet_all = 0.12
+shader_parameter/relief = 1.0
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/lamp_a = PackedVector3Array(5.4, 2.33, -15, 5.4, 2.33, -15)
+shader_parameter/lamp_b = PackedVector3Array(0, -90, 0, 0, -90, 0)
+shader_parameter/lamp_c = PackedVector3Array(0, -90, 0, 0, -90, 0)

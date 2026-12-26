@@ -112,6 +112,12 @@ void fragment() {
 	}
 #endif
 	vec3 light = (lamps * (Ev * rel)).rgb * cav; if (WORLD == 1 || !indoor) light += train_light(wpos, Wn);
+#if WORLD == 0
+	light += dawn.rgb * (indoor ? 1.6 : 9.0) * (0.35 + 0.35 * abs(Wg.x) + 0.45 * max(Wg.y, 0.0)) * cav;      // the first daylight finds its way under the roof
+#endif
+#if WORLD == 1
+	light += vec3(0.95, 1.0, 1.10) * lamps[3].y * 0.42 * (0.40 + 0.60 * abs(Wg.x) + 0.30 * max(Wg.y, 0.0)) * cav;      // what a night outside leaves in a room with windows, once the eye is used to it
+#endif
 #ifdef FLOOR
 	light *= 1.45;
 #endif

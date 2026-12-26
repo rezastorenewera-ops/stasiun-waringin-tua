@@ -75,7 +75,7 @@ func _init() -> void:
 			if m.has("col"): ar[Mesh.ARRAY_COLOR] = by(m.col).to_color_array()
 		var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar, [], {}, fl); var who: String = m.group; var f := dir() + "meshes/%s_%s.res" % [who.replace(".", "_"), String(m.name).replace("-", "m").replace(".", "_")]
 		if who.begins_with("orang."):
-			if depth: am.surface_set_material(0, mat("depth", {}, "depth"))
+			if depth: am.surface_set_material(0, mat("depth_skin", {}, "depth_orang"))
 			keep(am, f); var k := who.substr(6); if not crowd.has(k): crowd[k] = {}
 			crowd[k]["bayang" if depth else "badan"] = f; continue
 		var x: ShaderMaterial
@@ -108,8 +108,15 @@ func _init() -> void:
 	# ---- the land outside
 	for x in D.get("luar", []):
 		var mi := MeshInstance3D.new(); if x.jenis == "tanah": var g := PlaneMesh.new(); g.size = Vector2(x.ukuran[0], x.ukuran[1]); mi.mesh = g; mi.material_override = mat("lewat_tanah", {"noise_tex": noise}, "lewat_tanah")
+		elif x.jenis == "sungai": var g := PlaneMesh.new(); g.size = Vector2(x.ukuran[0], x.ukuran[1]); mi.mesh = g; mi.material_override = mat("sungai", {"noise_tex": noise}, "sungai")
 		else: var g := QuadMesh.new(); g.size = Vector2(x.ukuran[0], x.ukuran[1]); mi.mesh = g; mi.rotation_degrees.y = x.get("putar", 90.0); mi.material_override = mat("lewat_pohon", {"noise_tex": noise, "tall": float(x.tinggi), "seed": float(x.benih)}, "lewat_pohon_%d" % int(x.benih * 10))
 		mi.position = pos(x.di); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; own(mi, zone[order[0]], "%s_%d" % [x.jenis, zone[order[0]].get_child_count()])
+	# ---- what the station borrows for the last scenes: the train from close by, and a cap
+	for n in ["loko", "gerbong", "topi"]:
+		if not D.props.has(n) or world != "kali": continue
+		var from: Node = root3.get_node("Props/" + n); var r := Node3D.new(); r.name = n.capitalize() + "63"; top = r
+		for m in from.get_children(): if m is MeshInstance3D: var c: MeshInstance3D = m.duplicate(); r.add_child(c); c.owner = r
+		save(r, "res://lite/%s63.tscn" % n); top = root3
 	# ---- walls
 	var solid := func(p: Node, nm: String, list: Array) -> StaticBody3D:
 		var body: StaticBody3D = own(StaticBody3D.new(), p, nm); body.collision_layer = 1; body.collision_mask = 0
@@ -117,7 +124,8 @@ func _init() -> void:
 		return body
 	solid.call(root3, "Collision", D.box); var under: StaticBody3D = solid.call(root3, "Floors", D.floor); under.collision_layer = 8
 	for n in D.props: if D.props[n].has("size"): solid.call(zone["prop." + n], "Leaf", [D.props[n].size])
-	var edge: StaticBody3D = solid.call(root3, "Edge", D.edge); edge.collision_layer = 4; for n in D.bars: var bar: StaticBody3D = solid.call(root3, "Bar_" + n, D.bars[n]); bar.collision_layer = 4
+	var edge: StaticBody3D = solid.call(root3, "Edge", D.edge); edge.collision_layer = 4; if D.has("tirai"): (solid.call(root3, "Tirai", D.tirai) as StaticBody3D).collision_layer = 16      # felt by the camera only
+	for n in D.bars: var bar: StaticBody3D = solid.call(root3, "Bar_" + n, D.bars[n]); bar.collision_layer = 4
 	root3.set("world", wn); root3.set("ground", D.height); root3.set("lamps_at", D.lamps); root3.set("channels", channels); root3.set("zones", order); root3.set("people", D.get("orang", []))
 	root3.set("doors", D.props.keys().filter(func(n: String) -> bool: return D.props[n].has("open")).reduce(func(d: Dictionary, n: String) -> Dictionary: d[n] = Vector2(D.props[n].rz, D.props[n].open); return d, {})); var boxes := {}; for z in D.udara: boxes[z] = place(z, z, 0.0)
 	root3.set("places", boxes); save(root3, "res://lite/%s.tscn" % world)

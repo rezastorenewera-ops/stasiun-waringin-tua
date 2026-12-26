@@ -185,10 +185,12 @@ const FILM := [      # eye, at, lens, player, his yaw, walking, the master, lamp
 	{"eye": [4.9, 2.5, -3.0], "at": [1.3, 1.0, -8.6], "fov": 50.0, "p": [1.35, -9.0], "yaw": 0.2, "walk": false, "m": [2.1, -5.7], "s": "23:14:02", "lit": ["hall"]},
 	{"eye": [-0.9, 2.4, -15.2], "at": [1.4, 0.9, -18.2], "fov": 58.0, "p": [1.12, -17.9], "yaw": -PI / 2, "walk": false, "m": [0.35, -16.3], "s": "23:26:55", "lit": ["gudang"]},
 	{"eye": [7.5, 2.5, 6.7], "at": [5.4, 1.0, 9.0], "fov": 52.0, "p": [5.62, 8.25], "yaw": PI, "walk": false, "m": [5.95, 7.35], "s": "23:33:19", "lit": ["kantor"]},
-	{"eye": [1.3, 1.9, 2.2], "at": [-1.6, 1.25, 3.0], "fov": 40.0, "p": [-1.3, 2.9], "yaw": PI / 2, "walk": false, "m": [-0.62, 2.62], "s": "23:46:58", "lit": []}]
+	{"eye": [1.3, 1.9, 2.2], "at": [-1.6, 1.25, 3.0], "fov": 40.0, "p": [-1.3, 2.9], "yaw": PI / 2, "walk": false, "m": [-0.62, 2.62], "s": "23:46:58", "lit": []},
+	{"eye": [-0.4, 1.7, 11.3], "at": [0.62, 1.15, 15.0], "fov": 46.0, "p": [1.35, -9.0], "yaw": 0.2, "walk": false, "m": [1.35, -12.5], "s": "23:47:31", "lit": []},
+	{"eye": [2.5, 2.15, 6.6], "at": [-1.9, 1.10, 3.1], "fov": 50.0, "p": [1.75, 4.1], "yaw": 1.35, "walk": true, "m": [0.1, 1.2], "s": "23:47:44", "lit": []}]
 const CLIP := 4.6
 func ending() -> void:
-	locked = true; player.control = false; due.clear(); film = -100.0; hud.offer(""); aim("", false); hud.veil(1.0, 2.4); forget(); film = 0.0; after(3.4, func() -> void: hud.card(Words.FILM_IN, 4.0, true)); reel = -1
+	locked = true; player.control = false; due.clear(); film = -100.0; hud.offer(""); aim("", false); hud.veil(1.0, 2.4); film = 0.0; after(2.6, func() -> void: station.park(false)); after(3.4, func() -> void: hud.card(Words.FILM_IN, 4.0, true)); reel = -1
 var reel := -1; var walker := Vector3.ZERO
 func replay(dt: float) -> void:
 	film += dt; var t := film - 8.6; if t < 0.0: return
@@ -197,7 +199,8 @@ func replay(dt: float) -> void:
 		if n != reel:
 			reel = n; var q: Dictionary = FILM[n]; hud.veil(0.0, 0.01); hud.fade = 0.0; hud.rec(true, q.s); sound.flat("rec", -8.0); if n == 0: sound.loop("pita", null, true, 1.0, -12.0)
 			for l in ["lorong", "kantor", "gudang", "hall"]: station.lamp(l, l in q.lit, true)
-			station.darken(n == 4); station.door_t = -1.0; station.door_level = 1.0 if n == 0 else 0.0; if player.torch_up: player.torch_up = false; player.lit = false; player.arm = 0.0; player.raise_t = -1.0
+			if n == 5: sound.at("rantai_jatuh", Vector3(0.55, 1.0, 14.8), -16.0)
+			station.darken(n == 4); station.prop("rantai").visible = true; station.set_open("gerbang", 0.0); station.park(n == 6, true); station.door_t = -1.0; station.door_level = 1.0 if n in [0, 6] else 0.0; if player.torch_up: player.torch_up = false; player.lit = false; player.arm = 0.0; player.raise_t = -1.0
 			player.global_position = Vector3(q.p[0], 0, q.p[1]); player.yaw = q.yaw; player.cam_yaw = q.yaw; cam.yaw = q.yaw; player.walk = 1.0 if q.walk else 0.0; master.hunting = false; master.visible = true; master.stand(Vector3(q.m[0], 0, q.m[1]), player.global_position); cam.post = [Vector3(q.eye[0], q.eye[1] + station.height(player.global_position), q.eye[2]), Vector3(q.at[0], q.at[1], q.at[2]), q.fov]
 			hold = ""; station.prop("papan_tangan").visible = false; player.reach(Vector3.ZERO, false, 100.0); if n == 2: player.reach(Vector3(1.69, 0.75, -17.9), true, 100.0)
 			elif n == 3: hold = "gagang"
@@ -205,7 +208,7 @@ func replay(dt: float) -> void:
 		if hold == "gagang": player.reach(player.bone_at("head") + Basis(Vector3.UP, player.yaw) * Vector3(-0.16, -0.01, -0.04), true, 100.0); station.prop("gagang").global_transform = Transform3D(Basis(Vector3.UP, player.yaw) * Basis(Vector3.FORWARD, 1.35), player.bone_at("head") + Basis(Vector3.UP, player.yaw) * Vector3(-0.13, 0.03, -0.02))
 		elif hold == "papan": player.reach(player.bone_at("upperarm01.L") + Basis(Vector3.UP, player.yaw) * Vector3(-0.06, 0.62, -0.16), true, 100.0); station.prop("papan_tangan").global_transform = Transform3D(Basis(Vector3.UP, player.yaw), player.bone_at("wrist.L") + Vector3.UP * 0.29)
 		hud.rec_time(FILM[n].s, fmod(t, CLIP)); master.seen = 0.0
-		if n == 0: player.stroll = true
+		if n == 0 or n == 6: player.stroll = true
 		else: player.stroll = false
 	elif reel < 99:
-		reel = 99; player.stroll = false; hud.rec(false, ""); hud.fade = 1.0; hud.veil(1.0, 0.01); sound.loop("pita", null, false); sound.flat("padam", -10.0); after(1.6, func() -> void: hud.card(Words.FILM_OUT, 6.0, true)); after(8.6, func() -> void: hud.credits(Words.END); finished.emit())
+		reel = 99; player.stroll = false; hud.rec(false, ""); hud.fade = 1.0; hud.veil(1.0, 0.01); sound.loop("pita", null, false); sound.flat("padam", -10.0); sound.flat("klakson", -18.0); after(1.6, func() -> void: hud.card(Words.FILM_OUT, 4.6, true)); after(7.2, func() -> void: hud.card(Words.FILM_LAST, 4.0, true)); after(12.4, func() -> void: finished.emit(); next_chapter(2, {"charge": player.charge}))

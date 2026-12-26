@@ -39,7 +39,8 @@ func turn_heads(to: Vector3, k: float, only := "") -> void:      # k: 0 bowed, 1
 		if only != "" and h[7] != only: continue
 		h[5] = k; var b: Transform3D = h[2]; var neck: Vector3 = b * (h[3] as Vector3); var want := Vector2(sin(h[6] * 40.0) * 0.12, h[4])
 		if k > 0.0: var d: Vector3 = b.basis.orthonormalized().inverse() * (to + Vector3.UP * 1.45 - neck); want = want.lerp(Vector2(clampf(atan2(-d.x, -d.z), -1.45, 1.45), clampf(atan2(d.y, Vector2(d.x, d.z).length()), -0.5, 0.6)), k)
-		var t := Transform3D(b.basis * Basis(Vector3.UP, want.x) * Basis(Vector3.RIGHT, want.y), neck); for d in ["badan", "bayang"]: h[0]["kepala" + d].set_instance_transform(h[1], t)
+		set_head(h, want)
+func set_head(h: Array, want: Vector2) -> void: var b: Transform3D = h[2]; var t := Transform3D(b.basis * Basis(Vector3.UP, want.x) * Basis(Vector3.RIGHT, want.y), b * (h[3] as Vector3)); for d in ["badan", "bayang"]: h[0]["kepala" + d].set_instance_transform(h[1], t)
 func place_of(p: Vector3) -> String: return "tiga" if p.z > -14.05 else "makan" if p.z > -31.05 else "satu" if p.z > -48.05 else "loko"
 func inside(q: Vector3) -> float: return 1.0 if q.z > -57.2 else 0.0
 func under(q: Vector3) -> String: return "dry" if q.z < -48.0 else "kayu"

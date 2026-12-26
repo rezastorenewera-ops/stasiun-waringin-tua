@@ -1,0 +1,992 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://lite/kali.gd" id="1_kedrc"]
+[ext_resource type="Material" path="res://lite/kali/materials/orang_luar.tres" id="2_qsvsn"]
+[ext_resource type="Material" path="res://lite/kali/materials/orang_gardu.tres" id="3_ycufq"]
+[ext_resource type="ImageTexture3D" path="res://lite/kali/data/air_luar.res" id="4_d3ubl"]
+[ext_resource type="ImageTexture3D" path="res://lite/kali/data/air_gardu.res" id="5_635ef"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_solid_map_brown_mud_leaves_01.res" id="6_2jn24"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_solid_map_rocky_gravel.res" id="7_6uhmm"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_solid_brown_mud_leaves_01.res" id="8_r8dih"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_solid_damaged_plaster.res" id="9_e1m0w"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_solid_weathered_planks.res" id="10_6mgtq"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_solid_rusty_metal_02.res" id="11_3besd"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_glow_bola_lentera.res" id="12_5jls8"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_solid_signs2.res" id="13_2msvv"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_solid_map_weathered_planks.res" id="14_7cwow"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_solid_rusty_corrugated_iron.res" id="15_vkmfp"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_solid_distressed_painted_planks.res" id="16_r3af0"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_flat.res" id="17_vcbyh"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_solid_rocky_gravel.res" id="18_morps"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/luar_luar_leaf.res" id="19_woxmh"]
+[ext_resource type="Material" path="res://lite/kali/materials/sungai.tres" id="20_55kae"]
+[ext_resource type="Material" path="res://lite/kali/materials/lewat_pohon_3.tres" id="21_y72g1"]
+[ext_resource type="Material" path="res://lite/kali/materials/lewat_pohon_11.tres" id="22_asuks"]
+[ext_resource type="Material" path="res://lite/kali/materials/lewat_pohon_23.tres" id="23_27lgv"]
+[ext_resource type="Material" path="res://lite/kali/materials/lewat_pohon_7.tres" id="24_7jjou"]
+[ext_resource type="Material" path="res://lite/kali/materials/lewat_pohon_17.tres" id="25_q75sg"]
+[ext_resource type="Material" path="res://lite/kali/materials/lewat_pohon_29.tres" id="26_f5qy6"]
+[ext_resource type="Material" path="res://lite/kali/materials/lewat_pohon_31.tres" id="27_34nwl"]
+[ext_resource type="Material" path="res://lite/kali/materials/lewat_pohon_37.tres" id="28_2sfii"]
+[ext_resource type="Material" path="res://lite/kali/materials/lewat_pohon_41.tres" id="29_5ffjb"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/gardu_gardu_solid_map_weathered_planks.res" id="30_kcq6d"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/gardu_gardu_solid_map_distressed_painted_planks.res" id="31_a7ah8"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/gardu_gardu_solid_wood_table_worn.res" id="32_2ep8o"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/gardu_gardu_solid_weathered_planks.res" id="33_awx77"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/gardu_gardu_solid_green_metal_rust.res" id="34_p35fs"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/gardu_gardu_flat.res" id="35_1sl7r"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/gardu_gardu_glow_bola_gardu.res" id="36_v0h2u"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_gardu_2.res" id="37_f1pvy"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_4.res" id="38_yjfxa"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_7.res" id="39_so74g"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_m2.res" id="40_n2j4q"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_m1.res" id="41_7do2m"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_0.res" id="42_run2a"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_1.res" id="43_gtw6g"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_2.res" id="44_pufvu"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_3.res" id="45_pean4"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_5.res" id="46_1x2ae"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_6.res" id="47_kura5"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_8.res" id="48_2pes0"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_9.res" id="49_xss6d"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_13.res" id="50_vqmhd"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_14.res" id="51_478c2"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_15.res" id="52_jvoe2"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_16.res" id="53_dep65"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_17.res" id="54_dxjs8"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/depth_senter_luar_18.res" id="55_joukr"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_kunci_wesel_prop_kunci_wesel_chr_flat.res" id="56_vn3qt"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_tuas_prop_tuas_chr_gear_rusty_metal_02.res" id="57_12agj"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_tuas_prop_tuas_chr_flat.res" id="58_x45yb"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_gembok_prop_gembok_chr_flat.res" id="59_qjr3k"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_gagang_prop_gagang_chr_flat.res" id="60_ms0cd"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_catatan_1_prop_catatan_1_chr_flat.res" id="61_uodfh"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_baterai_1_prop_baterai_1_chr_gear_green_metal_rust.res" id="62_bw8df"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_baterai_1_prop_baterai_1_chr_gear_rusty_metal_02.res" id="63_te8ix"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_loko_prop_loko_chr_gear_green_metal_rust.res" id="64_avtg5"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_loko_prop_loko_chr_gear_rusty_metal_02.res" id="65_x4ufc"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_loko_prop_loko_chr_flat.res" id="66_niwmk"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_loko_prop_loko_glow_bola_sorot.res" id="67_n41p8"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_gerbong_prop_gerbong_chr_gear_rusty_painted_metal.res" id="68_dvnhj"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_gerbong_prop_gerbong_chr_gear_rusty_metal_02.res" id="69_31hjn"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_gerbong_prop_gerbong_chr_gear_green_metal_rust.res" id="70_x74w0"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_gerbong_prop_gerbong_chr_flat.res" id="71_s1piu"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_gerbong_prop_gerbong_chr_gear_wood_table_worn.res" id="72_kbe1a"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_gerbong_prop_gerbong_chr_gear_weathered_planks.res" id="73_wcx0h"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_gerbong_prop_gerbong_glow_bola_jendela.res" id="74_bht5d"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_papan_tangan_prop_papan_tangan_chr_flat.res" id="75_bh6jy"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_papan_tangan_prop_papan_tangan_chr_gear_wood_table_worn.res" id="76_qu2ai"]
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_topi_prop_topi_chr_flat.res" id="77_mwg2q"]
+[ext_resource type="Material" path="res://lite/kali/materials/halo_lentera_0.tres" id="78_8y8yh"]
+[ext_resource type="Material" path="res://lite/kali/materials/halo_gardu_0.tres" id="79_i248i"]
+[ext_resource type="Material" path="res://lite/kali/materials/halo_sorot_0.tres" id="80_qrlvs"]
+[ext_resource type="Material" path="res://lite/kali/materials/sky.tres" id="81_cpn3s"]
+[ext_resource type="MultiMesh" path="res://lite/kali/data/rain.res" id="82_ngl4g"]
+[ext_resource type="Material" path="res://lite/kali/materials/blob.tres" id="83_qnshp"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_4t7fn"]
+size = Vector2(170, 110)
+
+[sub_resource type="QuadMesh" id="QuadMesh_sspj2"]
+size = Vector2(90, 14)
+
+[sub_resource type="QuadMesh" id="QuadMesh_yxche"]
+size = Vector2(90, 14)
+
+[sub_resource type="QuadMesh" id="QuadMesh_ofb8a"]
+size = Vector2(90, 14)
+
+[sub_resource type="QuadMesh" id="QuadMesh_1bi5m"]
+size = Vector2(90, 14)
+
+[sub_resource type="QuadMesh" id="QuadMesh_xap8i"]
+size = Vector2(90, 14)
+
+[sub_resource type="QuadMesh" id="QuadMesh_jidkd"]
+size = Vector2(90, 14)
+
+[sub_resource type="QuadMesh" id="QuadMesh_jyq53"]
+size = Vector2(190, 22)
+
+[sub_resource type="QuadMesh" id="QuadMesh_p7dda"]
+size = Vector2(190, 22)
+
+[sub_resource type="QuadMesh" id="QuadMesh_u5bn5"]
+size = Vector2(120, 14)
+
+[sub_resource type="QuadMesh" id="QuadMesh_7cbe2"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_jbnlp"]
+size = Vector2(2, 2)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_1vi2a"]
+size = Vector2(1.5, 1.5)
+
+[sub_resource type="Environment" id="Environment_uhv6c"]
+background_mode = 1
+background_color = Color(1, 1, 1, 1)
+
+[sub_resource type="Environment" id="Environment_73ryy"]
+background_mode = 1
+ambient_light_source = 2
+reflected_light_source = 1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3c0x0"]
+size = Vector3(1.25, 0.9, 0.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mayii"]
+size = Vector3(1.25, 0.9, 0.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1ougf"]
+size = Vector3(0.14000005, 1.9, 0.15999985)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gdeel"]
+size = Vector3(0.6600001, 0.5, 0.8999996)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w2k5j"]
+size = Vector3(0.11000013, 2.6, 0.6700001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qo2ad"]
+size = Vector3(0.11000013, 2.6, 1.8499994)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qdf6w"]
+size = Vector3(0.11000013, 0.5799999, 0.77999973)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3h5xn"]
+size = Vector3(0.11000013, 2.6, 3.2999992)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_spr33"]
+size = Vector3(2.7200003, 2.6, 0.10999966)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xly33"]
+size = Vector3(2.7200003, 2.6, 0.1099987)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r31l6"]
+size = Vector3(2.7200003, 0.25, 3.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yv44x"]
+size = Vector3(0.6199999, 0.78, 1.3000002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vg17m"]
+size = Vector3(2.62, 0.42, 0.7199993)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oeovg"]
+size = Vector3(0.39999962, 0.6, 0.39999962)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_67i0l"]
+size = Vector3(0.17999983, 3, 0.1800003)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c0lom"]
+size = Vector3(0.17999983, 3, 0.17999935)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jnbxv"]
+size = Vector3(0.17999983, 3, 0.1800003)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3ddu0"]
+size = Vector3(2.84, 3.4, 24.76)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_61une"]
+size = Vector3(24, 0.14, 42)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0ov67"]
+size = Vector3(2.7, 0.14, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d30ju"]
+size = Vector3(1.5, 0.14, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w2gei"]
+size = Vector3(1.5, 0.14, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7xrjo"]
+size = Vector3(2.7200003, 0.120000005, 3.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pxsrr"]
+size = Vector3(0.120000005, 1.2, 20.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_euusm"]
+size = Vector3(0.120000005, 1.2, 7.200001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wwlyv"]
+size = Vector3(0.120000124, 1.2, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ajd8d"]
+size = Vector3(1.3, 1.2, 0.13999939)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ifj1b"]
+size = Vector3(1.3, 1.2, 0.13999939)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2rvsq"]
+size = Vector3(0.120000005, 1.2, 11)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_aybc0"]
+size = Vector3(0.120000005, 1.2, 17)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e7tk8"]
+size = Vector3(0.120000124, 1.2, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_luot1"]
+size = Vector3(1.3, 1.2, 0.13999939)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_akxqj"]
+size = Vector3(1.3, 1.2, 0.13999939)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tvu67"]
+size = Vector3(2.8, 1.2, 0.15000153)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4fgc4"]
+size = Vector3(7.6, 1.2, 0.10000038)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_47jcd"]
+size = Vector3(8.6, 1.2, 0.10000038)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hgrrr"]
+size = Vector3(0.20000029, 1.2, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l11gp"]
+size = Vector3(0.19999981, 1.2, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_64ixg"]
+size = Vector3(3.1000001, 1.2, 0.19999981)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_68xvo"]
+size = Vector3(7.5, 1.2, 0.19999981)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0kmku"]
+size = Vector3(0.119999886, 3.9, 32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1g0or"]
+size = Vector3(0.119999886, 3.9, 32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_14pud"]
+size = Vector3(4.2, 0.20000005, 32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0oox3"]
+size = Vector3(0.120000005, 3.5, 24.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tj2np"]
+size = Vector3(0.120000005, 3.5, 24.3)
+
+[node name="Station" type="Node3D" unique_id=1249778879]
+script = ExtResource("1_kedrc")
+crowd = {
+"kerudung.badan": {
+"badan": "res://lite/kali/meshes/orang_kerudung_badan_badan.res",
+"bayang": "res://lite/kali/meshes/orang_kerudung_badan_bayang.res"
+},
+"kerudung.kepala": {
+"badan": "res://lite/kali/meshes/orang_kerudung_kepala_badan.res",
+"bayang": "res://lite/kali/meshes/orang_kerudung_kepala_bayang.res"
+},
+"nenek.badan": {
+"badan": "res://lite/kali/meshes/orang_nenek_badan_badan.res",
+"bayang": "res://lite/kali/meshes/orang_nenek_badan_bayang.res"
+},
+"nenek.kepala": {
+"badan": "res://lite/kali/meshes/orang_nenek_kepala_badan.res",
+"bayang": "res://lite/kali/meshes/orang_nenek_kepala_bayang.res"
+},
+"peci.badan": {
+"badan": "res://lite/kali/meshes/orang_peci_badan_badan.res",
+"bayang": "res://lite/kali/meshes/orang_peci_badan_bayang.res"
+},
+"peci.kepala": {
+"badan": "res://lite/kali/meshes/orang_peci_kepala_badan.res",
+"bayang": "res://lite/kali/meshes/orang_peci_kepala_bayang.res"
+},
+"pemuda.badan": {
+"badan": "res://lite/kali/meshes/orang_pemuda_badan_badan.res",
+"bayang": "res://lite/kali/meshes/orang_pemuda_badan_bayang.res"
+},
+"pemuda.kepala": {
+"badan": "res://lite/kali/meshes/orang_pemuda_kepala_badan.res",
+"bayang": "res://lite/kali/meshes/orang_pemuda_kepala_bayang.res"
+},
+"sanggul.badan": {
+"badan": "res://lite/kali/meshes/orang_sanggul_badan_badan.res",
+"bayang": "res://lite/kali/meshes/orang_sanggul_badan_bayang.res"
+},
+"sanggul.kepala": {
+"badan": "res://lite/kali/meshes/orang_sanggul_kepala_badan.res",
+"bayang": "res://lite/kali/meshes/orang_sanggul_kepala_bayang.res"
+},
+"topi.badan": {
+"badan": "res://lite/kali/meshes/orang_topi_badan_badan.res",
+"bayang": "res://lite/kali/meshes/orang_topi_badan_bayang.res"
+},
+"topi.kepala": {
+"badan": "res://lite/kali/meshes/orang_topi_kepala_badan.res",
+"bayang": "res://lite/kali/meshes/orang_topi_kepala_bayang.res"
+}
+}
+crowd_mats = {
+"gardu": ExtResource("3_ycufq"),
+"luar": ExtResource("2_qsvsn")
+}
+necks = {
+"b_kerudung": [-0.00020303383644204, 0.066517204, 1.5144905],
+"b_peci": [-0.00020303383644204, 0.066517204, 1.5144905],
+"b_pemuda": [0.00020303383644204, 0.066517204, 1.5144905],
+"kerudung": [-0.00020303383644204, 0.10948739, 0.59660304],
+"masinis": [-0.00020303383644204, 0.06101571, 0.60430807],
+"nenek": [-0.00020303383644204, 0.2762995, 0.5155338],
+"peci": [-0.00020303383644204, 0.078454174, 0.60371155],
+"pemuda": [0.00020303383644204, 0.078454174, 0.60371155],
+"penelepon": [-0.00020303383644204, 0.035205737, 1.5288883447647097],
+"sanggul": [-0.00020303383644204, 0.10948739, 0.59660304],
+"topi": [-0.00020303383644204, 0.27538168, 0.535565]
+}
+channels = {
+"gardu": ["gardu", "", "", 1.0],
+"luar": ["sorot", "gardu", "lentera", 1.0]
+}
+zones = ["luar", "gardu"]
+world = 2
+ground = [[-20.0, -20.0, 20.0, 70.0, 0.0, 0.0]]
+lamps_at = {
+"gardu": [[5.3999999999999995, 15.0, 2.33]],
+"lentera": [[-1.02, 56.4, 1.3]],
+"sorot": [[0.0, 0.12, 1.55]]
+}
+places = {
+"gardu": {
+"air_a": ExtResource("5_635ef"),
+"air_b": ExtResource("5_635ef"),
+"hi_a": Vector3(6.9, 16.5, 2.37),
+"hi_b": Vector3(6.9, 16.5, 2.37),
+"lo_a": Vector3(4.3, 13.5, 0.1),
+"lo_b": Vector3(4.3, 13.5, 0.1),
+"zone_a": 1,
+"zone_b": 1,
+"zone_k": 0.0
+},
+"luar": {
+"air_a": ExtResource("4_d3ubl"),
+"air_b": ExtResource("4_d3ubl"),
+"hi_a": Vector3(9, 58.2, 3.6),
+"hi_b": Vector3(9, 58.2, 3.6),
+"lo_a": Vector3(-9, -7, 0.15),
+"lo_b": Vector3(-9, -7, 0.15),
+"zone_a": 0,
+"zone_b": 0,
+"zone_k": 0.0
+}
+}
+
+[node name="Station" type="Node3D" parent="." unique_id=511107102]
+
+[node name="Luar" type="Node3D" parent="Station" unique_id=1088754446]
+
+[node name="luar_solid_map_brown_mud_leaves_01" type="MeshInstance3D" parent="Station/Luar" unique_id=182437789]
+cast_shadow = 0
+mesh = ExtResource("6_2jn24")
+
+[node name="luar_solid_map_rocky_gravel" type="MeshInstance3D" parent="Station/Luar" unique_id=1191420862]
+cast_shadow = 0
+mesh = ExtResource("7_6uhmm")
+
+[node name="luar_solid_brown_mud_leaves_01" type="MeshInstance3D" parent="Station/Luar" unique_id=995095963]
+cast_shadow = 0
+mesh = ExtResource("8_r8dih")
+
+[node name="luar_solid_damaged_plaster" type="MeshInstance3D" parent="Station/Luar" unique_id=1133574336]
+cast_shadow = 0
+mesh = ExtResource("9_e1m0w")
+
+[node name="luar_solid_weathered_planks" type="MeshInstance3D" parent="Station/Luar" unique_id=1634639686]
+cast_shadow = 0
+mesh = ExtResource("10_6mgtq")
+
+[node name="luar_solid_rusty_metal_02" type="MeshInstance3D" parent="Station/Luar" unique_id=150866209]
+cast_shadow = 0
+mesh = ExtResource("11_3besd")
+
+[node name="bola_lentera" type="MeshInstance3D" parent="Station/Luar" unique_id=1282614238]
+cast_shadow = 0
+mesh = ExtResource("12_5jls8")
+
+[node name="luar_solid_signs2" type="MeshInstance3D" parent="Station/Luar" unique_id=2105146389]
+cast_shadow = 0
+mesh = ExtResource("13_2msvv")
+
+[node name="luar_solid_map_weathered_planks" type="MeshInstance3D" parent="Station/Luar" unique_id=523837444]
+cast_shadow = 0
+mesh = ExtResource("14_7cwow")
+
+[node name="luar_solid_rusty_corrugated_iron" type="MeshInstance3D" parent="Station/Luar" unique_id=1360701278]
+cast_shadow = 0
+mesh = ExtResource("15_vkmfp")
+
+[node name="luar_solid_distressed_painted_planks" type="MeshInstance3D" parent="Station/Luar" unique_id=1525390188]
+cast_shadow = 0
+mesh = ExtResource("16_r3af0")
+
+[node name="luar_flat" type="MeshInstance3D" parent="Station/Luar" unique_id=1310226853]
+cast_shadow = 0
+mesh = ExtResource("17_vcbyh")
+
+[node name="luar_solid_rocky_gravel" type="MeshInstance3D" parent="Station/Luar" unique_id=1153369791]
+cast_shadow = 0
+mesh = ExtResource("18_morps")
+
+[node name="luar_leaf" type="MeshInstance3D" parent="Station/Luar" unique_id=1771536774]
+cast_shadow = 0
+mesh = ExtResource("19_woxmh")
+
+[node name="sungai_14" type="MeshInstance3D" parent="Station/Luar" unique_id=1155915997]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, -92)
+material_override = ExtResource("20_55kae")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_4t7fn")
+
+[node name="pohon_15" type="MeshInstance3D" parent="Station/Luar" unique_id=64813180]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.5, 5.5, 2)
+material_override = ExtResource("21_y72g1")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_sspj2")
+
+[node name="pohon_16" type="MeshInstance3D" parent="Station/Luar" unique_id=845177067]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -14, 5.5, 2)
+material_override = ExtResource("22_asuks")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_yxche")
+
+[node name="pohon_17" type="MeshInstance3D" parent="Station/Luar" unique_id=1394245513]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -21, 5.5, 2)
+material_override = ExtResource("23_27lgv")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_ofb8a")
+
+[node name="pohon_18" type="MeshInstance3D" parent="Station/Luar" unique_id=242433819]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11, 5.5, 2)
+material_override = ExtResource("24_7jjou")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_1bi5m")
+
+[node name="pohon_19" type="MeshInstance3D" parent="Station/Luar" unique_id=1485011315]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 16, 5.5, 2)
+material_override = ExtResource("25_q75sg")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_xap8i")
+
+[node name="pohon_20" type="MeshInstance3D" parent="Station/Luar" unique_id=858951455]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.5, 2)
+material_override = ExtResource("26_f5qy6")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_jidkd")
+
+[node name="pohon_21" type="MeshInstance3D" parent="Station/Luar" unique_id=670735888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, -112)
+material_override = ExtResource("27_34nwl")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_jyq53")
+
+[node name="pohon_22" type="MeshInstance3D" parent="Station/Luar" unique_id=1790573378]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, -122)
+material_override = ExtResource("28_2sfii")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_p7dda")
+
+[node name="pohon_23" type="MeshInstance3D" parent="Station/Luar" unique_id=205401240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 22)
+material_override = ExtResource("29_5ffjb")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_u5bn5")
+
+[node name="Gardu" type="Node3D" parent="Station" unique_id=1289607148]
+
+[node name="gardu_solid_map_weathered_planks" type="MeshInstance3D" parent="Station/Gardu" unique_id=1757412889]
+cast_shadow = 0
+mesh = ExtResource("30_kcq6d")
+
+[node name="gardu_solid_map_distressed_painted_planks" type="MeshInstance3D" parent="Station/Gardu" unique_id=676661950]
+cast_shadow = 0
+mesh = ExtResource("31_a7ah8")
+
+[node name="gardu_solid_wood_table_worn" type="MeshInstance3D" parent="Station/Gardu" unique_id=2099750888]
+cast_shadow = 0
+mesh = ExtResource("32_2ep8o")
+
+[node name="gardu_solid_weathered_planks" type="MeshInstance3D" parent="Station/Gardu" unique_id=1351147609]
+cast_shadow = 0
+mesh = ExtResource("33_awx77")
+
+[node name="gardu_solid_green_metal_rust" type="MeshInstance3D" parent="Station/Gardu" unique_id=1939428269]
+cast_shadow = 0
+mesh = ExtResource("34_p35fs")
+
+[node name="gardu_flat" type="MeshInstance3D" parent="Station/Gardu" unique_id=1647166981]
+cast_shadow = 0
+mesh = ExtResource("35_1sl7r")
+
+[node name="bola_gardu" type="MeshInstance3D" parent="Station/Gardu" unique_id=409866439]
+cast_shadow = 0
+mesh = ExtResource("36_v0h2u")
+
+[node name="Depth" type="Node3D" parent="Station" unique_id=1841477615]
+
+[node name="senter_gardu_2" type="MeshInstance3D" parent="Station/Depth" unique_id=469778237]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("37_f1pvy")
+
+[node name="senter_luar_4" type="MeshInstance3D" parent="Station/Depth" unique_id=1616809701]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("38_yjfxa")
+
+[node name="senter_luar_7" type="MeshInstance3D" parent="Station/Depth" unique_id=1827483859]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("39_so74g")
+
+[node name="senter_luar_-2" type="MeshInstance3D" parent="Station/Depth" unique_id=194431714]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("40_n2j4q")
+
+[node name="senter_luar_-1" type="MeshInstance3D" parent="Station/Depth" unique_id=709948600]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("41_7do2m")
+
+[node name="senter_luar_0" type="MeshInstance3D" parent="Station/Depth" unique_id=1190796686]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("42_run2a")
+
+[node name="senter_luar_1" type="MeshInstance3D" parent="Station/Depth" unique_id=349710387]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("43_gtw6g")
+
+[node name="senter_luar_2" type="MeshInstance3D" parent="Station/Depth" unique_id=1127533016]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("44_pufvu")
+
+[node name="senter_luar_3" type="MeshInstance3D" parent="Station/Depth" unique_id=2060460977]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("45_pean4")
+
+[node name="senter_luar_5" type="MeshInstance3D" parent="Station/Depth" unique_id=1660783252]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("46_1x2ae")
+
+[node name="senter_luar_6" type="MeshInstance3D" parent="Station/Depth" unique_id=1214234401]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("47_kura5")
+
+[node name="senter_luar_8" type="MeshInstance3D" parent="Station/Depth" unique_id=1323032237]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("48_2pes0")
+
+[node name="senter_luar_9" type="MeshInstance3D" parent="Station/Depth" unique_id=2048470801]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("49_xss6d")
+
+[node name="senter_luar_13" type="MeshInstance3D" parent="Station/Depth" unique_id=596207610]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("50_vqmhd")
+
+[node name="senter_luar_14" type="MeshInstance3D" parent="Station/Depth" unique_id=370863940]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("51_478c2")
+
+[node name="senter_luar_15" type="MeshInstance3D" parent="Station/Depth" unique_id=347814498]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("52_jvoe2")
+
+[node name="senter_luar_16" type="MeshInstance3D" parent="Station/Depth" unique_id=919932653]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("53_dep65")
+
+[node name="senter_luar_17" type="MeshInstance3D" parent="Station/Depth" unique_id=912791697]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("54_dxjs8")
+
+[node name="senter_luar_18" type="MeshInstance3D" parent="Station/Depth" unique_id=1653968477]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("55_joukr")
+
+[node name="Props" type="Node3D" parent="." unique_id=1619901084]
+
+[node name="kunci_wesel" type="Node3D" parent="Props" unique_id=1866947713]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.02, 1.68, -56.31)
+
+[node name="prop_kunci_wesel_chr_flat" type="MeshInstance3D" parent="Props/kunci_wesel" unique_id=234017026]
+cast_shadow = 0
+mesh = ExtResource("56_vn3qt")
+
+[node name="tuas" type="Node3D" parent="Props" unique_id=528117699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0.34, -10)
+
+[node name="prop_tuas_chr_gear_rusty_metal_02" type="MeshInstance3D" parent="Props/tuas" unique_id=1118941442]
+cast_shadow = 0
+mesh = ExtResource("57_12agj")
+
+[node name="prop_tuas_chr_flat" type="MeshInstance3D" parent="Props/tuas" unique_id=709882462]
+cast_shadow = 0
+mesh = ExtResource("58_x45yb")
+
+[node name="gembok" type="Node3D" parent="Props" unique_id=1375493466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0.4, -9.855)
+
+[node name="prop_gembok_chr_flat" type="MeshInstance3D" parent="Props/gembok" unique_id=178483332]
+cast_shadow = 0
+mesh = ExtResource("59_qjr3k")
+
+[node name="gagang" type="Node3D" parent="Props" unique_id=783911313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 0.78, -13.54)
+
+[node name="prop_gagang_chr_flat" type="MeshInstance3D" parent="Props/gagang" unique_id=1414976378]
+cast_shadow = 0
+mesh = ExtResource("60_ms0cd")
+
+[node name="catatan_1" type="Node3D" parent="Props" unique_id=1763497710]
+transform = Transform3D(-0.034899462, 0, 0.99939084, 0, 1, 0, -0.99939084, 0, -0.034899462, 6.62, 0.787, -15.12)
+
+[node name="prop_catatan_1_chr_flat" type="MeshInstance3D" parent="Props/catatan_1" unique_id=1410865948]
+cast_shadow = 0
+mesh = ExtResource("61_uodfh")
+
+[node name="baterai_1" type="Node3D" parent="Props" unique_id=1329723198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.66, 0.787, -15.52)
+
+[node name="prop_baterai_1_chr_gear_green_metal_rust" type="MeshInstance3D" parent="Props/baterai_1" unique_id=1567279502]
+cast_shadow = 0
+mesh = ExtResource("62_bw8df")
+
+[node name="prop_baterai_1_chr_gear_rusty_metal_02" type="MeshInstance3D" parent="Props/baterai_1" unique_id=1243678696]
+cast_shadow = 0
+mesh = ExtResource("63_te8ix")
+
+[node name="loko" type="Node3D" parent="Props" unique_id=408062410]
+
+[node name="prop_loko_chr_gear_green_metal_rust" type="MeshInstance3D" parent="Props/loko" unique_id=1590902073]
+cast_shadow = 0
+mesh = ExtResource("64_avtg5")
+
+[node name="prop_loko_chr_gear_rusty_metal_02" type="MeshInstance3D" parent="Props/loko" unique_id=320062638]
+cast_shadow = 0
+mesh = ExtResource("65_x4ufc")
+
+[node name="prop_loko_chr_flat" type="MeshInstance3D" parent="Props/loko" unique_id=207094850]
+cast_shadow = 0
+mesh = ExtResource("66_niwmk")
+
+[node name="bola_sorot" type="MeshInstance3D" parent="Props/loko" unique_id=282964830]
+cast_shadow = 0
+mesh = ExtResource("67_n41p8")
+
+[node name="gerbong" type="Node3D" parent="Props" unique_id=1507190416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11.1)
+
+[node name="prop_gerbong_chr_gear_rusty_painted_metal" type="MeshInstance3D" parent="Props/gerbong" unique_id=861622176]
+cast_shadow = 0
+mesh = ExtResource("68_dvnhj")
+
+[node name="prop_gerbong_chr_gear_rusty_metal_02" type="MeshInstance3D" parent="Props/gerbong" unique_id=1227261979]
+cast_shadow = 0
+mesh = ExtResource("69_31hjn")
+
+[node name="prop_gerbong_chr_gear_green_metal_rust" type="MeshInstance3D" parent="Props/gerbong" unique_id=1858572428]
+cast_shadow = 0
+mesh = ExtResource("70_x74w0")
+
+[node name="prop_gerbong_chr_flat" type="MeshInstance3D" parent="Props/gerbong" unique_id=918461947]
+cast_shadow = 0
+mesh = ExtResource("71_s1piu")
+
+[node name="prop_gerbong_chr_gear_wood_table_worn" type="MeshInstance3D" parent="Props/gerbong" unique_id=1383200535]
+cast_shadow = 0
+mesh = ExtResource("72_kbe1a")
+
+[node name="prop_gerbong_chr_gear_weathered_planks" type="MeshInstance3D" parent="Props/gerbong" unique_id=333347263]
+cast_shadow = 0
+mesh = ExtResource("73_wcx0h")
+
+[node name="bola_jendela" type="MeshInstance3D" parent="Props/gerbong" unique_id=1984928804]
+cast_shadow = 0
+mesh = ExtResource("74_bht5d")
+
+[node name="papan_tangan" type="Node3D" parent="Props" unique_id=202587881]
+visible = false
+
+[node name="prop_papan_tangan_chr_flat" type="MeshInstance3D" parent="Props/papan_tangan" unique_id=1042937893]
+cast_shadow = 0
+mesh = ExtResource("75_bh6jy")
+
+[node name="prop_papan_tangan_chr_gear_wood_table_worn" type="MeshInstance3D" parent="Props/papan_tangan" unique_id=2097795674]
+cast_shadow = 0
+mesh = ExtResource("76_qu2ai")
+
+[node name="topi" type="Node3D" parent="Props" unique_id=1737404498]
+visible = false
+
+[node name="prop_topi_chr_flat" type="MeshInstance3D" parent="Props/topi" unique_id=304930618]
+cast_shadow = 0
+mesh = ExtResource("77_mwg2q")
+
+[node name="Halos" type="Node3D" parent="." unique_id=1656335308]
+
+[node name="L_lentera_0" type="MeshInstance3D" parent="Halos" unique_id=1347520308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.02, 1.3, -56.4)
+material_override = ExtResource("78_8y8yh")
+cast_shadow = 0
+custom_aabb = AABB(-0.65, -0.65, -0.65, 1.3, 1.3, 1.3)
+mesh = SubResource("QuadMesh_7cbe2")
+
+[node name="L_gardu_0" type="MeshInstance3D" parent="Halos" unique_id=789992568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 2.33, -15)
+material_override = ExtResource("79_i248i")
+cast_shadow = 0
+custom_aabb = AABB(-0.6, -0.6, -0.6, 1.2, 1.2, 1.2)
+mesh = SubResource("QuadMesh_7cbe2")
+
+[node name="L_sorot_0" type="MeshInstance3D" parent="Halos" unique_id=857864052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.12)
+material_override = ExtResource("80_qrlvs")
+cast_shadow = 0
+custom_aabb = AABB(-1.3, -1.3, -1.3, 2.6, 2.6, 2.6)
+mesh = SubResource("QuadMesh_7cbe2")
+
+[node name="Sky" type="MeshInstance3D" parent="." unique_id=1520834511]
+material_override = ExtResource("81_cpn3s")
+cast_shadow = 0
+custom_aabb = AABB(-200, -200, -200, 400, 400, 400)
+mesh = SubResource("QuadMesh_jbnlp")
+
+[node name="Rain" type="MultiMeshInstance3D" parent="." unique_id=1513866154]
+cast_shadow = 0
+custom_aabb = AABB(-60, -20, -120, 120, 60, 180)
+multimesh = ExtResource("82_ngl4g")
+
+[node name="Blob" type="MeshInstance3D" parent="." unique_id=283785247]
+material_override = ExtResource("83_qnshp")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_1vi2a")
+
+[node name="BlobMaster" type="MeshInstance3D" parent="." unique_id=1492680793]
+material_override = ExtResource("83_qnshp")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_1vi2a")
+
+[node name="TorchMap" type="SubViewport" parent="." unique_id=151522986]
+positional_shadow_atlas_size = 0
+render_target_update_mode = 4
+
+[node name="TorchEye" type="Camera3D" parent="TorchMap" unique_id=991537360]
+cull_mask = 524288
+environment = SubResource("Environment_uhv6c")
+fov = 54.6
+near = 0.12
+far = 24.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=925158562]
+environment = SubResource("Environment_73ryy")
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=1922117886]
+collision_mask = 0
+
+[node name="Wall0" type="CollisionShape3D" parent="Collision" unique_id=270164110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.075, 0.45, -27.625)
+shape = SubResource("BoxShape3D_3c0x0")
+
+[node name="Wall1" type="CollisionShape3D" parent="Collision" unique_id=1609494355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.075, 0.45, -27.625)
+shape = SubResource("BoxShape3D_mayii")
+
+[node name="Wall2" type="CollisionShape3D" parent="Collision" unique_id=2039000483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.02, 0.95, -56.559998)
+shape = SubResource("BoxShape3D_1ougf")
+
+[node name="Wall3" type="CollisionShape3D" parent="Collision" unique_id=1557226862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0500002, 0.25, -10)
+shape = SubResource("BoxShape3D_gdeel")
+
+[node name="Wall4" type="CollisionShape3D" parent="Collision" unique_id=276065664]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.205, 1.3, -13.685)
+shape = SubResource("BoxShape3D_w2k5j")
+
+[node name="Wall5" type="CollisionShape3D" parent="Collision" unique_id=1273947609]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.205, 1.3, -15.725)
+shape = SubResource("BoxShape3D_qo2ad")
+
+[node name="Wall6" type="CollisionShape3D" parent="Collision" unique_id=1131875910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.205, 2.31, -14.41)
+shape = SubResource("BoxShape3D_qdf6w")
+
+[node name="Wall7" type="CollisionShape3D" parent="Collision" unique_id=1856004799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.995, 1.3, -15)
+shape = SubResource("BoxShape3D_3h5xn")
+
+[node name="Wall8" type="CollisionShape3D" parent="Collision" unique_id=463592644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 1.3, -13.405001)
+shape = SubResource("BoxShape3D_spr33")
+
+[node name="Wall9" type="CollisionShape3D" parent="Collision" unique_id=959650906]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 1.3, -16.595001)
+shape = SubResource("BoxShape3D_xly33")
+
+[node name="Wall10" type="CollisionShape3D" parent="Collision" unique_id=1125242365]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 2.575, -15)
+shape = SubResource("BoxShape3D_r31l6")
+
+[node name="Wall11" type="CollisionShape3D" parent="Collision" unique_id=2141830034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.65, 0.39, -15.1)
+shape = SubResource("BoxShape3D_yv44x")
+
+[node name="Wall12" type="CollisionShape3D" parent="Collision" unique_id=662898202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.65, 0.21, -16.2)
+shape = SubResource("BoxShape3D_vg17m")
+
+[node name="Wall13" type="CollisionShape3D" parent="Collision" unique_id=1444047552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.04, 0.3, -15.08)
+shape = SubResource("BoxShape3D_oeovg")
+
+[node name="Wall14" type="CollisionShape3D" parent="Collision" unique_id=872164207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 1.5, 6)
+shape = SubResource("BoxShape3D_67i0l")
+
+[node name="Wall15" type="CollisionShape3D" parent="Collision" unique_id=1443692175]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8999996, 1.5, -8.4)
+shape = SubResource("BoxShape3D_c0lom")
+
+[node name="Wall16" type="CollisionShape3D" parent="Collision" unique_id=299242578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1.5, -25.6)
+shape = SubResource("BoxShape3D_jnbxv")
+
+[node name="Wall17" type="CollisionShape3D" parent="Collision" unique_id=1569800334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 12.0199995)
+shape = SubResource("BoxShape3D_3ddu0")
+
+[node name="Floors" type="StaticBody3D" parent="." unique_id=2036999602]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Wall0" type="CollisionShape3D" parent="Floors" unique_id=1884619567]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, -7)
+shape = SubResource("BoxShape3D_61une")
+
+[node name="Wall1" type="CollisionShape3D" parent="Floors" unique_id=752940459]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, -43)
+shape = SubResource("BoxShape3D_0ov67")
+
+[node name="Wall2" type="CollisionShape3D" parent="Floors" unique_id=1532279566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, -0.07, -40)
+shape = SubResource("BoxShape3D_d30ju")
+
+[node name="Wall3" type="CollisionShape3D" parent="Floors" unique_id=235964611]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, -0.07, -49.8)
+shape = SubResource("BoxShape3D_w2gei")
+
+[node name="Wall4" type="CollisionShape3D" parent="Floors" unique_id=1280837573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, -0.04, -15)
+shape = SubResource("BoxShape3D_7xrjo")
+
+[node name="Edge" type="StaticBody3D" parent="." unique_id=1326980269]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Wall0" type="CollisionShape3D" parent="Edge" unique_id=470017976]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3599999, 0.6, -38.4)
+shape = SubResource("BoxShape3D_pxsrr")
+
+[node name="Wall1" type="CollisionShape3D" parent="Edge" unique_id=164264015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3599999, 0.6, -54.4)
+shape = SubResource("BoxShape3D_euusm")
+
+[node name="Wall2" type="CollisionShape3D" parent="Edge" unique_id=261782057]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.58, 0.6, -49.8)
+shape = SubResource("BoxShape3D_wwlyv")
+
+[node name="Wall3" type="CollisionShape3D" parent="Edge" unique_id=561502532]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9499999, 0.6, -48.75)
+shape = SubResource("BoxShape3D_ajd8d")
+
+[node name="Wall4" type="CollisionShape3D" parent="Edge" unique_id=1577060811]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9499999, 0.6, -50.85)
+shape = SubResource("BoxShape3D_ifj1b")
+
+[node name="Wall5" type="CollisionShape3D" parent="Edge" unique_id=584659550]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3599999, 0.6, -33.5)
+shape = SubResource("BoxShape3D_2rvsq")
+
+[node name="Wall6" type="CollisionShape3D" parent="Edge" unique_id=780980639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3599999, 0.6, -49.5)
+shape = SubResource("BoxShape3D_aybc0")
+
+[node name="Wall7" type="CollisionShape3D" parent="Edge" unique_id=1144289377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.58, 0.6, -40)
+shape = SubResource("BoxShape3D_e7tk8")
+
+[node name="Wall8" type="CollisionShape3D" parent="Edge" unique_id=2068592970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9499999, 0.6, -38.95)
+shape = SubResource("BoxShape3D_luot1")
+
+[node name="Wall9" type="CollisionShape3D" parent="Edge" unique_id=151475042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9499999, 0.6, -41.05)
+shape = SubResource("BoxShape3D_akxqj")
+
+[node name="Wall10" type="CollisionShape3D" parent="Edge" unique_id=1562224024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -57.125)
+shape = SubResource("BoxShape3D_tvu67")
+
+[node name="Wall11" type="CollisionShape3D" parent="Edge" unique_id=246372889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.6, -27.95)
+shape = SubResource("BoxShape3D_4fgc4")
+
+[node name="Wall12" type="CollisionShape3D" parent="Edge" unique_id=953816530]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 0.6, -27.95)
+shape = SubResource("BoxShape3D_47jcd")
+
+[node name="Wall13" type="CollisionShape3D" parent="Edge" unique_id=1405111043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0.6, -8)
+shape = SubResource("BoxShape3D_hgrrr")
+
+[node name="Wall14" type="CollisionShape3D" parent="Edge" unique_id=1701189723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.700001, 0.6, -8)
+shape = SubResource("BoxShape3D_l11gp")
+
+[node name="Wall15" type="CollisionShape3D" parent="Edge" unique_id=892796433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 0.6, 7.1)
+shape = SubResource("BoxShape3D_64ixg")
+
+[node name="Wall16" type="CollisionShape3D" parent="Edge" unique_id=1605053149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.05, 0.6, 7.1)
+shape = SubResource("BoxShape3D_68xvo")
+
+[node name="Tirai" type="StaticBody3D" parent="." unique_id=997585196]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Wall0" type="CollisionShape3D" parent="Tirai" unique_id=686626532]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.06, 1.45, -44)
+shape = SubResource("BoxShape3D_0kmku")
+
+[node name="Wall1" type="CollisionShape3D" parent="Tirai" unique_id=1220086927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.06, 1.45, -44)
+shape = SubResource("BoxShape3D_1g0or")
+
+[node name="Wall2" type="CollisionShape3D" parent="Tirai" unique_id=326977869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -44)
+shape = SubResource("BoxShape3D_14pud")
+
+[node name="Wall3" type="CollisionShape3D" parent="Tirai" unique_id=1829908560]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3599999, 1.6500001, 11.85)
+shape = SubResource("BoxShape3D_0oox3")
+
+[node name="Wall4" type="CollisionShape3D" parent="Tirai" unique_id=539862416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3599999, 1.6500001, 11.85)
+shape = SubResource("BoxShape3D_tj2np")

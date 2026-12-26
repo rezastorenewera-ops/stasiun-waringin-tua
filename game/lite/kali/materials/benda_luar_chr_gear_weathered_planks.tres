@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/w2/chr_gear.gdshader" id="1_vq26a"]
+[ext_resource type="ImageTexture3D" path="res://lite/kali/data/air_luar.res" id="2_ba0x4"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="3_drqi7"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="4_ts1ln"]
+[ext_resource type="Texture2D" path="res://lite/textures/weathered_planks_a.png" id="5_1s64m"]
+[ext_resource type="Texture2D" path="res://lite/textures/weathered_planks_b.png" id="6_ebv8u"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_vq26a")
+shader_parameter/cookie = ExtResource("3_drqi7")
+shader_parameter/tex_a = ExtResource("5_1s64m")
+shader_parameter/tex_b = ExtResource("6_ebv8u")
+shader_parameter/weave_k = 0.8
+shader_parameter/noise_tex = ExtResource("4_ts1ln")
+shader_parameter/air_a = ExtResource("2_ba0x4")
+shader_parameter/air_b = ExtResource("2_ba0x4")
+shader_parameter/lo_a = Vector3(-9, -7, 0.15)
+shader_parameter/hi_a = Vector3(9, 58.2, 3.6)
+shader_parameter/lo_b = Vector3(-9, -7, 0.15)
+shader_parameter/hi_b = Vector3(9, 58.2, 3.6)
+shader_parameter/zone_a = 0
+shader_parameter/zone_b = 0
+shader_parameter/zone_k = 0.0
+shader_parameter/skinned = false

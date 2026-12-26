@@ -21,10 +21,10 @@ var rock := Vector3.ZERO                      # the floor moves: sideways lean, 
 func snap(at: Vector3, y: float) -> void: pivot = at + Vector3.UP * PIVOT; yaw = y; pitch = -0.05; room = 1.0; side = 1.0
 func turn(d: Vector2) -> void: yaw = wrapf(yaw - d.x, -PI, PI); pitch = clampf(pitch - d.y, -0.62, 0.55)
 func clear(from: Vector3, to: Vector3, r := 0.14) -> float:
-	ball.radius = r; var q := PhysicsShapeQueryParameters3D.new(); q.shape = ball; q.transform.origin = from; q.motion = to - from; q.collision_mask = 9
+	ball.radius = r; var q := PhysicsShapeQueryParameters3D.new(); q.shape = ball; q.transform.origin = from; q.motion = to - from; q.collision_mask = 25
 	return get_world_3d().direct_space_state.cast_motion(q)[0]
 func inside_wall(p: Vector3, r := 0.08) -> bool:
-	ball.radius = r; var q := PhysicsShapeQueryParameters3D.new(); q.shape = ball; q.transform.origin = p; q.collision_mask = 9
+	ball.radius = r; var q := PhysicsShapeQueryParameters3D.new(); q.shape = ball; q.transform.origin = p; q.collision_mask = 25
 	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 func reach(p: Vector3, b: Basis, o: Vector3, f: float, r := 0.14) -> float:
 	# how far back the camera can stand at this shoulder: straight back from the shoulder, or anywhere the head can still be seen from (through a doorway)

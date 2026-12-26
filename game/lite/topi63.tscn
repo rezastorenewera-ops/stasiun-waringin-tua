@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_topi_prop_topi_chr_flat.res" id="1_6uuqf"]
+
+[node name="Topi63" type="Node3D" unique_id=127489843]
+
+[node name="prop_topi_chr_flat" type="MeshInstance3D" parent="." unique_id=1828513398]
+cast_shadow = 0
+mesh = ExtResource("1_6uuqf")

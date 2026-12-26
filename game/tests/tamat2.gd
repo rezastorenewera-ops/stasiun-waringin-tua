@@ -1,12 +1,13 @@
 extends "res://tests/tamat.gd"
 ## Plays chapter two.   SCENE=bab2 BOT=tamat2 PARTS="1 2 3 4 tangkap" tools/tamat.sh
-var lit_moves := 0.0; var in_dark := 0.0
+var lit_moves := 0.0; var face_t := -9.0; var in_dark := 0.0
 func ready_() -> void: await get_tree().physics_frame; await get_tree().physics_frame; RenderingServer.render_loop_enabled = false; c = game.chapter; p = game.player; m = game.master; s = game.station; seed(4); game.arriving = {"carry": {"charge": 0.7}}; game.warm = 99; game.arrive()
 func defend() -> bool: return false      # light draws him: there is no holding him off here
 func step() -> void:
 	var before: Vector3 = m.global_position; var vis: bool = m.visible; var seen: bool = sees(before) and s.dim > 0.3; super.step()
-	if vis and m.visible and seen and s.dim > 0.3 and before.distance_to(m.global_position) > 0.02 and sees(before): lit_moves = maxf(lit_moves, before.distance_to(m.global_position)); print("  bergerak terlihat ", before, " ke ", m.global_position, " detik ", t)
-func sees(q: Vector3) -> bool: var d: Vector3 = q + Vector3.UP * 1.3 - game.cam.global_position; return (-game.cam.global_basis.z).dot(d.normalized()) > 0.80 and m.open_line(game.cam.global_position, q + Vector3.UP * 1.3) and (c.lit_here(q) or (p.lit and m.in_beam(p)))
+	if c.film < 0.0 and face_shown() > 100.0 and t - face_t > 1.0: face_t = t; print("  wajah %.0f detik %.1f pemain %s yaw %.2f kamera %.2f %s jatuh %.1f terkunci %s face_to %s bab %s" % [face_shown(), t, p.global_position.snapped(Vector3.ONE * 0.1), p.yaw, game.cam.yaw, game.cam.global_position.snapped(Vector3.ONE * 0.1), c.falling, c.locked, p.face_to, c.has("sorot")])
+	if c.falling < 0.0 and vis and m.visible and seen and s.dim > 0.3 and before.distance_to(m.global_position) > 0.02 and sees(before): lit_moves = maxf(lit_moves, before.distance_to(m.global_position)); print("  bergerak terlihat ", before.snapped(Vector3.ONE * 0.01), " ke ", m.global_position.snapped(Vector3.ONE * 0.01), " detik %.2f layar %s lit %s kilat %.2f aimed %s cam %s" % [t, m.on_screen(game.cam), c.lit_here(before), s.get("flash"), m.aimed, game.cam.global_position.snapped(Vector3.ONE * 0.1)])
+func sees(q: Vector3) -> bool: var d: Vector3 = q + Vector3.UP * 1.3 - game.cam.global_position; return game.cam.is_position_in_frustum(q + Vector3.UP * 1.3) and m.open_line(game.cam.global_position, q + Vector3.UP * 1.3) and (c.lit_here(q) or (p.lit and m.in_beam(p)))
 func run() -> void:
 	await ready_(); var a := OS.get_cmdline_user_args(); var part: String = a[1] if a.size() > 1 else ""
 	if part in ["", "1"]: await one()

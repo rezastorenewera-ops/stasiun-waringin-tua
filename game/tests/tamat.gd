@@ -95,8 +95,11 @@ func four() -> void:
 	check(await go("tanda"), "kembali ke tanda putih"); check(await use("tanda", "tanda"), "tanda berangkat diberikan"); await wait(1.0); check(c.has("kirim") and s.train_gone() or s.train_on > 0.0, "kereta lewat"); check(not s.prop("rantai").visible, "rantai gerbang jatuh"); await wait(4.0)
 	for i in 40:
 		if c.film < 0.0: await walk_to(Vector3(0.6, 0, 16.4), 0.3, 3.0)
-	check(c.film >= 0.0, "keluar lewat gerbang"); var clips := {}; for i in 60 * 48: step(); if c.reel >= 0 and c.reel < 9: clips[c.reel] = true
-	check(clips.size() == 5, "lima rekaman diputar (%d)" % clips.size()); check(game.hud.last.visible, "TAMAT")
+	check(c.film >= 0.0, "keluar lewat gerbang"); var clips := {}
+	for i in 60 * 70:
+		step(); if c.reel >= 0 and c.reel < 9: clips[c.reel] = true
+		if not game.arriving.is_empty(): break
+	check(clips.size() == 7, "enam rekaman diputar, yang terakhir dua bagian (%d)" % clips.size()); check(not game.arriving.is_empty() and game.arriving.carry.has("charge"), "lanjut ke Bab 2 dengan sisa baterai"); check(c.saved(true) == 1, "simpanan Bab 1 tetap ada sampai Bab 2 dimulai"); game.arriving = {}
 func go_on() -> void:      # closed at the worst moment, opened again from the title page: nothing may be lost for good
 	state({"lampu": true, "masuk": true, "hilang": true, "panel": true, "pintu_hall": true, "pintu_loket": true, "sekring": true, "terpasang": true, "engkol": 4}, "gudang", "Engkol gensetnya, empat kali"); c.power_on(); await wait(5.0); check(c.has("listrik") and not c.has("berdering"), "tersimpan sebelum telepon berdering"); var at: Vector3 = p.global_position
 	c.f = {}; c.kept = {}; c.due.clear(); c.rebuild(); p.global_position = Vector3(0.6, 0, 9); check(c.resume(), "simpanan terbaca"); check(p.global_position.distance_to(at) < 0.1 and c.has("terpasang"), "lanjut di tempat yang sama"); await wait(8.0); check(c.has("berdering"), "telepon tetap berdering setelah dilanjutkan"); check(s.lit("hall"), "lampu gedung tetap menyala")

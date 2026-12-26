@@ -34,9 +34,16 @@ vec3 train_light(vec3 p, vec3 n) {
 	return vec3(1.0, 0.80, 0.52) * train.z * smoothstep(half_ + 0.05, half_ - 0.05, w) * smoothstep(0.90, 1.0, q.y) * smoothstep(1.76, 1.66, q.y) * max(dot(n, d) / r, 0.0) * 9.0 / (6.0 + r * r * 0.35);
 }
 #elif WORLD == 2
-// ---- the river.  train: distance along its track | headlight share | windows share | -
+// ---- the river.  train, once it rolls: x and z of its lamp | where it is heading | strength (0: it stands, and its lamp is baked)
+vec3 lamp_place() { return train.w > 0.001 ? vec3(train.x, 1.55, train.y) : vec3(0.0, 1.55, -0.1); }
+vec3 lamp_way() { return train.w > 0.001 ? vec3(-sin(train.z), 0.0, -cos(train.z)) : vec3(0.0, 0.0, -1.0); }
 float indoors(vec3 p) { return step(abs(p.x - 5.6), 1.36) * step(abs(p.z + 15.0), 1.56) * step(p.y, 2.6); }
-vec3 train_light(vec3 p, vec3 n) { return vec3(0.0); }
+vec3 train_light(vec3 p, vec3 n) {
+	if (train.w < 0.001) return vec3(0.0);
+	vec3 h = lamp_place() - p; float r = length(h); h /= r; vec3 w = lamp_way(); vec3 e = vec3(1.0, 0.93, 0.80) * train.w * smoothstep(0.86, 0.99, -dot(h, w)) * max(dot(n, h), 0.0) * 26.0 / (6.0 + r * r * 0.12);
+	vec3 q = p - lamp_place(); float along = -dot(q, w); float side = abs(dot(q, vec3(-w.z, 0.0, w.x))); vec3 l = normalize(vec3(0.0, 1.0, 0.0) + sign(dot(q, vec3(-w.z, 0.0, w.x))) * -vec3(-w.z, 0.0, w.x) * max(side - 1.2, 0.2) * 0.7);      // and the row of windows behind it
+	return e + vec3(1.0, 0.66, 0.32) * train.w * smoothstep(10.4, 12.0, along) * smoothstep(22.6, 21.0, along) * (0.62 + 0.38 * sin(along * 3.88)) * step(1.36, side) * (max(dot(n, l), 0.0) * 0.85 + 0.15) * 1.5 / (0.6 + side * side * 0.30);
+}
 #else
 // how much a point belongs to the inside of the building (hall, shed, offices) or of the carriage
 float indoors(vec3 p) {
@@ -88,9 +95,9 @@ vec3 air(vec3 x, vec3 wp, vec3 eye) {
 // headlight of the engine, the lamp in the hut, the lantern at the broken end: all in heavy rain
 vec3 air(vec3 x, vec3 wp, vec3 eye) {
 	vec3 d = wp - eye; float len = max(length(d), 1e-3); d /= len; float both = indoors(wp) * indoors(eye); float t = exp(-len * mix(0.036, 0.012, both));
-	vec3 hl = vec3(0.0, 1.55, -0.1); vec3 glow = vec3(0.0); float w = 0.0;
-	for (int i = 0; i < 4; i++) { float s = min(len, 34.0) * (float(i) + 0.5) / 4.0; vec3 k = eye + d * s - hl; float r = length(k); w += smoothstep(0.930, 0.996, -k.z / max(r, 0.05)) / (1.0 + r * r * 0.006) * exp(-s * 0.05); }
-	glow += lamps_ext[0].rgb * w * min(len, 34.0) * 0.00055 + lamps_ext[2].rgb * beams(eye, d, len, vec3(-1.02, 1.32, -56.4), 0.12, 0.70) * 0.0010 + lamps_ext[1].rgb * beams(eye, d, len, vec3(3.9, 2.35, -15.0), 0.20, 0.60) * 0.0009;
+	vec3 hl = lamp_place(), hw = lamp_way(); vec3 glow = vec3(0.0); float w = 0.0;
+	for (int i = 0; i < 4; i++) { float s = min(len, 34.0) * (float(i) + 0.5) / 4.0; vec3 k = eye + d * s - hl; float r = length(k); w += smoothstep(0.930, 0.998, dot(k, hw) / max(r, 0.05)) / (1.0 + r * r * 0.022) * exp(-s * 0.06); }
+	glow += (lamps_ext[0].rgb + vec3(40.0, 37.0, 32.0) * train.w) * w * min(len, 34.0) * 0.00026 + lamps_ext[2].rgb * beams(eye, d, len, vec3(-1.02, 1.32, -56.4), 0.12, 0.70) * 0.0010 + lamps_ext[1].rgb * beams(eye, d, len, vec3(3.9, 2.35, -15.0), 0.20, 0.60) * 0.0009;
 	vec3 o = torch_at - eye, q = wp - torch_at; float m = dot(o, d), h = sqrt(max(dot(o, o) - m * m, 0.0) + 0.09); vec3 lit = torch_beam.rgb * (max(atan((len - m) / h), 0.0) / h * smoothstep(0.905, 0.985, dot(q, torch_dir) / max(length(q), 0.05)) * 0.00020);
 	return x * t + glow * (1.0 - both) + lit + mix(lamps_ext[3].rgb * 0.55, vec3(0.0010, 0.0017, 0.0023), both) * (1.0 - exp(-len * 0.085));
 }
@@ -102,6 +109,6 @@ vec3 air(vec3 x, vec3 wp, vec3 eye) {
 	vec3 mid = eye + d * min(len * 0.6, 9.0) - vec3(-9.42, 4.0, -7.02); float near = dot(mid, mid) / 45.0; glow += lamps_ext[2].rgb * (1.0 - t) * yard * 0.0022 / (1.0 + near * near);      // the yard's own mist, lit from the lamp
 	// the flashlight's own cone, from behind it: the narrow part at the lens is a mesh (beam.gdshader)
 	vec3 o = torch_at - eye, q = wp - torch_at; float m = dot(o, d), h = sqrt(max(dot(o, o) - m * m, 0.0) + 0.09); vec3 lit = torch_beam.rgb * (max(atan((len - m) / h), 0.0) / h * smoothstep(0.905, 0.985, dot(q, torch_dir) / max(length(q), 0.05)) * 0.00016);
-	return x * t + glow * out_ + lit + mix(vec3(0.0055, 0.0085, 0.0110) + dawn.rgb, vec3(0.0010, 0.0017, 0.0023), 1.0 - in_) * (1.0 - exp(-len * 0.12));
+	return x * t + glow * out_ + lit + mix(vec3(0.0055, 0.0085, 0.0110), vec3(0.0010, 0.0017, 0.0023), 1.0 - in_) * (1.0 - exp(-len * 0.12)) + dawn.rgb * 1.5 * out_ * (1.0 - in_) * (1.0 - exp(-max(len - 3.0, 0.0) * 0.040));
 }
 #endif

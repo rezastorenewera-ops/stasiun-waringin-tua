@@ -38,7 +38,7 @@ uniform float soaked = 0.25;
 varying vec3 amb; varying vec3 key; varying vec4 tint; varying vec3 wpos; varying float depth;
 void gather(sampler3D vol, vec3 p, vec3 lo, vec3 hi, int z, float k, inout vec3 c0, inout vec3 c1) {
 	vec3 q = (p - lo) / (hi - lo); mat4 L = lamps_of(z); float far = WORLD == 0 && z == 1 ? mix(1.0, 0.30, smoothstep(5.0, 9.0, p.y)) : 1.0; k *= z == 0 ? 0.78 : 1.0; vec3 sz = vec3(textureSize(vol, 0)); float nz = sz.z / 4.0; vec3 n = vec3(sz.xy, nz); vec3 u = (clamp(q, 0.0, 1.0) * (n - 1.0) + 0.5) / n;
-	for (int g = 0; g < 4; g++) { vec4 s = textureLod(vol, vec3(u.xy, (u.z + float(g)) / 4.0), 0.0); vec3 col = L[g].rgb * (g == 1 ? k : k * far); c0 += col * s.x; c1 += dot(col, vec3(0.3, 0.55, 0.15)) * vec3(s.y, s.w, -s.z); }
+	for (int g = 0; g < 4; g++) { vec4 s = textureLod(vol, vec3(u.xy, (u.z + float(g)) / 4.0), 0.0); vec3 col = L[g].rgb * (g == 1 ? k : k * far); c0 += col * (s.x + (WORLD == 1 && g == 3 ? 0.17 : 0.0)); if (WORLD == 0 && g == 3) c0 += dawn.rgb * 4.2 * k * (z == 0 ? 1.0 : 0.25); c1 += dot(col, vec3(0.3, 0.55, 0.15)) * vec3(s.y, s.w, -s.z); }
 }
 void vertex() {
 	tint = CUSTOM0; open = COLOR.rgb;

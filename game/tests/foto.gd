@@ -20,6 +20,7 @@ func run() -> void:
 		p.sit = q.get("sit", 0.0)
 		game.master.visible = q.has("dia"); if q.has("dia"): game.master.global_position = Vector3(q.dia[0], 0, q.dia[1]); game.master.global_position.y = s.height(game.master.global_position); game.master.rotation.y = deg_to_rad(q.dia[2]); game.master.seen = 0.0; game.master.turn_t = -1.0
 		if q.has("train"): s.rush(q.train, 0.0)
+		if q.has("park"): s.park(q.park)
 		await get_tree().physics_frame; await get_tree().physics_frame; game.cam.snap(p.global_position, yaw); game.cam.pitch = q.get("pitch", 0.0); game.cam.aim_w = p.arm
 		for k in 40: game.frame(1.0 / 60.0)
 		if q.has("ui"): await screen(q)

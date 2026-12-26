@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/w2/flat.gdshader" id="1_pb3iq"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_vx5ya"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="3_kktc1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_pb3iq")
+shader_parameter/cookie = ExtResource("2_vx5ya")
+shader_parameter/noise_tex = ExtResource("3_kktc1")
+shader_parameter/zone = 0
+shader_parameter/wet_all = 0.12
+shader_parameter/relief = 1.0
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/lamp_a = PackedVector3Array(0, 1.55, -0.12, 0, 1.55, -0.12)
+shader_parameter/lamp_b = PackedVector3Array(5.4, 2.33, -15, 5.4, 2.33, -15)
+shader_parameter/lamp_c = PackedVector3Array(-1.02, 1.3, -56.4, -1.02, 1.3, -56.4)

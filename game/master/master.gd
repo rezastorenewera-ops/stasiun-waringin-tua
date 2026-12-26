@@ -23,7 +23,9 @@ func in_beam(player: Node3D) -> bool:
 func open_line(a: Vector3, b: Vector3) -> bool: return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1)).is_empty()
 func on_screen(cam: Camera3D) -> bool:
 	if not visible or cam == null: return false
-	for up in [0.3, 1.0, 1.7]: if cam.is_position_in_frustum(global_position + Vector3.UP * up) and open_line(cam.global_position, global_position + Vector3.UP * up): return true
+	var wide := cam.global_basis.x * 0.42      # his shoulders count as well
+	for up in [0.3, 1.0, 1.7]:
+		var q: Vector3 = global_position + Vector3.UP * up; if (cam.is_position_in_frustum(q) or cam.is_position_in_frustum(q + wide) or cam.is_position_in_frustum(q - wide)) and (open_line(cam.global_position, q) or open_line(cam.global_position, q + wide * 0.6) or open_line(cam.global_position, q - wide * 0.6)): return true
 	return false
 func tick(dt: float, player: Node3D, cam: Camera3D = null) -> void:
 	if hunting: hunt(dt, player, cam)
