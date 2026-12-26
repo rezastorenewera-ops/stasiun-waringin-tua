@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/chr_gear.gdshader" id="1_r8spb"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_shed.res" id="2_bskdk"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="3_nhuys"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="4_jvhnx"]
+[ext_resource type="Texture2D" path="res://lite/textures/green_metal_rust_a.png" id="5_pvjqu"]
+[ext_resource type="Texture2D" path="res://lite/textures/green_metal_rust_b.png" id="6_n3k5h"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_r8spb")
+shader_parameter/cookie = ExtResource("3_nhuys")
+shader_parameter/tex_a = ExtResource("5_pvjqu")
+shader_parameter/tex_b = ExtResource("6_n3k5h")
+shader_parameter/weave_k = 0.8
+shader_parameter/noise_tex = ExtResource("4_jvhnx")
+shader_parameter/air_a = ExtResource("2_bskdk")
+shader_parameter/air_b = ExtResource("2_bskdk")
+shader_parameter/lo_a = Vector3(-1.43, 14.52, 0.06)
+shader_parameter/hi_a = Vector3(4.82, 20.12, 3.3)
+shader_parameter/lo_b = Vector3(-1.43, 14.52, 0.06)
+shader_parameter/hi_b = Vector3(4.82, 20.12, 3.3)
+shader_parameter/zone_a = 3
+shader_parameter/zone_b = 3
+shader_parameter/zone_k = 0.0
+shader_parameter/skinned = false

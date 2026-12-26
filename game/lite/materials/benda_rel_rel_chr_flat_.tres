@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/chr_flat.gdshader" id="1_r8v0w"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_rel.res" id="2_esxsk"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="3_recq0"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="4_4hlxy"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_r8v0w")
+shader_parameter/cookie = ExtResource("3_recq0")
+shader_parameter/noise_tex = ExtResource("4_4hlxy")
+shader_parameter/air_a = ExtResource("2_esxsk")
+shader_parameter/air_b = ExtResource("2_esxsk")
+shader_parameter/lo_a = Vector3(-6.45, -9.3, -0.78)
+shader_parameter/hi_a = Vector3(-2.3, 19.6, 1.6)
+shader_parameter/lo_b = Vector3(-6.45, -9.3, -0.78)
+shader_parameter/hi_b = Vector3(-2.3, 19.6, 1.6)
+shader_parameter/zone_a = 0
+shader_parameter/zone_b = 0
+shader_parameter/zone_k = 0.0
+shader_parameter/skinned = false

@@ -1,8 +1,8 @@
 """Light picture, step 3: small textures and raw buffers for game/tools/build_lite.gd.  usage: h03_export.py [tex] [geo]   -> game/lite/textures, work/lite/build.json + geo.bin"""
 import numpy as np, json, os, sys, concurrent.futures as cf; from PIL import Image; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-B=os.path.dirname(os.path.abspath(__file__))+'/..'; W=B+'/work/lite/'; GM=B+'/work/game/'; G=B+'/game/lite/'; TX=B+'/godot/textures/'; M=json.load(open(B+'/shared/materials.json')); what=sys.argv[1:] or ['tex','geo']
+B=os.path.dirname(os.path.abspath(__file__))+'/..'; W=B+'/work/lite/'; GM=B+'/work/game/'; G=B+'/game/lite/'; TX=B+'/godot/textures/'; M=json.load(open(B+'/shared/materials.json')); M['papan_hijau']=dict(flat=[.02,.13,.05],mean=[.02,.13,.05],rough=.55,kind='flat',wet=.2); what=sys.argv[1:] or ['tex','geo']
 g3=lambda v:np.stack([v[...,0],v[...,2],-v[...,1]],-1).astype(np.float32)
-SIGNS=['sign_nama','sign_ruang','sign_larang','sign_loket','sign_jalur','sign_jadwal','poster_a','poster_b','clock_face']
+SIGNS=['sign_nama','sign_ruang','sign_larang','sign_loket','sign_jalur','sign_jadwal','poster_a','poster_b','clock_face','sign_kantor','sign_genset','peta_jalur','kalender']
 SETS=sorted({m['tex'] for m in M.values() if m.get('tex')}|{'denim_fabric_04','fabric_leather_02','brown_leather'}); BIG={}
 def rs(p,n,mode='RGB'): return np.asarray(Image.open(p).convert(mode).resize((n,n) if isinstance(n,int) else n,Image.LANCZOS))
 def scan(n):      # colour + roughness, normal xy + height + cavity
@@ -12,12 +12,21 @@ def cloth(a):
 RECT={}
 def face():      # the head of f01_face.py
     F=B+'/work/face/'; c,nr,o=[rs(F+'face'+x,1024) for x in('_col.png','_nrm.png','_orm.png')]; Image.fromarray(np.dstack([c,o[...,1]])).save(G+'textures/face_a.png'); Image.fromarray(np.dstack([nr[...,:2],o[...,0],np.zeros((1024,1024),np.uint8)])).save(G+'textures/face_b.png'); Image.open(F+'hair.png').resize((512,512),Image.LANCZOS).save(G+'textures/hair_a.png')
+def pack(Z,N=2048,gap=8):      # each sheet goes as low as it can on the skyline; orders are tried until all of them fit
+    r=np.random.default_rng(1); o=sorted(Z,key=lambda n:-Z[n][1])
+    for t in range(20000):
+        top=np.zeros(N//4,int); at={}
+        for n in o:
+            w,h=[(v+gap+3)//4 for v in Z[n]]; m=np.lib.stride_tricks.sliding_window_view(top,w).max(1) if w<=N//4 else [9**9]; x=int(np.argmin(m)); y=int(m[x]); at[n]=(x*4,y*4); top[x:x+w]=y+h
+            if y*4+Z[n][1]>N: break
+        else: return at
+        o=sorted(Z,key=lambda n:-Z[n][1]*r.uniform(.4,1.6))
+    raise SystemExit('signs do not fit')
 def signs():      # every sign and poster on one sheet
-    SZ=dict(sign_nama=(1500,592),sign_ruang=(1500,311),sign_larang=(520,None),sign_loket=(760,None),sign_jalur=(420,None),sign_jadwal=(640,None),poster_a=(460,None),poster_b=(460,None),clock_face=(440,440)); A=np.zeros((2048,2048,4),np.uint8); Bb=np.zeros((2048,2048,4),np.uint8); Bb[...,:2]=128; shelf=[]; size=lambda n:(SZ[n][0],SZ[n][1] or round(SZ[n][0]*np.divide(*Image.open(TX+n+'_col.png').size[::-1])))
-    for n in sorted(SIGNS,key=lambda n:-size(n)[1]):      # tallest first, on the first shelf with room
-        w,h=size(n); r=next((r for r in shelf if r[0]+w<=2048),None)
-        if r is None: r=[0,sum(q[2]+8 for q in shelf),h]; shelf.append(r)
-        x,y=r[0],r[1]; r[0]+=w+8; assert y+h<=2048,(n,y,h)
+    SZ=dict(sign_nama=(1500,592),sign_ruang=(1500,311),sign_larang=(520,None),sign_loket=(760,None),sign_jalur=(420,None),sign_jadwal=(640,None),poster_a=(460,None),poster_b=(460,None),clock_face=(440,440),sign_kantor=(460,None),sign_genset=(300,None),peta_jalur=(620,None),kalender=(290,None)); A=np.zeros((2048,2048,4),np.uint8); Bb=np.zeros((2048,2048,4),np.uint8); Bb[...,:2]=128; size=lambda n:(SZ[n][0],SZ[n][1] or round(SZ[n][0]*np.divide(*Image.open(TX+n+'_col.png').size[::-1])))
+    AT=pack({n:size(n) for n in SIGNS})
+    for n in SIGNS:
+        (w,h),(x,y)=size(n),AT[n]
         c,nr,o=[np.asarray(Image.open(TX+n+k).convert('RGB').resize((w,h),Image.LANCZOS)) for k in('_col.png','_nrm.png','_orm.png')]; A[y:y+h,x:x+w]=np.dstack([c,o[...,1]]); Bb[y:y+h,x:x+w]=np.dstack([nr[...,:2],np.full((h,w),128,np.uint8),o[...,0]]); RECT[n]=(x/2048,y/2048,w/2048,h/2048)
     Image.fromarray(A).save(G+'textures/signs_a.png'); Image.fromarray(Bb).save(G+'textures/signs_b.png'); json.dump(RECT,open(W+'signs.json','w'))
 def ripples(n=256):      # drops: distance to the ring centre, direction, start time
@@ -61,10 +70,11 @@ if 'geo' in what:
     def cat(L): 
         o={k:np.concatenate([x[k] for x in L]) for k in L[0] if k!='T'}; n=np.cumsum([0]+[len(x['V']) for x in L[:-1]]); o['T']=np.concatenate([x['T']+a for x,a in zip(L,n)]); return o
     # ---- station: one mesh per zone and texture set. TINT = colour factor, saturation (or roughness).  UV2 = place in the light texture, or wetness + relief
-    S=np.load(W+'station.npz'); Li=np.load(W+'light.npz'); SC=np.array([1.,.2,.2,1.]); bag={}; enc=lambda e:np.sqrt(np.clip(e/SC,0,1))
+    S=np.load(W+'station.npz'); Li=np.load(W+'light.npz'); SC=np.array([1.,.2,.2,1.]); bag={}; CH=json.load(open(GM+'chapter.json')); enc=lambda e:np.sqrt(np.clip(e/SC,0,1))
     for p,b,z,m,k in S['parts']:
         V,N,UV,T=[S[p+x] for x in('/V','/N','/UV','/T')]; n=len(V); q=M.get(m,{}); UV=np.c_[UV[:,0],1-UV[:,1]]; tint=q.get('tint') or q.get('flat') or [1,1,1]; s=dict(V=V,N=N,T=T,UV=UV,TINT=np.tile([*tint,q.get('sat',1) if q.get('tex') else q.get('rough',.6)],(n,1)),UV2=np.tile([q.get('wet',.6),q.get('nrm',1.)],(n,1)))
         if k=='glow': bag.setdefault((z,'glow',b),[]).append(s); continue
+        if k=='prop': bag.setdefault((z,'chr_gear' if q.get('tex') else 'chr_flat',q.get('tex','')),[]).append(s); s['UV2'][:]=0; s['COL']=np.ones((n,4)); s['TINT'][:,3]=.35*q.get('wet',.5) if q.get('tex') else q.get('rough',.6); s['TINT'][:,:3]=np.array(q['mean'])*(1.05 if q.get('tex') else 1.); continue
         if k=='map':
             u,v,lu,lv,tx,ax,ay,w,h=Li['rect_'+b]; s['UV2']=np.c_[((V[:,int(u)]-lu)/tx+ax)/w,((V[:,int(v)]-lv)/tx+ay)/h]; s['COL']=np.ones((n,4)); kind='floor' if b.startswith('floor') else 'wall_map' if m.startswith('wall') else 'solid_map'
         else:
@@ -105,7 +115,8 @@ if 'geo' in what:
         s=cat(o); n=len(s['V']); s.setdefault('UV',np.zeros((n,2))); s.setdefault('UV2',np.zeros((n,2))); s['TINT']=np.zeros((n,4)); s.setdefault('TAN',np.tile([1.,0,0,1],(n,1))); mesh(group,name,shader,'',s); print('   shadow %-12s %d tris'%(name,len(s['T'])))
     seg={}
     for p,b,z,m,k in S['parts']:
-        if z in('hall','peron') and k not in('leaf','glow') and not b.startswith(('floor','canopy','hall_ceiling')) and len(S[p+'/T']): V=S[p+'/V']; seg.setdefault(int(np.floor(np.median(V[:,1])/5)),[]).append(dict(V=V,N=S[p+'/N'],T=S[p+'/T']))
+        if z.startswith('prop.') and z[5:].startswith(('pintu','gerbang','palang')): shade(z,'bayang_'+b,'depth',[dict(V=S[p+'/V'],N=S[p+'/N'],T=S[p+'/T'])],.004)
+        if z in('hall','peron','wing','shed','car') and k not in('leaf','glow') and not b.startswith(('floor','canopy','hall_ceiling','lantai','plafon','kertas','tiket','kabel','lis_','bola','hall1','hall2','tumpukan','buku')) and len(S[p+'/T']): V=S[p+'/V']; seg.setdefault(int(np.floor(np.median(V[:,1])/5))+(100 if z=='wing' else 200 if z=='shed' else 300 if z=='car' else 0),[]).append(dict(V=V,N=S[p+'/N'],T=S[p+'/T']))
     for k,L in seg.items(): shade('depth','senter_%d'%k,'depth',L,.005)
     for h in(0,1): shade(['master','master_head'][h],['dia_badan','dia_kepala'][h],'depth_skin',[dict(V=C['fig_'+n+'/V'],N=C['fig_'+n+'/N'],T=C['fig_'+n+'/T']) for n in map(str,C['fig'][:,0]) if n.startswith('head_')==bool(h)],.004)
     bag={}
@@ -118,6 +129,9 @@ if 'geo' in what:
     J['walk_speed']=float(K['walk_speed']); A=K['vat'][:,USED]; f,n,_=A.shape; wd=2048; rows=int(np.ceil(n/wd)); a=np.zeros((f,rows*wd,4),np.float16); a[:,:n,:3]=A[...,:3]; b=np.zeros((f,rows*wd,4),np.uint8); b[:,:n,:3]=np.clip(A[...,3:]*.5+.5,0,1)*255; J['vat']=dict(frames=f,rows=rows,width=wd,off=put(a),nrm=put(b)); J['pivot']=g3(C['HEADPIVOT']).tolist()
     # ---- light
     J['scale']=SC.tolist(); CS=np.array([.25,.05,.02,1.]); J['cube_scale']=CS.tolist(); from scipy.ndimage import gaussian_filter,median_filter
+    for z in('wing','shed','car','rel'):
+        if 'map_'+z in Li: a=(enc(Li['map_'+z])*255).round().astype(np.uint8); J['map_'+z]=dict(w=a.shape[1],h=a.shape[0],d=put(a))
+        v=Li['vol_'+z]; J['vol_'+z]=dict(n=[v.shape[3],v.shape[2],v.shape[1]],box=Li['box_'+z].tolist(),d=put(v.reshape(-1,*v.shape[2:])))
     for z in('peron','hall'):
         a=(enc(Li['map_'+z])*255).round().astype(np.uint8); J['map_'+z]=dict(w=a.shape[1],h=a.shape[0],d=put(a)); v=Li['vol_'+z]; J['vol_'+z]=dict(n=[v.shape[3],v.shape[2],v.shape[1]],box=Li['box_'+z].tolist(),d=put(v.reshape(-1,*v.shape[2:])))
         F=Li['cube_'+z]; F=np.stack([median_filter(x,(3,3,1)) for x in F]); faces=[[] for _ in range(6)]; n=128
@@ -126,6 +140,6 @@ if 'geo' in what:
             if n<128 and n>2: g=np.stack([gaussian_filter(x,(1.1,1.1,0),mode='nearest') for x in g])
             [faces[i].append((np.sqrt(np.clip(g[i]/CS,0,1))*255).round().astype(np.uint8).tobytes()) for i in range(6)]; n//=2
         J['cube_'+z]=dict(n=128,faces=[put(np.frombuffer(b''.join(x),np.uint8)) for x in faces])
-    N=np.load(B+'/work/rain.npz'); J['splash']=put(g3(N['splash'])); J['drip']=put(g3(N['drip'])); J['collision']=json.load(open(GM+'collision.json')); json.dump(J,open(W+'build.json','w')); blob.close(); z={}
+    N=np.load(B+'/work/rain.npz'); J['splash']=put(g3(N['splash'])); J['drip']=put(g3(N['drip'])); J['chapter']=CH; R=Li['rain_top']; J['rain_top']=dict(w=R.shape[1],h=R.shape[0],d=put(R.astype(np.float16))); json.dump(J,open(W+'build.json','w')); blob.close(); z={}
     for m in J['meshes']: z.setdefault(m['group'],[]).append((m['tris'],m['name']))
     print('geometry MB',pos>>20); [print(' ',k,len(v),'draws',sum(t for t,_ in v),'tris',sorted(v,reverse=True)[:4]) for k,v in z.items()]

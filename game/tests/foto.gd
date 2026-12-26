@@ -1,0 +1,22 @@
+extends Node
+## Pictures of chosen moments.   -- foto <folder> <list.json> <part> <of>     list: [{n, x, z, yaw (deg), pitch, torch, lamps[], doors[], dia[x,z,yaw], eye[x,y,z], at[x,y,z], train, dark}]
+var game: Node3D
+func _ready() -> void: run.call_deferred()
+func run() -> void:
+	var a := OS.get_cmdline_user_args(); await get_tree().physics_frame; await get_tree().physics_frame
+	RenderingServer.render_loop_enabled = false      # only the two frames of each picture are drawn; needs --fixed-fps 60 and no GPU particles in the game
+	game.begin(); game.hud.visible = false; var p = game.player; var s = game.station; if game.get("chapter") and game.chapter: game.chapter.live = false
+	var all: Array = JSON.parse_string(FileAccess.get_file_as_string(a[2])); game.told = {"lampu": 1, "senter": 1, "jalan": 1, "gerbang": 1}; game.master.visible = false
+	for i in range(int(a[3]), all.size(), int(a[4])):
+		var q: Dictionary = all[i]; var yaw := deg_to_rad(q.get("yaw", 0.0)); var up: bool = q.get("torch", true)
+		p.global_position = Vector3(q.get("x", 0.6), 0, q.get("z", 9.0)); p.global_position.y = s.height(p.global_position); p.yaw = yaw; p.wish = Vector2.ZERO; p.torch_up = up; p.lit = up; p.arm = 1.0 if up else 0.0; p.settle = p.arm; p.power = p.arm; p.cell = 1.0; p.cell_curve = []; p.walk = 0.0; p.raise_t = -1.0
+		for n in s.house: s.lamp(n, n in q.get("lamps", []), true)
+		for n in s.doors: s.set_open(n, 1.0 if Array(q.get("doors", [])).any(func(d: String) -> bool: return n.begins_with(d)) else 0.0)
+		s.yard_level = 0.0 if q.get("dark", false) else 1.0; s.tube_level = [0.0, 0.0] if q.get("dark", false) else [1.0, 1.0]
+		game.master.visible = q.has("dia"); if q.has("dia"): game.master.global_position = Vector3(q.dia[0], 0, q.dia[1]); game.master.global_position.y = s.height(game.master.global_position); game.master.rotation.y = deg_to_rad(q.dia[2]); game.master.seen = 0.0; game.master.turn_t = -1.0
+		if q.has("train"): s.rush(q.train, 0.0)
+		await get_tree().physics_frame; await get_tree().physics_frame; game.cam.snap(p.global_position, yaw); game.cam.pitch = q.get("pitch", 0.0); game.cam.aim_w = p.arm
+		for k in 40: game.frame(1.0 / 60.0)
+		if q.has("eye"): game.cam.global_position = Vector3(q.eye[0], q.eye[1], q.eye[2]); game.cam.look_at(Vector3(q.at[0], q.at[1], q.at[2])); game.cam.fov = q.get("fov", 60.0); s.tick(0.0, game.cam, p)
+		RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%02d_%s.jpg" % [a[1], i, q.get("n", "")], 0.92); RenderingServer.render_loop_enabled = false
+	get_tree().quit()

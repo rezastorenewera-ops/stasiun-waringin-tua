@@ -16,4 +16,8 @@ vec3 torch_light(vec3 wp, vec3 n, out vec3 l) {
 	if (nl <= 0.0) return vec3(0.0);
 	return torch_beam.rgb * lin(texture(cookie, vec2(uv.x, 1.0 - uv.y)).rgb) * a * nl * torch_open(vec2(uv.x, 1.0 - uv.y), (dot(d, torch_dir) - 0.020 - 0.010 * len * (1.0 - nl)) / TORCH_FAR);
 }
-vec3 bounce_light(vec3 wp, vec3 n) { vec3 d = torch_bounce.xyz - wp; float r2 = dot(d, d); float k = max(1.0 - r2 / 49.0, 0.0); return vec3(1.0, 0.86, 0.70) * torch_bounce.w * k * k * max(dot(n, d) / sqrt(r2 + 1e-4), 0.0) / (0.25 + pow(r2, 0.65)); }
+// what the lit spot throws back; in a room (1) the walls pass a little of it on to everything, also to what faces away
+vec3 bounce_light(vec3 wp, vec3 n, float room) {
+	vec3 d = torch_bounce.xyz - wp; float r2 = dot(d, d); float k = max(1.0 - r2 / 49.0, 0.0);
+	return vec3(1.0, 0.86, 0.70) * torch_bounce.w * (k * k * max(dot(n, d) / sqrt(r2 + 1e-4), 0.0) / (0.25 + pow(r2, 0.65)) + (0.006 + 0.030 * room) * (0.75 + 0.25 * n.y) / (1.0 + r2 * 0.018));
+}

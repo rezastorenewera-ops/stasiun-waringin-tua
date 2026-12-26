@@ -45,10 +45,10 @@ def divide(V,N,UV,T,far):      # light is stored per vertex: no edge may be long
         T=np.array(out,np.int32)
     return V.astype(np.float32),N.astype(np.float32),UV.astype(np.float32),T
 def reach(m):      # near a lamp light changes fast
-    L=np.array([[.55,1.63,3.6],[.55,-3.5,2.85],[.55,-10.5,2.89]]); d=np.linalg.norm(m[:,None]-L[None],axis=2).min(1); return np.where(m[:,0]<-3.2,3.,np.clip(.25+.16*d,.45,1.2))
+    L=np.array([[.55,1.63,3.6],[.55,-3.5,2.85],[.55,-10.5,2.89],[1.,4.,3.6],[3.6,9.6,3.6],[7.5,1.6,2.7],[7.5,-4.3,2.7],[5.,-3.9,2.66],[5.9,-9.,2.7],[1.7,17.2,2.72],[-6.89,16.1,1.23]]); d=np.linalg.norm(m[:,None]-L[None],axis=2).min(1); return np.where((m[:,0]<-3.2)&(m[:,0]>-6.4),3.,np.clip(.25+.16*d,.45,1.2))
 MAP=['floor_platform','wall_front','wall_right','floor_hall','hall_back','hall_right','hall_left','hall_front_in','hall_ceiling']      # large plain surfaces: light in a texture; everything else carries it in its vertices
 if __name__=='__main__':
-    S=np.load(W+'/station.npz'); out={}; parts=[]; tot=[0,0]
+    S=np.load(GM+'/station_game.npz'); out={}; parts=[]; tot=[0,0]
     for n,c,m in S['parts']:
         b,k=n.split('|'); V,N,UV,T=[S[n+'/'+x] for x in ('V','N','UV','T')]; t0=len(T); lo,hi=V.min(0),V.max(0); far=hi[0]<-2.75 or lo[1]>9 and c!='interior'
         zone='hall' if c=='interior' or b.startswith('rubble_in') else 'peron' if hi[0]>-2.75 and lo[1]<6 and lo[0]>-4 and c!='foliage' else 'yard'
@@ -71,11 +71,21 @@ if __name__=='__main__':
             if b=='cables': r,e=.5,.01
             if r<1: T=simplify(V,T,r,e,(np.c_[N,UV*.5],[.35,.35,.35,.4,.4]))
         T,V,N,UV=compact(T,V,N,UV); kind='map' if b in MAP else 'glow' if c=='dynamic' else 'leaf' if m in('leaf','grass','bush') else 'vert'
+        if b=='canopy_sheets': V,N,UV,T=np.r_[V,V-N*.004],np.r_[N,-N],np.r_[UV,UV],np.r_[T,T[:,::-1]+len(V)]      # one is under this roof more often than above it
         if kind=='vert' and zone!='yard': k=3.2 if b=='canopy_sheets' else 2.6 if b.startswith('canopy') or b=='cables' else 1.6 if b in('hall_beams','mouldings') else 1.; V,N,UV,T=divide(V,N,UV,T,lambda m:reach(m)*k)
         q=f'{len(parts)}'; out[q+'/V']=V;out[q+'/N']=N;out[q+'/UV']=UV;out[q+'/T']=T; parts.append((q,b,zone,m,kind)); tot[0]+=t0; tot[1]+=len(T)
     R_=np.load(GM+'/rooms.npz')      # what the game adds
     for r,b,zone,m in R_['parts']:
+        if b in('gate_iron','gate_chain'): continue      # those move now: see g03_chapter.py
         q=f'{len(parts)}'; [out.__setitem__(q+'/'+x,a) for x,a in zip(('V','N','UV','T'),divide(*[R_[str(r)+x] for x in('/V','/N','/UV','/T')],reach))]; parts.append((q,str(b),str(zone),str(m),'vert')); tot[1]+=len(out[q+'/T'])
+    K_=np.load(GM+'/chapter.npz')      # the rooms of the chapter, and what moves in them
+    for r,b,zone,m,k in K_['parts']:
+        r,b,zone,m,k=map(str,(r,b,zone,m,k)); V,N,UV,T=[K_[r+x] for x in('/V','/N','/UV','/T')]; tot[0]+=len(T); prop=zone.startswith('prop.')
+        if k=='vert' and len(T)>200: T=simplify(V,T,.62 if prop else .45,.0025 if prop else .004,(np.c_[N,UV*.5],[.35,.35,.35,.4,.4]))
+        T,V,N,UV=compact(T,V,N,UV)
+        if prop: k='prop' if k!='glow' else 'glow'
+        elif k=='vert' and (zone!='yard' or b.startswith(('gerbong','tangga'))): f=2.2 if zone=='yard' else 5. if b.startswith(('kabel','lis_','tiket','berkas','kertas','papan','gerbong_rak','langit_kisi')) else 3. if b.startswith(('pintu','gudang_balok','balok','kaleng','rak_','jamb','kusen','gerbong_kursi','bench','drum','genset')) else 1.3; V,N,UV,T=divide(V,N,UV,T,(lambda q:np.full(len(q),1.3)) if zone=='yard' else lambda q:reach(q)*f)
+        q=f'{len(parts)}'; out[q+'/V']=V;out[q+'/N']=N;out[q+'/UV']=UV;out[q+'/T']=T; parts.append((q,b,zone,m,k)); tot[1]+=len(T)
     np.savez(O+'/station.npz',parts=np.array(parts),**out); z={}
     for q,b,zone,m,kind in parts: z.setdefault(zone,[]).append((len(out[q+'/T']),b))
     print('station %d -> %d tris'%tuple(tot)); [print(' ',a,sum(x for x,_ in v),sorted(v,reverse=True)[:7]) for a,v in z.items()]

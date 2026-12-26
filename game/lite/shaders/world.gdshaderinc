@@ -9,7 +9,7 @@ uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 #ifdef LMAP
 uniform sampler2D light_tex : filter_linear, repeat_disable;
 #endif
-uniform bool indoor = false;
+uniform int zone = 0;      // 0 platform and yard, 1 hall, 2 offices, 3 shed, 4 carriage
 uniform float wet_all = 0.7;
 uniform float relief = 1.0;
 uniform vec4 band = vec4(0.0);
@@ -35,13 +35,13 @@ void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wnrm = normalize(
 }
 void fragment() {
 	vec3 N = normalize(NORMAL), Wg = normalize(wnrm); vec3 V = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
-	mat4 lamps = indoor ? lamps_int : lamps_ext;
+	mat4 lamps = lamps_of(zone); bool indoor = zone > 0;
 #ifdef LMAP
 	vec4 Ev = lamp_e(texture(light_tex, UV2)); float w = wet_all; float nk = relief;
 #else
 	vec4 Ev = lamp_e(COLOR); float w = wk.x; float nk = wk.y;
 #endif
-	if (indoor) Ev *= mix(1.0, 0.30, smoothstep(5.0, 9.0, -wpos.z)); else Ev.xy *= mix(1.0, 0.25, smoothstep(2.95, 3.35, wpos.y) * smoothstep(-1.9, -1.2, wpos.z));      // the roof hangs above the lamps
+	if (zone == 1) Ev.xzw *= mix(1.0, 0.30, smoothstep(5.0, 9.0, -wpos.z)); else if (!indoor) Ev.xy *= mix(1.0, 0.25, smoothstep(2.95, 3.35, wpos.y) * smoothstep(-1.9, -1.2, wpos.z));      // the roof hangs above the lamps
 	vec3 mac = texture(noise_tex, vec2(wpos.x - wpos.z * 0.37, wpos.y - wpos.z * 0.61) * 0.16).rgb;
 #ifdef FLAT
 	vec3 col = tint.rgb * (0.75 + 0.5 * mac.g); float ro = tint.a, h = 0.5, cav = 1.0; vec2 tn = vec2(0.0); w = wet_all;
@@ -91,7 +91,13 @@ void fragment() {
 		vec3 g0 = max(vec3(dot(Wg, l0), dot(Wg, l1), dot(Wg, l2)), vec3(0.18)); vec3 r3 = clamp(vec3(dot(Wn, l0), dot(Wn, l1), dot(Wn, l2)) / g0, 0.25, 1.9); rel.xyz = mix(vec3(1.0), r3, 0.75);
 		spec = (lamps[0].rgb * Ev.x * glint(Wn, V, l0, max(ro, 0.12), f0) / g0.x + TUBE_SHINE * lamps[1].rgb * Ev.y * glint(Wn, V, l1, max(ro, 0.15), f0) / g0.y + lamps[2].rgb * Ev.z * glint(Wn, V, l2, max(ro, 0.12), f0) / g0.z);
 	}
-	vec3 light = (lamps * (Ev * rel)).rgb * cav;
+	else {
+		vec3 a = vec3(1.7, 2.70, -17.2), c = wpos.z > -6.8 ? vec3(1.0, 3.60, -4.0) : vec3(3.6, 3.60, -9.6);
+		if (zone == 1) a = vec3(0.55, 3.55, -1.6); else if (zone == 2) { a = wpos.z < 1.35 ? vec3(7.5, 2.68, -1.6) : vec3(7.5, 2.68, 4.3); c = wpos.z < 6.0 ? vec3(5.0, 2.64, 3.9) : vec3(5.9, 2.68, 9.0); } else if (zone == 4) a = vec3(-6.89, 1.23, -16.1);
+		vec3 l0 = normalize(a - wpos), l1 = normalize(c - wpos); vec2 g0 = max(vec2(dot(Wg, l0), dot(Wg, l1)), vec2(0.18)); rel.xy = mix(vec2(1.0), clamp(vec2(dot(Wn, l0), dot(Wn, l1)) / g0, 0.25, 1.9), zone == 1 ? vec2(0.0, 0.7) : vec2(0.7));
+		spec = (zone == 1 ? 0.0 : 1.0) * lamps[0].rgb * Ev.x * glint(Wn, V, l0, max(ro, 0.15), f0) / g0.x + lamps[1].rgb * Ev.y * glint(Wn, V, l1, max(ro, 0.15), f0) / g0.y;
+	}
+	vec3 light = (lamps * (Ev * rel)).rgb * cav; if (!indoor) light += train_light(wpos, Wn);
 #ifdef FLOOR
 	light *= 1.45;
 #endif
@@ -100,7 +106,7 @@ void fragment() {
 	vec4 c = textureLod(cube, q, ro * 6.0); vec3 refl = (lamps * (c * c * CSC)).rgb;
 	float fr = f0 + (1.0 - f0) * pow(1.0 - clamp(dot(Wn, V), 0.0, 1.0), 5.0) * (1.0 - ro * 0.6); spec += refl * fr * mix(3.0, 5.2, pud);
 #endif
-	vec3 l; vec3 t = torch_light(wpos, Wn, l); light += t * mix(cav, 1.0, 0.5) + bounce_light(wpos, Wg);
+	vec3 l; vec3 t = torch_light(wpos, Wn, l); light += t * mix(cav, 1.0, 0.5) + bounce_light(wpos, Wg, indoor ? 1.0 : 0.0);
 	if (t.r > 1e-5) spec += t / max(dot(Wn, l), 0.05) * glint(Wn, V, l, max(ro, 0.10), f0);
 	ALBEDO = finish(air(col * light + spec, wpos, CAMERA_POSITION_WORLD), SCREEN_UV);
 }

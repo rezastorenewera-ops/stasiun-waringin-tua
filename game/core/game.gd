@@ -7,6 +7,8 @@ const Settings = preload("res://core/settings.gd"); const Curves = preload("res:
 @onready var master = $StationMaster
 @onready var sound = $Sound
 @onready var hud = $Hud
+const Chapter = preload("res://core/chapter.gd")
+var chapter: Node = null     # the story, where the station has all its rooms
 const KEEP := "user://lanjut.cfg"      # where the player stood when the game reopens itself in another graphics mode
 enum {TITLE, PLAY, PAUSED}
 var state := TITLE
@@ -16,12 +18,14 @@ var lost := -1.0            # seconds since the light failed in front of him
 var alive := 0.0
 var auto: Node = null       # a test at the controls
 
+func _enter_tree() -> void: get_node("Hud").resumable = Chapter.saved(Settings.testing()) and not Settings.testing()
 func _ready() -> void:
 	Settings.read(); Settings.actions(); if Settings.lite(): Settings.quality = Settings.LITE
 	elif Settings.quality == Settings.LITE: Settings.quality = 3 if not Settings.testing() else 0      # opened by hand with the other renderer
 	Settings.buses(); sound.setup(player, station, master); Settings.place(get_window()); Settings.apply(get_window(), station); get_window().size_changed.connect(func() -> void: Settings.rescale(get_window())); cam.snap(player.global_position, player.rotation.y); pointer(true)
 	hud.began.connect(begin); hud.resumed.connect(func() -> void: pause(false)); hud.changed.connect(retune); hud.restart_wanted.connect(func() -> void: note_down(); Settings.restart(get_tree())); hud.quit_asked.connect(leave); Input.joy_connection_changed.connect(func(_d: int, on: bool) -> void: if not on and state == PLAY: pause(true))
 	if Settings.touch: hud.touch.pressed.connect(tapped)
+	if "places" in station and not station.places.is_empty(): chapter = Chapter.new(); add_child(chapter); chapter.setup(self); hud.resume_asked.connect(carry_on); hud.closed.connect(chapter.use); hud.home_asked.connect(func() -> void: get_tree().reload_current_scene())
 	get_tree().auto_accept_quit = false; frame(0.0); var a := OS.get_cmdline_user_args()
 	if a.is_empty(): take_up()
 	if a.size() > 0 and ResourceLoader.exists("res://tests/%s.gd" % a[0]): auto = load("res://tests/%s.gd" % a[0]).new(); auto.game = self; add_child(auto)
@@ -52,6 +56,9 @@ func take_up() -> void:
 func begin() -> void:
 	if state != TITLE: return
 	state = PLAY; hud.start(); player.control = true; if auto == null: pointer(false)
+	if chapter and not carrying: chapter.begin()
+var carrying := false
+func carry_on() -> void: carrying = true; begin(); chapter.resume(); frame(0.0)
 func pause(on: bool) -> void: state = PAUSED if on else PLAY; hud.pause(on); pointer(on); if not on: Settings.write()
 func pointer(on: bool) -> void: if not Settings.touch: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
 func back() -> void:
@@ -60,14 +67,19 @@ func back() -> void:
 func tapped(what: String) -> void:      # a button on the glass
 	if state != PLAY: return
 	match what:
-		"senter": player.toggle_torch(); Settings.hum(18, 0.35)
+		"senter":
+			if player.control: player.toggle_torch(); Settings.hum(18, 0.35)
+		"aksi": if chapter: chapter.use(); Settings.hum(18, 0.35)
+		"kocok": player.shake(); Settings.hum(120, 0.5)
 		"jeda": pause(true)
 func _unhandled_input(e: InputEvent) -> void:
 	if auto: return
 	if e.is_action_pressed("fps"): Settings.show_fps = not Settings.show_fps
 	elif e.is_action_pressed("jeda") and state != TITLE: pause(state == PLAY)
 	elif state == PLAY and e is InputEventMouseMotion and not Settings.touch: look += e.screen_relative * 0.0019 * Settings.mouse * Vector2(1, -1 if Settings.invert else 1)
-	elif state == PLAY and e.is_action_pressed("senter"): player.toggle_torch()
+	elif state == PLAY and e.is_action_pressed("senter") and player.control: player.toggle_torch()
+	elif state == PLAY and e.is_action_pressed("aksi") and chapter: chapter.use()
+	elif state == PLAY and e.is_action_pressed("kocok"): player.shake()
 func _process(dt: float) -> void:
 	if auto: return
 	hud.count(dt); Settings.watch(dt, get_window()); if alive < 6.0: alive += minf(dt, 0.1); if alive >= 6.0: Settings.remember("film_dibuka", false)      # the picture runs: this mode is safe to open again
@@ -77,20 +89,25 @@ func _process(dt: float) -> void:
 		if Settings.touch:
 			var t = hud.touch; look += t.take() * Vector2(3.4, -3.4 if Settings.invert else 3.4) * Settings.swipe * (0.78 if player.torch_up else 1.0)
 			if t.walk != Vector2.ZERO: player.wish = t.walk; player.brisk = t.brisk
-			t.lit = player.lit; t.tick(dt)
+			t.lit = player.lit; t.charge = player.charge if player.draining else 1.0; t.shown.kocok = player.draining and player.charge < 0.16; t.tick(dt)
+			if Settings.shake and t.shown.kocok: var g := Input.get_accelerometer(); jolt = lerpf(jolt, (g - gravity).length(), 0.3); gravity = gravity.lerp(g, 0.1); if jolt > 11.0: jolt = 0.0; player.shake()
+		hud.charge = player.charge; hud.cell_a = move_toward(hud.cell_a, 1.0 if player.draining and player.torch_up else 0.0, dt * 2.0)
 	else: player.wish = Vector2.ZERO
 	if state == TITLE and Settings.lite() and warm < WARM.size() * 2: warm_up(dt); return
-	frame(0.0 if state == PAUSED else dt); hud.tick(dt, player.arm if state == PLAY else 0.0)
+	frame(0.0 if state == PAUSED or (chapter and chapter.reading) else dt); hud.tick(dt, player.arm if state == PLAY else 0.0)
 # behind the black title the camera visits every kind of surface once with the flashlight on, so that no shader is compiled in the middle of play
-const WARM := [[Vector3(0.6, 1.5, 7.0), 0.0], [Vector3(-1.4, 1.5, 2.0), 1.4], [Vector3(0.6, 1.5, -3.4), 0.0], [Vector3(2.0, 1.5, -12.0), 3.0], [Vector3(0.6, 1.5, 6.0), 3.1]]
-var warm := 0
+const WARM := [[Vector3(7.4, 1.5, 4.0), 0.0], [Vector3(5.2, 1.5, 11.0), 0.6], [Vector3(1.2, 1.5, -15.4), -0.7], [Vector3(-7.9, 1.8, -3.0), 0.0], [Vector3(0.6, 1.5, 7.0), 0.0], [Vector3(-1.4, 1.5, 2.0), 1.4], [Vector3(0.6, 1.5, -3.4), 0.0], [Vector3(2.0, 1.5, -12.0), 3.0], [Vector3(0.6, 1.5, 6.0), 3.1]]
+var warm := 0; var jolt := 0.0; var gravity := Vector3.ZERO
 func warm_up(dt: float) -> void:
 	player.lit = true; frame(dt); var w: Array = WARM[warm / 2]; cam.global_transform = Transform3D(Basis(Vector3.UP, w[1]), w[0]); station.tick(0.0, cam, player); warm += 1
 	if warm >= WARM.size() * 2: player.lit = false; player.power = 0.0; player.light_up(0.0); cam.snap(player.global_position, player.yaw)
 func frame(dt: float) -> void:      # everything that happens between two pictures
-	cam.turn(look); look = Vector2.ZERO; player.cam_yaw = cam.yaw; player.cam_pitch = cam.pitch; player.aim_at = cam.aim_point if cam.aim_point != Vector3.ZERO else player.global_position + Vector3(0, 1.3, -8)
-	player.tick(dt); cam.tick(dt, player, player.torch_up, player.walk); if state != PAUSED and dt > 0.0: story(dt)
-	master.tick(dt, player); station.tick(dt, cam, player); sound.tick(dt, cam)
+	cam.turn(look); look = Vector2.ZERO; var past := angle_difference(player.yaw, cam.yaw); if absf(past) > 1.25: cam.yaw = wrapf(player.yaw + signf(past) * 1.25, -PI, PI)      # always from behind: his face is never seen
+	player.cam_yaw = cam.yaw; player.cam_pitch = cam.pitch; player.aim_at = cam.aim_point if cam.aim_point != Vector3.ZERO else player.global_position + Vector3(0, 1.3, -8)
+	player.tick(dt); cam.tick(dt, player, player.torch_up, player.walk); if state != PAUSED and dt > 0.0:
+		if chapter == null: story(dt)
+		elif state == PLAY: chapter.tick(dt)
+	master.tick(dt, player, cam); station.tick(dt, cam, player); sound.tick(dt, cam)
 func once(k: String) -> bool:
 	if told.has(k): return false
 	told[k] = true; return true
@@ -100,7 +117,8 @@ func story(dt: float) -> void:
 	if station.time > 3.0 and once("jalan"): hud.say("Jempol kiri untuk berjalan, geser di kanan untuk melihat" if Settings.touch else "%s %s %s %s untuk berjalan, mouse untuk melihat" % ["maju", "kiri", "mundur", "kanan"].map(Settings.key_name), 7.0)
 	if p.z > 12.9 and cam.yaw != 0.0 and absf(cam.yaw) > 2.2 and once("gerbang"): sound.at("gate_rattle", Vector3(0.55, 1.1, 14.9), -4.0); hud.say("Gerbangnya terantai.", 4.0)
 	if p.z < 0.9 and once("lampu"): station.fail_door()
-	if p.z < -0.2 and not player.torch_up and station.door_t > 6.6 and once("senter"): hud.say("Ketuk tombol senter" if Settings.touch else "%s untuk senter" % Settings.key_name("senter"), 6.0)
+	if p.z < -0.2 and not player.torch_up and station.door_t > 6.6 and once("senter"): hud.say("Ketuk tombol senter" if Settings.touch else "%s untuk senter" % Settings.key_name("senter"), 6.0, "senter")
+	if player.torch_up: hud.unsay("senter")
 	var near: float = p.distance_to(master.global_position); var want := 0.0
 	if master.visible and inside: want = 0.45 + 0.55 * smoothstep(8.0, 4.0, near)
 	sound.dread = move_toward(sound.dread, want, dt * (0.22 if want > sound.dread else 2.5))

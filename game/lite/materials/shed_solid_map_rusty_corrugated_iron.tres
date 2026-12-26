@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/solid_map.gdshader" id="1_b7b81"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_q7kj3"]
+[ext_resource type="Texture2D" path="res://lite/data/light_shed.res" id="3_lmc4q"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="4_vb2w1"]
+[ext_resource type="Texture2D" path="res://lite/textures/rusty_corrugated_iron_a.png" id="5_osi16"]
+[ext_resource type="Texture2D" path="res://lite/textures/rusty_corrugated_iron_b.png" id="6_e6mp3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_b7b81")
+shader_parameter/cookie = ExtResource("2_q7kj3")
+shader_parameter/tex_a = ExtResource("5_osi16")
+shader_parameter/tex_b = ExtResource("6_e6mp3")
+shader_parameter/noise_tex = ExtResource("4_vb2w1")
+shader_parameter/light_tex = ExtResource("3_lmc4q")
+shader_parameter/zone = 3
+shader_parameter/wet_all = 0.25
+shader_parameter/relief = 1.0
+shader_parameter/band = Vector4(0, 0, 0, 0)

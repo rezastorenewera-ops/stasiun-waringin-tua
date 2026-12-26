@@ -9,7 +9,7 @@ const PHONE := ["Tinggi", "Sedang", "Hemat"]; const PHONE_LINES := [1080, 800, 6
 const PHONE_ABOUT := ["Paling tajam, tepi dihaluskan. Untuk HP yang kencang.", "Ketajaman dan kelancaran seimbang. Untuk kebanyakan HP kelas menengah.", "Paling ringan dan paling hemat baterai. Cahayanya tetap sama."]
 const CAPS := [0, 30, 45, 60, 90, 120, 144]
 const HEIGHTS := [2160, 1600, 1440, 1200, 1080, 1050, 900, 800, 768, 720, 600, 540, 480]
-const KEYS := {"maju": [KEY_W, "Maju"], "mundur": [KEY_S, "Mundur"], "kiri": [KEY_A, "Kiri"], "kanan": [KEY_D, "Kanan"], "cepat": [KEY_SHIFT, "Jalan cepat"], "senter": [KEY_F, "Senter"], "jeda": [KEY_ESCAPE, "Menu jeda"]}
+const KEYS := {"maju": [KEY_W, "Maju"], "mundur": [KEY_S, "Mundur"], "kiri": [KEY_A, "Kiri"], "kanan": [KEY_D, "Kanan"], "cepat": [KEY_SHIFT, "Jalan cepat"], "senter": [KEY_F, "Senter"], "aksi": [KEY_E, "Aksi: ambil, buka, baca"], "kocok": [KEY_R, "Kocok senter"], "jeda": [KEY_ESCAPE, "Menu jeda"]}
 const FIRST := {"phone": 1, "height": 0, "window": false, "vsync": true, "cap": 0, "bright": 1.0, "show_fps": true, "steady": true, "smooth": 0, "master": 1.0, "ambience": 1.0, "effects": 1.0, "mouse": 1.0, "stick": 1.0, "invert": false, "swipe": 1.0, "thumb": 1.0, "buzz": true, "shake": true}
 static var quality := LITE
 static var chosen := false          # false until a mode has been picked, by the player or for the graphics card
@@ -176,5 +176,5 @@ static func actions() -> void:
 		if a == "jeda" and not KEY_ESCAPE in all and not KEYS.keys().any(func(b: String) -> bool: return key(b) == KEY_ESCAPE): all.append(KEY_ESCAPE)      # there is always a way out
 		for k in all: var e := InputEventKey.new(); e.physical_keycode = k; InputMap.action_add_event(a, e)
 	for x in [["kiri", JOY_AXIS_LEFT_X, -1.0], ["kanan", JOY_AXIS_LEFT_X, 1.0], ["maju", JOY_AXIS_LEFT_Y, -1.0], ["mundur", JOY_AXIS_LEFT_Y, 1.0], ["lihat_kiri", JOY_AXIS_RIGHT_X, -1.0], ["lihat_kanan", JOY_AXIS_RIGHT_X, 1.0], ["lihat_atas", JOY_AXIS_RIGHT_Y, -1.0], ["lihat_bawah", JOY_AXIS_RIGHT_Y, 1.0], ["cepat", JOY_AXIS_TRIGGER_LEFT, 1.0]]: var e := InputEventJoypadMotion.new(); e.axis = x[1]; e.axis_value = x[2]; InputMap.action_add_event(x[0], e)
-	for x in [["senter", JOY_BUTTON_Y], ["jeda", JOY_BUTTON_START]]: var e := InputEventJoypadButton.new(); e.button_index = x[1]; InputMap.action_add_event(x[0], e)
+	for x in [["senter", JOY_BUTTON_Y], ["aksi", JOY_BUTTON_A], ["kocok", JOY_BUTTON_X], ["jeda", JOY_BUTTON_START]]: var e := InputEventJoypadButton.new(); e.button_index = x[1]; InputMap.action_add_event(x[0], e)
 	var m := InputEventMouseButton.new(); m.button_index = MOUSE_BUTTON_RIGHT; InputMap.action_add_event("senter", m)

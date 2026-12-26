@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/solid.gdshader" id="1_b47ad"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_mh4cu"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="3_s3v16"]
+[ext_resource type="Texture2D" path="res://lite/textures/weathered_planks_a.png" id="4_jou01"]
+[ext_resource type="Texture2D" path="res://lite/textures/weathered_planks_b.png" id="5_odxjf"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_b47ad")
+shader_parameter/cookie = ExtResource("2_mh4cu")
+shader_parameter/tex_a = ExtResource("4_jou01")
+shader_parameter/tex_b = ExtResource("5_odxjf")
+shader_parameter/noise_tex = ExtResource("3_s3v16")
+shader_parameter/zone = 4
+shader_parameter/wet_all = 0.6
+shader_parameter/relief = 1.0
+shader_parameter/band = Vector4(0, 0, 0, 0)

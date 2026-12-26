@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/wall_map.gdshader" id="1_7n45x"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_8pf5i"]
+[ext_resource type="Texture2D" path="res://lite/data/light_wing.res" id="3_p51ti"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="4_dn3nb"]
+[ext_resource type="Texture2D" path="res://lite/textures/worn_plaster_wall_a.png" id="5_yary5"]
+[ext_resource type="Texture2D" path="res://lite/textures/worn_plaster_wall_b.png" id="6_esuun"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_7n45x")
+shader_parameter/cookie = ExtResource("2_8pf5i")
+shader_parameter/tex_a = ExtResource("5_yary5")
+shader_parameter/tex_b = ExtResource("6_esuun")
+shader_parameter/noise_tex = ExtResource("4_dn3nb")
+shader_parameter/light_tex = ExtResource("3_p51ti")
+shader_parameter/zone = 2
+shader_parameter/wet_all = 0.25
+shader_parameter/relief = 1.0
+shader_parameter/band = Vector4(1.32, 0.095, 0.15, 0.12)

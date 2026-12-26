@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/solid_map.gdshader" id="1_1o23j"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_wshpo"]
+[ext_resource type="Texture2D" path="res://lite/data/light_shed.res" id="3_uks0v"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="4_6odql"]
+[ext_resource type="Texture2D" path="res://lite/textures/damaged_concrete_floor_a.png" id="5_bga64"]
+[ext_resource type="Texture2D" path="res://lite/textures/damaged_concrete_floor_b.png" id="6_3nvht"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_1o23j")
+shader_parameter/cookie = ExtResource("2_wshpo")
+shader_parameter/tex_a = ExtResource("5_bga64")
+shader_parameter/tex_b = ExtResource("6_3nvht")
+shader_parameter/noise_tex = ExtResource("4_6odql")
+shader_parameter/light_tex = ExtResource("3_uks0v")
+shader_parameter/zone = 3
+shader_parameter/wet_all = 0.25
+shader_parameter/relief = 1.0
+shader_parameter/band = Vector4(0, 0, 0, 0)

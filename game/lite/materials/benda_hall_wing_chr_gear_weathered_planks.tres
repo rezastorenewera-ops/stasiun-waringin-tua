@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/chr_gear.gdshader" id="1_ef2sf"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_hall.res" id="2_bbsnl"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_wing.res" id="3_fyvsn"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="4_enp5k"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="5_biflr"]
+[ext_resource type="Texture2D" path="res://lite/textures/weathered_planks_a.png" id="6_451cl"]
+[ext_resource type="Texture2D" path="res://lite/textures/weathered_planks_b.png" id="7_qhri0"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ef2sf")
+shader_parameter/cookie = ExtResource("4_enp5k")
+shader_parameter/tex_a = ExtResource("6_451cl")
+shader_parameter/tex_b = ExtResource("7_qhri0")
+shader_parameter/weave_k = 0.8
+shader_parameter/noise_tex = ExtResource("5_biflr")
+shader_parameter/air_a = ExtResource("2_bbsnl")
+shader_parameter/air_b = ExtResource("3_fyvsn")
+shader_parameter/lo_a = Vector3(-1.43, 2.47, 0.06)
+shader_parameter/hi_a = Vector3(6.5, 14.1, 4.42)
+shader_parameter/lo_b = Vector3(3.72, -12.52, 0.06)
+shader_parameter/hi_b = Vector3(8.12, 4.52, 3.2)
+shader_parameter/zone_a = 1
+shader_parameter/zone_b = 2
+shader_parameter/zone_k = 0.5
+shader_parameter/skinned = false

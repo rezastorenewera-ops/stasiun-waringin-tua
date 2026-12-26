@@ -5,3 +5,10 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_1vbbn")
+shader_parameter/lo_a = Vector3(0, 0, 0)
+shader_parameter/hi_a = Vector3(0, 0, 0)
+shader_parameter/lo_b = Vector3(0, 0, 0)
+shader_parameter/hi_b = Vector3(0, 0, 0)
+shader_parameter/zone_a = 0
+shader_parameter/zone_b = 0
+shader_parameter/zone_k = 0.0

@@ -64,3 +64,14 @@ for i,s in enumerate(('XII','I','II','III','IIII','V','VI','VII','VIII','IX','X'
 text(d,(c,c*.72),'WARINGIN TUA',F('s',34),K)
 def hand(deg,l,w): a=np.radians(deg); s,co=np.sin(a),-np.cos(a); p=np.array([co,-s]); d.polygon([tuple(np.array([c,c])-np.array([s,co])*60+p*w),tuple(np.array([c,c])+np.array([s,co])*l*.75+p*w*1.1),tuple(np.array([c,c])+np.array([s,co])*l),tuple(np.array([c,c])+np.array([s,co])*l*.75-p*w*1.1),tuple(np.array([c,c])-np.array([s,co])*60-p*w)],fill=K)
 hand((11+47/60)*30,250,15); hand(47*6,400,10); d.ellipse([c-26,c-26,c+26,c+26],fill=K); finish(im,'clock_face',.30,streak=.4,rough=.25,seed=10,edge=.6)
+
+# ---- the game's own rooms
+im,d=panel(1300,420,B,W,9,20); text(d,(650,150),'KEPALA STASIUN',F('lb',132),W,sp=4); text(d,(650,300),'KETUK SEBELUM MASUK',F('l',74),W,sp=4); finish(im,'sign_kantor',.45,streak=.6,seed=21)
+im,d=panel(840,1040,(214,176,40),K,20,22); d.polygon([(420,90),(690,560),(150,560)],outline=K,width=26,fill=(214,176,40)); d.polygon([(440,190),(350,380),(415,380),(380,520),(500,320),(432,320),(478,190)],fill=K); text(d,(420,690),'AWAS',F('lb',150),K,sp=8); text(d,(420,820),'TEGANGAN TINGGI',F('lb',74),K); text(d,(420,930),'RUANG GENSET',F('l',74),K); finish(im,'sign_genset',.55,streak=.8,seed=22)
+im,d=panel(1700,1050,(196,186,150),(70,50,34),30,0); text(d,(850,110),'LINTAS WARINGIN TUA',F('s',84),(60,44,30)); pts=[(170,760),(420,640),(700,700),(960,520),(1230,560),(1540,330)]; d.line(pts,fill=(70,50,40),width=12)
+for (x,y),s in zip(pts,('RANDU SARI','KALI BENING','TEGAL ARUM','WARINGIN TUA','ALAS PURWA','SUMBER WUNGU')): d.ellipse([x-20,y-20,x+20,y+20],fill=(150,30,24) if s=='WARINGIN TUA' else (60,44,30)); text(d,(x,y+62),s,F('lb',40),(60,44,30))
+d.line([(60,900),(500,860),(900,930),(1400,800),(1650,830)],fill=(96,120,130),width=16); text(d,(1200,900),'KALI LIRANG',F('l',40),(70,96,110)); finish(im,'peta_jalur',.40,streak=.5,rough=.7,seed=23,base=(.24,.18,.11))
+im=Image.new('RGB',(680,1000),(216,206,178)); d=ImageDraw.Draw(im); d.rectangle([0,0,680,250],fill=(120,34,28)); text(d,(340,90),'AGUSTUS',F('lb',104),(230,220,190)); text(d,(340,190),'1987',F('lb',74),(230,220,190))
+for i,s in enumerate('MSSRKJS'): text(d,(80+i*88,320),s,F('lb',50),R if i==0 else K)
+for n in range(31): c=(6+n)%7; r=(6+n)//7; x,y=80+c*88,410+r*92; text(d,(x,y),str(n+1),F('l',50),R if c==0 else K)
+[d.line([(80+((6+n)%7)*88-30,410+((6+n)//7)*92-30),(80+((6+n)%7)*88+30,410+((6+n)//7)*92+30)],fill=(40,40,120),width=6) for n in range(30)]; x,y=80+((6+30)%7)*88,410+((6+30)//7)*92; d.ellipse([x-42,y-42,x+42,y+42],outline=(170,20,20),width=8); finish(im,'kalender',.30,streak=.4,rough=.8,seed=24,base=(.28,.22,.14))

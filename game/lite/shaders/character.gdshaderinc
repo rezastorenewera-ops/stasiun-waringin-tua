@@ -9,9 +9,9 @@ uniform sampler2D tex_b : filter_linear_mipmap, repeat_enable;
 uniform float weave_k = 0.8;
 #endif
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
-uniform sampler3D air_ext : filter_linear, repeat_disable; uniform sampler3D air_int : filter_linear, repeat_disable;
-const vec3 EXT_LO = vec3(-4.6, -15.0, 0.06); const vec3 EXT_HI = vec3(5.4, 2.07, 4.9);
-const vec3 INT_LO = vec3(-1.43, 2.47, 0.06); const vec3 INT_HI = vec3(6.5, 14.1, 4.42);
+// the air of the place it stands in, and of the one it is coming from while it changes over
+uniform sampler3D air_a : filter_linear, repeat_disable; uniform sampler3D air_b : filter_linear, repeat_disable;
+uniform vec3 lo_a; uniform vec3 hi_a; uniform vec3 lo_b; uniform vec3 hi_b; uniform int zone_a = 0; uniform int zone_b = 0; uniform float zone_k = 0.0;
 #ifdef CLOTH
 uniform sampler2D fold_off : filter_nearest, repeat_disable; uniform sampler2D fold_nrm : filter_nearest, repeat_disable; uniform ivec2 fold_dim = ivec2(2048, 6);
 instance uniform vec4 fold_a = vec4(0.0);       // legs and torso: frame, next frame, blend, share of clip B
@@ -32,9 +32,9 @@ void carry(vec4 b, vec4 w, inout vec3 v, inout vec3 n, inout vec3 t) {
 #endif
 varying vec3 open;      // share of the air around that this point sees: front, back; and of what is above it
 varying vec3 amb; varying vec3 key; varying vec4 tint; varying vec3 wpos; varying float depth;
-void gather(sampler3D vol, vec3 q, mat4 L, float k, inout vec3 c0, inout vec3 c1) {
-	vec3 sz = vec3(textureSize(vol, 0)); float nz = sz.z / 4.0; vec3 n = vec3(sz.xy, nz); vec3 u = (clamp(q, 0.0, 1.0) * (n - 1.0) + 0.5) / n;
-	for (int g = 0; g < 4; g++) { vec4 s = textureLod(vol, vec3(u.xy, (u.z + float(g)) / 4.0), 0.0); vec3 col = L[g].rgb * k; c0 += col * s.x; c1 += dot(col, vec3(0.3, 0.55, 0.15)) * vec3(s.y, s.w, -s.z); }
+void gather(sampler3D vol, vec3 p, vec3 lo, vec3 hi, int z, float k, inout vec3 c0, inout vec3 c1) {
+	vec3 q = (p - lo) / (hi - lo); mat4 L = lamps_of(z); float far = z == 1 ? mix(1.0, 0.30, smoothstep(5.0, 9.0, p.y)) : 1.0; k *= z == 0 ? 0.78 : 1.0; vec3 sz = vec3(textureSize(vol, 0)); float nz = sz.z / 4.0; vec3 n = vec3(sz.xy, nz); vec3 u = (clamp(q, 0.0, 1.0) * (n - 1.0) + 0.5) / n;
+	for (int g = 0; g < 4; g++) { vec4 s = textureLod(vol, vec3(u.xy, (u.z + float(g)) / 4.0), 0.0); vec3 col = L[g].rgb * (g == 1 ? k : k * far); c0 += col * s.x; c1 += dot(col, vec3(0.3, 0.55, 0.15)) * vec3(s.y, s.w, -s.z); }
 }
 void vertex() {
 	tint = CUSTOM0; open = COLOR.rgb;
@@ -54,10 +54,9 @@ void vertex() {
 #endif
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wpos = w; depth = (dot(w - torch_at, torch_dir) + 0.15) / TORCH_FAR;      // the outline is coarser than the body it stands for, so it stays a little behind it
 #ifndef DEPTH_ONLY
-	vec3 p = vec3(w.x, -w.z, w.y); float k = smoothstep(2.05, 2.55, p.y); amb = vec3(0.0); key = vec3(0.0);
-	if (k < 1.0) gather(air_ext, (p - EXT_LO) / (EXT_HI - EXT_LO), lamps_ext, 1.0 - k, amb, key);
-	if (k > 0.0) gather(air_int, (p - INT_LO) / (INT_HI - INT_LO), lamps_int, k * mix(1.0, 0.30, smoothstep(5.0, 9.0, p.y)), amb, key);
-	amb *= mix(0.78, 1.0, k); key *= mix(0.78, 1.0, k);
+	vec3 p = vec3(w.x, -w.z, w.y); amb = vec3(0.0); key = vec3(0.0);
+	if (zone_k < 0.999) gather(air_a, p, lo_a, hi_a, zone_a, 1.0 - zone_k, amb, key);
+	if (zone_k > 0.001) gather(air_b, p, lo_b, hi_b, zone_b, zone_k, amb, key);
 #endif
 }
 #ifdef DEPTH_ONLY
@@ -95,7 +94,7 @@ void fragment() {
 #ifdef CLOTH_MAPS
 	light *= 1.0 + 0.5 * fr;
 #endif
-	vec3 l; vec3 t = torch_light(wpos, Wn, l) * mix(occ, 1.0, 0.45); vec3 sd = wpos - torch_at; light += t + bounce_light(wpos, Wn);
+	vec3 l; vec3 t = torch_light(wpos, Wn, l) * mix(occ, 1.0, 0.45); vec3 sd = wpos - torch_at; light += t + bounce_light(wpos, Wn, mix(zone_a > 0 ? 1.0 : 0.0, zone_b > 0 ? 1.0 : 0.0, zone_k)) * mix(occ, 1.0, 0.3) + train_light(wpos, Wn) * occ;
 	if (t.r > 1e-5) spec += t / max(dot(Wn, l), 0.05) * glint(Wn, V, l, max(ro, 0.16), 0.035);
 #ifdef HAIR
 	spec *= 0.30;
