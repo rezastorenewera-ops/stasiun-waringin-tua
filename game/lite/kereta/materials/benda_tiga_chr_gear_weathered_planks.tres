@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/w1/chr_gear.gdshader" id="1_hlv6p"]
+[ext_resource type="ImageTexture3D" path="res://lite/kereta/data/air_tiga.res" id="2_g3fx7"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="3_n0cfv"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="4_33efo"]
+[ext_resource type="Texture2D" path="res://lite/textures/weathered_planks_a.png" id="5_gdiyi"]
+[ext_resource type="Texture2D" path="res://lite/textures/weathered_planks_b.png" id="6_3f284"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_hlv6p")
+shader_parameter/cookie = ExtResource("3_n0cfv")
+shader_parameter/tex_a = ExtResource("5_gdiyi")
+shader_parameter/tex_b = ExtResource("6_3f284")
+shader_parameter/weave_k = 0.8
+shader_parameter/noise_tex = ExtResource("4_33efo")
+shader_parameter/air_a = ExtResource("2_g3fx7")
+shader_parameter/air_b = ExtResource("2_g3fx7")
+shader_parameter/lo_a = Vector3(-1.28, 0.06, 0.08)
+shader_parameter/hi_a = Vector3(1.28, 13.94, 2.35)
+shader_parameter/lo_b = Vector3(-1.28, 0.06, 0.08)
+shader_parameter/hi_b = Vector3(1.28, 13.94, 2.35)
+shader_parameter/zone_a = 1
+shader_parameter/zone_b = 1
+shader_parameter/zone_k = 0.0
+shader_parameter/skinned = false

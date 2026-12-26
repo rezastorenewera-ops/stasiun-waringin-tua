@@ -55,7 +55,7 @@ for t in np.linspace(0,1,14)**.6: y=560+340*t; hw=4+190*t; d.line([(474-hw,y),(4
 d.line([(300+34,900),(472,560)],fill=(200,190,170),width=7); d.line([(620-34,900),(476,560)],fill=(200,190,170),width=7)
 text(d,(460,1000),'NAIK KERETA',F('k',112),(70,34,26)); text(d,(460,1110),'MENYUSURI LERENG',F('b',66),(70,34,26)); text(d,(460,1210),'Waringin Tua  -  Sumber Wungu',F('m',44),(60,60,52)); finish(im,'poster_a',.36,streak=.5,rough=.75,seed=8,base=(.30,.24,.16))
 im=Image.new('RGB',(1000,1400),(206,198,172)); d=ImageDraw.Draw(im); text(d,(500,150),'PENGUMUMAN',F('s',116),K); d.line([(110,240),(890,240)],fill=K,width=6)
-for i,s in enumerate(('Terhitung mulai tanggal','1 September 1987','seluruh perjalanan kereta','lintas Waringin Tua','DIHENTIKAN.','','Penumpang dilarang','memasuki bangunan stasiun','setelah matahari terbenam.')): text(d,(500,350+i*86),s,F('s',84 if s.isupper() and s else 62),K)
+for i,s in enumerate(('Terhitung mulai tanggal','1 September 1974','seluruh perjalanan kereta','lintas Waringin Tua','DIHENTIKAN.','','Penumpang dilarang','memasuki bangunan stasiun','setelah matahari terbenam.')): text(d,(500,350+i*86),s,F('s',84 if s.isupper() and s else 62),K)
 text(d,(690,1230),'Kepala Stasiun',F('s',48),K); d.line([(560,1330),(840,1330)],fill=K,width=3); xs=np.linspace(560,830,80); d.line([(x,1285+30*np.sin(x*.06)*np.cos(x*.021)) for x in xs],fill=(30,36,90),width=5); finish(im,'poster_b',.34,streak=.5,rough=.78,seed=9,base=(.28,.22,.14))
 im=Image.new('RGB',(1024,1024),(222,216,196)); d=ImageDraw.Draw(im); c=512
 for i in range(60):
@@ -71,7 +71,22 @@ im,d=panel(840,1040,(214,176,40),K,20,22); d.polygon([(420,90),(690,560),(150,56
 im,d=panel(1700,1050,(196,186,150),(70,50,34),30,0); text(d,(850,110),'LINTAS WARINGIN TUA',F('s',84),(60,44,30)); pts=[(170,760),(420,640),(700,700),(960,520),(1230,560),(1540,330)]; d.line(pts,fill=(70,50,40),width=12)
 for (x,y),s in zip(pts,('RANDU SARI','KALI BENING','TEGAL ARUM','WARINGIN TUA','ALAS PURWA','SUMBER WUNGU')): d.ellipse([x-20,y-20,x+20,y+20],fill=(150,30,24) if s=='WARINGIN TUA' else (60,44,30)); text(d,(x,y+62),s,F('lb',40),(60,44,30))
 d.line([(60,900),(500,860),(900,930),(1400,800),(1650,830)],fill=(96,120,130),width=16); text(d,(1200,900),'KALI LIRANG',F('l',40),(70,96,110)); finish(im,'peta_jalur',.40,streak=.5,rough=.7,seed=23,base=(.24,.18,.11))
-im=Image.new('RGB',(680,1000),(216,206,178)); d=ImageDraw.Draw(im); d.rectangle([0,0,680,250],fill=(120,34,28)); text(d,(340,90),'AGUSTUS',F('lb',104),(230,220,190)); text(d,(340,190),'1987',F('lb',74),(230,220,190))
+im=Image.new('RGB',(680,1000),(216,206,178)); d=ImageDraw.Draw(im); d.rectangle([0,0,680,250],fill=(120,34,28)); text(d,(340,90),'AGUSTUS',F('lb',104),(230,220,190)); text(d,(340,190),'1974',F('lb',74),(230,220,190))
 for i,s in enumerate('MSSRKJS'): text(d,(80+i*88,320),s,F('lb',50),R if i==0 else K)
-for n in range(31): c=(6+n)%7; r=(6+n)//7; x,y=80+c*88,410+r*92; text(d,(x,y),str(n+1),F('l',50),R if c==0 else K)
-[d.line([(80+((6+n)%7)*88-30,410+((6+n)//7)*92-30),(80+((6+n)%7)*88+30,410+((6+n)//7)*92+30)],fill=(40,40,120),width=6) for n in range(30)]; x,y=80+((6+30)%7)*88,410+((6+30)//7)*92; d.ellipse([x-42,y-42,x+42,y+42],outline=(170,20,20),width=8); finish(im,'kalender',.30,streak=.4,rough=.8,seed=24,base=(.28,.22,.14))
+for n in range(31): c=(4+n)%7; r=(4+n)//7; x,y=80+c*88,410+r*92; text(d,(x,y),str(n+1),F('l',50),R if c==0 else K)
+[d.line([(80+((4+n)%7)*88-30,410+((4+n)//7)*92-30),(80+((4+n)%7)*88+30,410+((4+n)//7)*92+30)],fill=(40,40,120),width=6) for n in range(30)]; x,y=80+((4+30)%7)*88,410+((4+30)//7)*92; d.ellipse([x-42,y-42,x+42,y+42],outline=(170,20,20),width=8); finish(im,'kalender',.30,streak=.4,rough=.8,seed=24,base=(.28,.22,.14))
+
+# ---- the train and the river (chapters two and three)
+im=Image.new('RGB',(1000,1440),(206,196,164)); d=ImageDraw.Draw(im); text(d,(500,80),'DAFTAR PENUMPANG',F('s',74),K); text(d,(500,156),'KA 63   31 Agustus 1974',F('s',44),K); d.line([(60,205),(940,205)],fill=K,width=5); r_=np.random.default_rng(63); A_=['Sar','Kar','Pon','Wag','Tuk','Mar','Sum','Su','Dar','Par','Sam','Rat','Was','Jum','Nga','Leg']; Z_=['ti','no','man','iyem','jo','mi','din','sih','to','min','nah','yo']
+for n in range(63):
+    c,r=n//21,n%21; x,y=70+c*300,252+r*52; last=n==62; nm='Karsa, kondektur' if last else A_[int(r_.integers(16))]+Z_[int(r_.integers(12))]; text(d,(x,y),f'{n+1}. {nm}',F('l',33),K,'lm')
+    if not last: d.line([(x-34,y),(x-26,y+10),(x-10,y-14)],fill=(40,44,120),width=5)
+    else: d.line([(x-6,y+2),(x+262,y-3)],fill=(150,24,20),width=6); d.line([(x+4,y+8),(x+255,y+2)],fill=(150,24,20),width=4)
+text(d,(640,1372),'digantikan cucunya',F('s',46),(30,30,96)); d.line([(660,1400),(655,1428)],fill=(30,30,96),width=5); finish(im,'daftar',.22,streak=.5,rough=.75,seed=31,base=(.26,.20,.13))
+def plat(name,l1,l2,bg,fg,seed,w=1024,h=256,f1=130,f2=0,rust=.4):
+    im,d=panel(w,h,bg,fg,7,14); text(d,(w/2,h/2 if not l2 else h*.36),l1,F('lb',f1),fg,sp=6)
+    if l2: text(d,(w/2,h*.74),l2,F('l' if f2<100 else 'lb',f2),fg,sp=3)
+    finish(im,name,rust,streak=.6,seed=seed)
+plat('sign_tiga','KA 63  KELAS TIGA','',B,W,32,f1=82); plat('sign_makan','KERETA MAKAN','',G,W,33,f1=108); plat('sign_saklar','DEPAN      DAPUR','LAMPU',W,K,34,1024,512,96,72,.3); plat('sign_kondektur','KONDEKTUR','',B,W,35,f1=128)
+for k in range(4): plat(f'kamar_{k+1}',str(k+1),'',W,K,36+k,256,256,190,0,.3)
+plat('sign_rem','REM TANGAN','PUTAR TIGA KALI',R,W,41,1024,512,112,84,.3); plat('sign_kali','KALI LAWANG','JEMBATAN 63 M',W,K,42,1400,520,170,96,.6); plat('sign_gardu','GARDU JEMBATAN','DILARANG MASUK',B,W,43,1200,400,118,64,.5); plat('sign_lurus','LURUS','JEMBATAN',W,K,44,800,400,140,96,.5); plat('sign_belok','BELOK','WARINGIN TUA',W,K,45,800,400,140,88,.5)

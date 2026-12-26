@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/w1/solid_map.gdshader" id="1_fi4yn"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_e8wod"]
+[ext_resource type="Texture2D" path="res://lite/kereta/data/light_satu.res" id="3_hvb6h"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="4_dtkgv"]
+[ext_resource type="Texture2D" path="res://lite/textures/wood_table_worn_a.png" id="5_dviwl"]
+[ext_resource type="Texture2D" path="res://lite/textures/wood_table_worn_b.png" id="6_em5wf"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_fi4yn")
+shader_parameter/cookie = ExtResource("2_e8wod")
+shader_parameter/tex_a = ExtResource("5_dviwl")
+shader_parameter/tex_b = ExtResource("6_em5wf")
+shader_parameter/noise_tex = ExtResource("4_dtkgv")
+shader_parameter/light_tex = ExtResource("3_hvb6h")
+shader_parameter/zone = 3
+shader_parameter/wet_all = 0.12
+shader_parameter/relief = 1.0
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/lamp_a = PackedVector3Array(-0.55, 2.48, -34.75, -0.55, 2.48, -34.75)
+shader_parameter/lamp_b = PackedVector3Array(-0.55, 2.48, -44.2, -0.55, 2.48, -44.2)
+shader_parameter/lamp_c = PackedVector3Array(0, -90, 0, 0, -90, 0)

@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/w1/chr_flat.gdshader" id="1_pa2mv"]
+[ext_resource type="ImageTexture3D" path="res://lite/kereta/data/air_makan.res" id="2_3q5gm"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="3_xylby"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="4_xx7a3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_pa2mv")
+shader_parameter/cookie = ExtResource("3_xylby")
+shader_parameter/noise_tex = ExtResource("4_xx7a3")
+shader_parameter/air_a = ExtResource("2_3q5gm")
+shader_parameter/air_b = ExtResource("2_3q5gm")
+shader_parameter/lo_a = Vector3(-1.28, 14.1, 0.08)
+shader_parameter/hi_a = Vector3(1.28, 30.95, 2.35)
+shader_parameter/lo_b = Vector3(-1.28, 14.1, 0.08)
+shader_parameter/hi_b = Vector3(1.28, 30.95, 2.35)
+shader_parameter/zone_a = 2
+shader_parameter/zone_b = 2
+shader_parameter/zone_k = 0.0
+shader_parameter/skinned = false

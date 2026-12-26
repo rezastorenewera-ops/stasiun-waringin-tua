@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://master/penelepon.gd" id="1_qsdqj"]
+[ext_resource type="ArrayMesh" path="res://lite/kereta/meshes/penelepon_kepala_badan.res" id="2_s57v6"]
+[ext_resource type="ArrayMesh" path="res://lite/kereta/meshes/penelepon_kepala_bayang.res" id="3_rt1sb"]
+[ext_resource type="ArrayMesh" path="res://lite/kereta/meshes/penelepon_badan_badan.res" id="4_xicm6"]
+[ext_resource type="ArrayMesh" path="res://lite/kereta/meshes/penelepon_badan_bayang.res" id="5_0y41h"]
+
+[node name="StationMaster" type="Node3D" unique_id=1405039124]
+script = ExtResource("1_qsdqj")
+
+[node name="Head" type="Node3D" parent="." unique_id=659750446]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00020303384, 1.5288883, -0.035205737)
+
+[node name="BadanKepala" type="MeshInstance3D" parent="Head" unique_id=1032989545]
+cast_shadow = 0
+mesh = ExtResource("2_s57v6")
+
+[node name="BayangKepala" type="MeshInstance3D" parent="Head" unique_id=1904744519]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("3_rt1sb")
+
+[node name="BadanBadan" type="MeshInstance3D" parent="." unique_id=633821955]
+cast_shadow = 0
+mesh = ExtResource("4_xicm6")
+
+[node name="BayangBadan" type="MeshInstance3D" parent="." unique_id=361343298]
+layers = 524288
+cast_shadow = 0
+mesh = ExtResource("5_0y41h")

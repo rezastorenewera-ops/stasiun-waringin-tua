@@ -1,5 +1,8 @@
 // The light picture (graphics mode "Sangat Rendah"): every surface works out its own light, tone curve and grade, so the scene is drawn once.
 // Lamps are baked into four channels; column g of lamps_* is the live colour * energy of lamp group g.
+#ifndef WORLD
+#define WORLD 0      // 0 station, 1 inside the train, 2 the river.  tools/build_dunia.gd writes the variants w1, w2 of the other shaders
+#endif
 global uniform float scene_time;
 global uniform mat4 lamps_ext;        // door lamp | tubes | yard lamp | sky
 global uniform mat4 lamps_int;        // hall: door lamp | its own lamps | yard and tubes | sky
@@ -12,6 +15,7 @@ global uniform vec4 torch_beam;       // colour * energy
 global uniform vec3 torch_at; global uniform vec3 torch_dir; global uniform mat4 torch_mat;
 global uniform vec4 torch_bounce;     // where the beam lands, and how bright
 global uniform float exposure;
+global uniform vec4 dawn;             // what the morning adds to the open air; w: 1 = the rain has stopped
 const vec4 SC = vec4(1.0, 0.2, 0.2, 1.0);
 const vec4 CSC = vec4(0.25, 0.05, 0.02, 1.0);
 const float TORCH_FAR = 24.0;
@@ -19,6 +23,21 @@ const float TORCH_FAR = 24.0;
 // the OpenGL renderer hands texture colours over as they are stored (4.8), so they are turned into light here
 vec3 lin(vec3 c) { return c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878); }
 mat4 lamps_of(int z) { if (z == 1) return lamps_int; if (z == 2) return lamps_wing; if (z == 3) return lamps_shed; if (z == 4) return lamps_car; return lamps_ext; }
+#if WORLD == 1
+// ---- on the train.  train: how far the land has gone by | z of a lamp beside the track | its strength | its side
+float indoors(vec3 p) { return step(abs(p.x), 1.42) * step(-57.1, p.z) * step(p.z, 0.2); }
+vec3 train_light(vec3 p, vec3 n) {
+	if (p.z < -57.12) { vec3 d = p - vec3(0.0, 1.4, -57.2); float r2 = dot(d, d); vec3 k = d / sqrt(r2); return lamps_ext[0].rgb * smoothstep(0.90, 0.995, -k.z) * max(dot(n, -k), 0.0) * 260.0 / (60.0 + r2); }      // the headlight
+	if (train.z < 0.001 || p.z < -49.0) return vec3(0.0);
+	float s = train.w; vec3 d = vec3(5.4 * s, 3.3, train.y) - p; float r = length(d); float k = (1.36 * s - p.x) / d.x; if (k < 0.0 || k > 1.0 || (s > 0.0 && p.x < 0.29 && p.z < -33.1 && p.z > -45.8) || (s < 0.0 && p.x > 0.29 && p.z < -33.1 && p.z > -45.8)) return vec3(0.0);
+	vec3 q = p + d * k; float c = p.z > -14.5 ? (q.z + 1.59) / 1.62 : p.z > -31.5 ? (q.z + 16.90) / 1.75 : (q.z + 33.20) / 1.62; float w = abs(fract(c + 0.5) - 0.5) * 1.62; float half_ = p.z < -31.5 ? 0.50 : 0.43;
+	return vec3(1.0, 0.80, 0.52) * train.z * smoothstep(half_ + 0.05, half_ - 0.05, w) * smoothstep(0.90, 1.0, q.y) * smoothstep(1.76, 1.66, q.y) * max(dot(n, d) / r, 0.0) * 9.0 / (6.0 + r * r * 0.35);
+}
+#elif WORLD == 2
+// ---- the river.  train: distance along its track | headlight share | windows share | -
+float indoors(vec3 p) { return step(abs(p.x - 5.6), 1.36) * step(abs(p.z + 15.0), 1.56) * step(p.y, 2.6); }
+vec3 train_light(vec3 p, vec3 n) { return vec3(0.0); }
+#else
 // how much a point belongs to the inside of the building (hall, shed, offices) or of the carriage
 float indoors(vec3 p) {
 	float h = (1.0 - smoothstep(-2.6, -1.8, p.z)) * step(-1.72, p.x); float w = smoothstep(3.40, 3.62, p.x) * step(p.x, 8.4); float c = step(abs(p.x + 7.9), 1.36) * step(abs(p.z + 9.95), 8.76) * step(0.3, p.y) * step(p.y, 3.0); return max(max(h, w), c);
@@ -30,6 +49,7 @@ vec3 train_light(vec3 p, vec3 n) {
 	float along = p.z - train.x; float dx = max(p.x + 3.0, 0.15); float on = smoothstep(13.0, 16.0, along) * smoothstep(63.0, 60.0, along); vec3 l = normalize(vec3(-dx, 1.55 - p.y, 0.0)); float row = mix(0.62 + 0.38 * sin((along - 0.9) * 4.42), 0.62, smoothstep(0.6, 3.2, dx));
 	return e + vec3(1.0, 0.70, 0.36) * train.w * on * row * max(dot(n, l) * 0.85 + 0.15, 0.0) / (0.55 + dx * 0.9);
 }
+#endif
 vec4 lamp_e(vec4 coded) { return coded * coded * SC; }
 vec2 unpack_xy(vec2 t, float k) { return (t * 2.0 - 1.0) * k; }
 float hash21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -57,6 +77,24 @@ vec3 finish(vec3 x, vec2 suv) {
 }
 // light a lamp leaves in the wet air between the eye and a surface: exact for a point lamp in even mist, thinning out with the distance from the lamp
 float beams(vec3 eye, vec3 dir, float len, vec3 lamp, float soft, float fall) { vec3 o = lamp - eye; float m = dot(o, dir); float h = sqrt(max(dot(o, o) - m * m, 0.0) + soft); return (atan((len - m) / h) + atan(m / h)) / h * exp(-h * fall); }
+#if WORLD == 1
+vec3 air(vec3 x, vec3 wp, vec3 eye) {
+	vec3 d = wp - eye; float len = max(length(d), 1e-3); d /= len; float in_ = indoors(wp); float room = in_ > 0.5 ? len : 3.0; float t = exp(-room * 0.016 - (1.0 - in_) * max(len - 3.0, 0.0) * 0.020);
+	vec3 o = torch_at - eye, q = wp - torch_at; float m = dot(o, d), h = sqrt(max(dot(o, o) - m * m, 0.0) + 0.09); vec3 lit = torch_beam.rgb * (max(atan((min(len, m + 14.0) - m) / h), 0.0) / h * smoothstep(0.905, 0.985, dot(q, torch_dir) / max(length(q), 0.05)) * 0.00016);
+	vec3 glow = vec3(0.0); if (in_ < 0.5 && wp.z < -57.2) { vec3 hl = vec3(0.0, 1.4, -57.2); vec3 mid = eye + d * min(len * 0.7, 26.0); vec3 k = mid - hl; glow = lamps_ext[0].rgb * smoothstep(0.90, 0.99, -k.z / max(length(k), 0.1)) * (1.0 - exp(-len * 0.05)) * 0.0011; }
+	return x * t + lit + glow + mix(lamps_ext[3].rgb * 0.62, vec3(0.0010, 0.0016, 0.0022), in_) * (1.0 - exp(-len * 0.10));
+}
+#elif WORLD == 2
+// headlight of the engine, the lamp in the hut, the lantern at the broken end: all in heavy rain
+vec3 air(vec3 x, vec3 wp, vec3 eye) {
+	vec3 d = wp - eye; float len = max(length(d), 1e-3); d /= len; float both = indoors(wp) * indoors(eye); float t = exp(-len * mix(0.036, 0.012, both));
+	vec3 hl = vec3(0.0, 1.55, -0.1); vec3 glow = vec3(0.0); float w = 0.0;
+	for (int i = 0; i < 4; i++) { float s = min(len, 34.0) * (float(i) + 0.5) / 4.0; vec3 k = eye + d * s - hl; float r = length(k); w += smoothstep(0.930, 0.996, -k.z / max(r, 0.05)) / (1.0 + r * r * 0.006) * exp(-s * 0.05); }
+	glow += lamps_ext[0].rgb * w * min(len, 34.0) * 0.00055 + lamps_ext[2].rgb * beams(eye, d, len, vec3(-1.02, 1.32, -56.4), 0.12, 0.70) * 0.0010 + lamps_ext[1].rgb * beams(eye, d, len, vec3(3.9, 2.35, -15.0), 0.20, 0.60) * 0.0009;
+	vec3 o = torch_at - eye, q = wp - torch_at; float m = dot(o, d), h = sqrt(max(dot(o, o) - m * m, 0.0) + 0.09); vec3 lit = torch_beam.rgb * (max(atan((len - m) / h), 0.0) / h * smoothstep(0.905, 0.985, dot(q, torch_dir) / max(length(q), 0.05)) * 0.00020);
+	return x * t + glow * (1.0 - both) + lit + mix(lamps_ext[3].rgb * 0.55, vec3(0.0010, 0.0017, 0.0023), both) * (1.0 - exp(-len * 0.085));
+}
+#else
 vec3 air(vec3 x, vec3 wp, vec3 eye) {
 	vec3 d = wp - eye; float len = max(length(d), 1e-3); d /= len; float in_ = indoors(wp); float out_ = 1.0 - in_ * indoors(eye);      // 0 when the whole view lies inside
 	float yard = max(smoothstep(-1.4, -4.4, mix(eye.x, wp.x, 0.6)), 0.7 * smoothstep(15.0, 22.0, wp.z)) * out_; float t = exp(-len * (0.012 + 0.034 * yard));
@@ -64,5 +102,6 @@ vec3 air(vec3 x, vec3 wp, vec3 eye) {
 	vec3 mid = eye + d * min(len * 0.6, 9.0) - vec3(-9.42, 4.0, -7.02); float near = dot(mid, mid) / 45.0; glow += lamps_ext[2].rgb * (1.0 - t) * yard * 0.0022 / (1.0 + near * near);      // the yard's own mist, lit from the lamp
 	// the flashlight's own cone, from behind it: the narrow part at the lens is a mesh (beam.gdshader)
 	vec3 o = torch_at - eye, q = wp - torch_at; float m = dot(o, d), h = sqrt(max(dot(o, o) - m * m, 0.0) + 0.09); vec3 lit = torch_beam.rgb * (max(atan((len - m) / h), 0.0) / h * smoothstep(0.905, 0.985, dot(q, torch_dir) / max(length(q), 0.05)) * 0.00016);
-	return x * t + glow * out_ + lit + mix(vec3(0.0055, 0.0085, 0.0110), vec3(0.0010, 0.0017, 0.0023), 1.0 - in_) * (1.0 - exp(-len * 0.12));
+	return x * t + glow * out_ + lit + mix(vec3(0.0055, 0.0085, 0.0110) + dawn.rgb, vec3(0.0010, 0.0017, 0.0023), 1.0 - in_) * (1.0 - exp(-len * 0.12));
 }
+#endif

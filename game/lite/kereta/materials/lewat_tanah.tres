@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/w1/lewat_tanah.gdshader" id="1_ghdul"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="2_b5rgp"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ghdul")
+shader_parameter/noise_tex = ExtResource("2_b5rgp")

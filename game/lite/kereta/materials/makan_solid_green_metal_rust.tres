@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/w1/solid.gdshader" id="1_tdymb"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_5bq2p"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="3_wqshs"]
+[ext_resource type="Texture2D" path="res://lite/textures/green_metal_rust_a.png" id="4_unxhq"]
+[ext_resource type="Texture2D" path="res://lite/textures/green_metal_rust_b.png" id="5_5ebrs"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tdymb")
+shader_parameter/cookie = ExtResource("2_5bq2p")
+shader_parameter/tex_a = ExtResource("4_unxhq")
+shader_parameter/tex_b = ExtResource("5_5ebrs")
+shader_parameter/noise_tex = ExtResource("3_wqshs")
+shader_parameter/zone = 2
+shader_parameter/wet_all = 0.12
+shader_parameter/relief = 1.0
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/lamp_a = PackedVector3Array(0.12, 2.49, -30.25, 0.12, 2.49, -30.25)
+shader_parameter/lamp_b = PackedVector3Array(-0.5, 2.48, -28.1, -0.5, 2.48, -28.1)
+shader_parameter/lamp_c = PackedVector3Array(0, -90, 0, 0, -90, 0)

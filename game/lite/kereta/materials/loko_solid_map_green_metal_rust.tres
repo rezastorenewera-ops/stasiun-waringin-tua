@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/w1/solid_map.gdshader" id="1_gy2kv"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_by6ii"]
+[ext_resource type="Texture2D" path="res://lite/kereta/data/light_loko.res" id="3_oo606"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="4_yagv7"]
+[ext_resource type="Texture2D" path="res://lite/textures/green_metal_rust_a.png" id="5_os0ay"]
+[ext_resource type="Texture2D" path="res://lite/textures/green_metal_rust_b.png" id="6_64j6r"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_gy2kv")
+shader_parameter/cookie = ExtResource("2_by6ii")
+shader_parameter/tex_a = ExtResource("5_os0ay")
+shader_parameter/tex_b = ExtResource("6_64j6r")
+shader_parameter/noise_tex = ExtResource("4_yagv7")
+shader_parameter/light_tex = ExtResource("3_oo606")
+shader_parameter/zone = 4
+shader_parameter/wet_all = 0.12
+shader_parameter/relief = 1.0
+shader_parameter/band = Vector4(0, 0, 0, 0)
+shader_parameter/lamp_a = PackedVector3Array(0.3, 2.28, -55.3, 0.3, 2.28, -55.3)
+shader_parameter/lamp_b = PackedVector3Array(0, 2.14, -51.4, 0, 2.14, -51.4)
+shader_parameter/lamp_c = PackedVector3Array(0, -90, 0, 0, -90, 0)

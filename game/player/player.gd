@@ -48,6 +48,7 @@ var ground: Callable = Callable()       # height of the floor under a point
 var hand_at := Vector3.ZERO; var hand_w := 0.0; var hand_to := 0.0; var hand_rate := 4.0; var hand_up := Vector3.ZERO
 var scared := 0.0                       # 0..1: the light trembles
 var stroll := false                     # walks by itself, for a filmed moment
+var sit := 0.0                           # 1: seated, the bench under him
 var face_to := NAN                      # turned towards something he is working at
 var spine_turn := Vector2.ZERO; var arm_fix := Quaternion.IDENTITY; var head_turn := Vector2.ZERO
 var aim_soft := Vector3(0, 1.4, -8)
@@ -67,7 +68,7 @@ func _ready() -> void:
 	for n in ["foot.L", "foot.R", "toe.L", "toe.R"]: b_foot.append(skel.find_bone(n))
 	for m in skel.get_children():
 		if m is MeshInstance3D and m.mesh.surface_get_material(0) is ShaderMaterial and (m.mesh.surface_get_material(0) as ShaderMaterial).shader.resource_path.get_file() in ["chr_cloth.gdshader", "chr_strap.gdshader", "chr_shadow.gdshader"]: cloth.append(m)
-	yaw = rotation.y; cam_yaw = yaw; light_up(0.0); pose()
+	stand_y = skel.position.y; yaw = rotation.y; cam_yaw = yaw; light_up(0.0); pose()
 
 # ---- the flashlight
 func toggle_torch() -> void:
@@ -160,9 +161,15 @@ func pose(dt := 0.0) -> void:
 			if s > 0.0: var ra := c_aim.rotation_track_interpolate(2 * i, ta); var pa := c_aim.position_track_interpolate(2 * i + 1, ta); r2 = ra if s >= 1.0 else r2.slerp(ra, s); p2 = pa if s >= 1.0 else p2.lerp(pa, s)
 			r = r.slerp(r2, k); p = p.lerp(p2, k)
 		skel.set_bone_pose_rotation(i, r); skel.set_bone_pose_position(i, p)
+	if sit > 0.001 or skel.position.y != stand_y: seated(ease_w(sit))
 	point(dt, a * smoothstep(0.55, 1.0, tr / c_raise.length) if raise_t >= 0.0 else a); drape(ws, a, s, tr, tw)
 	free_hand(dt); var from := beam_from(); var q := PhysicsRayQueryParameters3D.create(from, from + beam_dir() * 16.0, 9); var hit := get_world_3d().direct_space_state.intersect_ray(q); beam_hit = hit.position + hit.normal * 0.30 if hit else from + beam_dir() * 9.0
 
+var stand_y := 0.0
+func seated(w: float) -> void:      # thighs forward, shins down, hands in the lap; the whole figure lower
+	skel.position.y = stand_y - 0.415 * w
+	for s in ["L", "R"]:
+		var o := 1.0 if s == "L" else -1.0; turn_bone(skel.find_bone("upperleg01." + s), Quaternion(Vector3.UP, 0.07 * o * w) * Quaternion(Vector3.RIGHT, 1.47 * w)); turn_bone(skel.find_bone("lowerleg01." + s), Quaternion(Vector3.RIGHT, -1.50 * w)); turn_bone(skel.find_bone("upperarm01." + s), Quaternion(Vector3.RIGHT, 0.42 * w) * Quaternion(Vector3.FORWARD, -0.10 * o * w)); turn_bone(skel.find_bone("lowerarm01." + s), Quaternion(Vector3.UP, -0.35 * o * w) * Quaternion(Vector3.RIGHT, 0.62 * w))
 func turn_bone(b: int, q: Quaternion) -> void:      # turn a bone by q, given in skeleton space
 	var p := skel.get_bone_parent(b); var g := skel.get_bone_global_pose(p).basis.get_rotation_quaternion() if p >= 0 else Quaternion.IDENTITY; skel.set_bone_pose_rotation(b, (g.inverse() * q * g * skel.get_bone_pose_rotation(b)).normalized())
 func point(dt: float, k: float) -> void:

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/w1/lewat_pohon.gdshader" id="1_q5qn8"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="2_2uwvv"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_q5qn8")
+shader_parameter/noise_tex = ExtResource("2_2uwvv")
+shader_parameter/tall = 5.5
+shader_parameter/seed = 1.1

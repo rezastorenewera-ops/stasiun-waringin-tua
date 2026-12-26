@@ -29,6 +29,7 @@ func fit() -> void:
 	if l + r > full_.x * 0.25: l = 0.0; r = 0.0
 	touch.margin = Vector2(maxf(l * v.x / maxf(full_.x, 1.0) / scale.x + 8.0, 24.0), maxf(r * v.x / maxf(full_.x, 1.0) / scale.x + 8.0, 24.0)); fps.position = Vector2(touch.margin.x, 12); touch.queue_redraw()
 func start() -> void: touch.visible = Settings.touch; title.visible = false; settings.visible = false; veil(0.0, 2.6)
+func arrive() -> void: touch.visible = false; title.visible = false; settings.visible = false; fade = 1.0; fade_to = 1.0      # from another chapter: no title page
 func pause(on: bool) -> void:
 	menu.visible = on; hint.visible = not on; touch.visible = Settings.touch and not on; touch.calm()
 	if on: buttons["jeda/Lanjutkan"].grab_focus()

@@ -16,6 +16,7 @@ var ball := SphereShape3D.new()
 var ground: Callable = Callable()
 var post: Array = []                          # a fixed place to film from: eye, target, lens
 var kick := 0.0
+var rock := Vector3.ZERO                      # the floor moves: sideways lean, height, turn
 
 func snap(at: Vector3, y: float) -> void: pivot = at + Vector3.UP * PIVOT; yaw = y; pitch = -0.05; room = 1.0; side = 1.0
 func turn(d: Vector2) -> void: yaw = wrapf(yaw - d.x, -PI, PI); pitch = clampf(pitch - d.y, -0.62, 0.55)
@@ -35,11 +36,11 @@ func reach(p: Vector3, b: Basis, o: Vector3, f: float, r := 0.14) -> float:
 	return got
 func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 	clock += dt
-	if not post.is_empty(): global_position = post[0]; look_at(post[1] + Vector3(sin(clock * 0.7), sin(clock * 0.9 + 1.0), 0.0) * 0.012); fov = post[2]; return
+	if not post.is_empty(): global_position = post[0]; look_at(post[1] + Vector3(sin(clock * 0.7), sin(clock * 0.9 + 1.0), 0.0) * 0.012); rotate_object_local(Vector3.BACK, rock.x); global_position.y += rock.y; fov = post[2]; return
 	aim_w = lerpf(aim_w, 1.0 if raised else 0.0, 1.0 - exp(-dt * 3.2)); var want := who.global_position + Vector3.UP * PIVOT; pivot = pivot.lerp(want, 1.0 - exp(-dt * 13.0))
 	var drift := Vector2(sin(clock * 0.53) * 0.0022 + sin(clock * 1.31 + 1.0) * 0.0012, sin(clock * 0.61 + 2.0) * 0.0020 + sin(clock * 1.47) * 0.0011) + Vector2(sin(clock * 5.34) * 0.0009, cos(clock * 10.68) * 0.0008) * moving
 	if kick > 0.0: drift += Vector2(sin(clock * 61.0), sin(clock * 47.0 + 1.0)) * kick; kick = maxf(kick - dt * 0.05, 0.0)
-	var b := Basis.from_euler(Vector3(pitch + drift.y, yaw + drift.x, 0.0)); var o := FREE.lerp(AIM, aim_w); o.z *= 1.0 - 0.22 * smoothstep(0.0, 0.5, pitch)
+	var b := Basis.from_euler(Vector3(pitch + drift.y, yaw + drift.x + rock.z * 0.35, 0.0)); var o := FREE.lerp(AIM, aim_w); o.z *= 1.0 - 0.22 * smoothstep(0.0, 0.5, pitch)
 	# choose the shoulder a moment ahead and with room to spare, so the camera is already lined up when a doorway comes
 	var best := -1.0; var pick := 0.0; var soon: Vector3 = who.velocity * 0.40
 	for i in 5:
@@ -53,6 +54,6 @@ func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 	elif r >= room: room += minf((r - room) * (1.0 - exp(-dt * 3.0)), most)
 	else: room -= minf((room - r) * (1.0 - exp(-dt * 14.0)), most)
 	if room > now and inside_wall(sh + b.z * o.z * room): room = now      # only a wall in the lens is worth a sudden move
-	var p := sh + b.z * o.z * room; p.y = maxf(p.y, 0.16 + (ground.call(p) if ground.is_valid() else 0.0)); global_transform = Transform3D(b, p); fov = lerpf(42.0, 40.0, aim_w)
+	var p := sh + b.z * o.z * room; p.y = maxf(p.y, 0.16 + (ground.call(p) if ground.is_valid() else 0.0)); global_transform = Transform3D(b * Basis(Vector3.BACK, rock.x), p + Vector3.UP * rock.y); fov = lerpf(42.0, 40.0, aim_w)
 	var fwd := -b.z; var start := p + fwd * maxf(o.z * room + 0.35, 0.6); var q := PhysicsRayQueryParameters3D.create(start, start + fwd * 30.0, 9); var hit := get_world_3d().direct_space_state.intersect_ray(q); aim_point = hit.position if hit else start + fwd * 30.0
 	focus = lerpf(focus, lerpf(o.z * room + 0.6, clampf(p.distance_to(aim_point), 2.5, 12.0), 0.35 + 0.65 * aim_w), 1.0 - exp(-dt * 4.0)); if attributes: var at: CameraAttributesPractical = attributes; at.dof_blur_far_distance = focus * 1.25 + 1.4; at.dof_blur_far_transition = focus * 3.4 + 2.0

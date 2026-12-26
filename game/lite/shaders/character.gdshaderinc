@@ -31,13 +31,23 @@ void carry(vec4 b, vec4 w, inout vec3 v, inout vec3 n, inout vec3 t) {
 #define SOFT 1.0
 #endif
 varying vec3 open;      // share of the air around that this point sees: front, back; and of what is above it
+#ifdef CROWD
+varying float weave_; varying vec3 cloth_; varying float kind_; varying vec3 obj;      // passengers: cloth keeps the weave, skin does not; every one of them in a colour of his own
+uniform float soaked = 0.25;
+#endif
 varying vec3 amb; varying vec3 key; varying vec4 tint; varying vec3 wpos; varying float depth;
 void gather(sampler3D vol, vec3 p, vec3 lo, vec3 hi, int z, float k, inout vec3 c0, inout vec3 c1) {
-	vec3 q = (p - lo) / (hi - lo); mat4 L = lamps_of(z); float far = z == 1 ? mix(1.0, 0.30, smoothstep(5.0, 9.0, p.y)) : 1.0; k *= z == 0 ? 0.78 : 1.0; vec3 sz = vec3(textureSize(vol, 0)); float nz = sz.z / 4.0; vec3 n = vec3(sz.xy, nz); vec3 u = (clamp(q, 0.0, 1.0) * (n - 1.0) + 0.5) / n;
+	vec3 q = (p - lo) / (hi - lo); mat4 L = lamps_of(z); float far = WORLD == 0 && z == 1 ? mix(1.0, 0.30, smoothstep(5.0, 9.0, p.y)) : 1.0; k *= z == 0 ? 0.78 : 1.0; vec3 sz = vec3(textureSize(vol, 0)); float nz = sz.z / 4.0; vec3 n = vec3(sz.xy, nz); vec3 u = (clamp(q, 0.0, 1.0) * (n - 1.0) + 0.5) / n;
 	for (int g = 0; g < 4; g++) { vec4 s = textureLod(vol, vec3(u.xy, (u.z + float(g)) / 4.0), 0.0); vec3 col = L[g].rgb * (g == 1 ? k : k * far); c0 += col * s.x; c1 += dot(col, vec3(0.3, 0.55, 0.15)) * vec3(s.y, s.w, -s.z); }
 }
 void vertex() {
 	tint = CUSTOM0; open = COLOR.rgb;
+#ifdef CROWD
+	weave_ = COLOR.a; cloth_ = INSTANCE_CUSTOM.rgb; kind_ = INSTANCE_CUSTOM.a; obj = VERTEX;
+	#ifdef ALONE
+	cloth_ = vec3(1.0); kind_ = 0.0;
+	#endif
+#endif
 #ifndef DEPTH_ONLY
 	if (skinned) carry(CUSTOM1, CUSTOM2, VERTEX, NORMAL, TANGENT);
 #endif
@@ -72,6 +82,15 @@ void fragment() {
 	vec4 a = texture(tex_a, UV), b = texture(tex_b, UV); a.rgb = lin(a.rgb); vec2 tn = unpack_xy(b.xy, weave_k);
 	#endif
 	#ifdef HAIR
+	#elif defined(CROWD)
+	vec3 mac = texture(noise_tex, UV * 0.21).rgb; tn *= weave_; col = tint.rgb * mix(vec3(1.0), cloth_ * (0.55 + 1.5 * clamp(dot(a.rgb, vec3(0.333)) * 2.6, 0.0, 1.0)), weave_) * (0.80 + 0.40 * mac.g); ro = mix(tint.a, 0.5 * (tint.a + a.a), weave_); soak = clamp(soaked * mix(0.35, 0.55 + 0.9 * mac.r, weave_), 0.0, 1.0);
+	float dark_ = (1.0 - weave_) * smoothstep(0.022, 0.012, dot(tint.rgb, vec3(0.333)));      // hair and velvet
+	col *= mix(1.0, 0.35 + 1.5 * texture(noise_tex, vec2(atan(obj.x, obj.z) * 5.0, obj.y * 1.3)).b, dark_); ro = mix(ro, 0.82, dark_);
+	if (weave_ > 0.5 && tint.r > 0.12) {      // woven stripes, checks, batik: what people wore to travel
+		float k = floor(kind_ * 4.0 + 0.5); float up = obj.y + obj.z * 0.3; vec2 st = vec2(fract(obj.x * 26.0), fract(up * 26.0)); float line = smoothstep(0.30, 0.38, st.x) * smoothstep(0.80, 0.72, st.x), line2 = smoothstep(0.30, 0.38, st.y) * smoothstep(0.80, 0.72, st.y);
+		if (k == 1.0) col *= mix(0.55, 1.15, line); else if (k == 2.0) col *= mix(0.55, 1.1, line) * mix(0.62, 1.1, line2);
+		else if (k == 3.0) { float b = texture(noise_tex, UV * 1.7).r, c = abs(fract(length(fract(vec2(obj.x, up) * 11.0) - 0.5) * 3.0 + b * 0.8) - 0.5); col *= mix(vec3(0.42, 0.30, 0.22), vec3(1.25, 1.12, 0.9), smoothstep(0.12, 0.24, c)); }
+	}
 	#elif defined(CLOTH_MAPS)
 	col = a.rgb; ro = a.a; occ = b.b; soak = clamp(b.a * 1.1, 0.0, 1.0) * tint.a;
 	#else
@@ -93,6 +112,9 @@ void fragment() {
 	float fr = pow(1.0 - clamp(dot(Wn, V), 0.0, 1.0), 4.0); spec += amb * (ka + (1.0 - ka) * (pw + 1.0) * pow(0.5 + 0.5 * dot(L, reflect(-V, Wn)), pw)) * (0.045 + 0.16 * fr) * occ * mix(0.35, 1.0, sh);      // the wet skin of everything mirrors the air around it
 #ifdef CLOTH_MAPS
 	light *= 1.0 + 0.5 * fr;
+#endif
+#ifdef CROWD
+	spec *= mix(1.0, 0.22, dark_) * mix(0.55, 1.0, weave_);
 #endif
 	vec3 l; vec3 t = torch_light(wpos, Wn, l) * mix(occ, 1.0, 0.45); vec3 sd = wpos - torch_at; light += t + bounce_light(wpos, Wn, mix(zone_a > 0 ? 1.0 : 0.0, zone_b > 0 ? 1.0 : 0.0, zone_k)) * mix(occ, 1.0, 0.3) + train_light(wpos, Wn) * occ;
 	if (t.r > 1e-5) spec += t / max(dot(Wn, l), 0.05) * glint(Wn, V, l, max(ro, 0.16), 0.035);

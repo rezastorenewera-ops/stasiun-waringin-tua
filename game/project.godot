@@ -101,6 +101,10 @@ lamps_car={
 "type": "mat4",
 "value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
+dawn={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 train={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

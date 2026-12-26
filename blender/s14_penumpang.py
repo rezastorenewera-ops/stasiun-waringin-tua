@@ -1,0 +1,180 @@
+"""Stage 14: the people of KA 63 and the Caller. Same CC0 base body as the explorer and the station master; blouse, coat and trousers are draped over every pose with the cloth solver of s13_figure.py.
+-> work/orang.npz: '<kind>/badan' (origin on the seat, or on the floor for those who stand, facing +Y) and '<kind>/kepala' (origin in the neck, upright) with V N T UV C(colour, roughness) O(open front, back, above, share of cloth); pivots in 'pivot/<kind>'.
+   'penelepon/badan', 'penelepon/kepala': the figure of the station master in a soaked conductor's uniform, with a telephone handset and without a face."""
+import sys,os; sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
+import numpy as np, multiprocessing as mp; HERE_=os.path.dirname(os.path.abspath(__file__)); SRC=open(HERE_+'/s13_figure.py').read().split('\n'); at=lambda s:[i for i,l in enumerate(SRC) if l.startswith(s)][0]
+G={'__file__':HERE_+'/s13_figure.py','__name__':'s13'}; exec('\n'.join(SRC[at('import sys'):at("for n,a in (('spine03'")]),G); exec('\n'.join(SRC[at('tri=np.concatenate'):at('out={}; parts=[]')]).replace('lib=ctypes','lib=ctypes'),G)
+from rig import *; import h01_meshes as h1
+R=G['R']; ix=R.ix; nm=R.names; sub=G['sub']; bind=G['bind']; vnorm=G['vnorm']; hand=G['hand']; Do=G['Do']; I3=np.eye(3)
+def quad(F): F=np.asarray(F); T=np.concatenate([F[:,[0,1,2]],F[:,[0,2,3]]]) if F.shape[1]==4 else F; return T[(T[:,0]!=T[:,1])&(T[:,1]!=T[:,2])&(T[:,0]!=T[:,2])]
+S=lambda x,a,b:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1))
+# ---- poses
+def lean(D,a):      # rounded back: degrees for spine05..01, neck
+    k=0.
+    for n,d in zip(('spine05','spine04','spine03','spine02','spine01'),a):
+        k-=d
+        for j in sub(ix[n]): D[j]=Rx(k)
+    for j in sub(ix['neck01']): D[j]=Rx(k*.8)
+    return D
+def leg(D,s,spread,thigh,shin):
+    z=Rz(spread*(1 if s=='L' else -1))
+    for j in sub(ix['upperleg01.'+s]): D[j]=z@Rx(thigh)
+    for j in sub(ix['lowerleg01.'+s]): D[j]=z@Rx(shin)
+    for j in sub(ix['foot.'+s]): D[j]=z
+def arm(D,root,s,wrist,elbow,point,palm,grip=False):      # wrist where it should be, elbow towards a direction, hand pointing and palm facing
+    Q=R.heads(D,root); sh=Q[ix['upperarm01.'+s]]; u0=R.h('lowerarm01.'+s)-R.h('upperarm01.'+s); f0=R.h('wrist.'+s)-R.h('lowerarm01.'+s); a,b=np.linalg.norm(u0),np.linalg.norm(f0); d=np.array(wrist,float)-sh; L=min(np.linalg.norm(d),(a+b)*.995); d=norm(d); ca=(a*a+L*L-b*b)/(2*a*L); e=np.array(elbow,float); e=norm(e-d*(e@d)); E=sh+a*(d*ca+e*np.sqrt(max(0,1-ca*ca))); W=sh+d*L
+    n0=np.cross(u0,f0); n1=np.cross(E-sh,W-E); Du=frame(E-sh,n1)@frame(u0,n0).T; Df=frame(W-E,n1)@frame(f0,n0).T
+    w0=R.h('wrist.'+s); h0=R.h('finger3-1.'+s)-w0; tip=R.t('finger3-3.'+s)-w0; pn=np.cross(R.h('finger2-1.'+s)-w0,R.h('finger5-1.'+s)-w0); pn=pn*np.sign(pn@(tip-h0*(tip@h0)/(h0@h0))); Dh=frame(np.array(point,float),np.array(palm,float))@frame(h0,pn).T
+    for j in sub(ix['upperarm01.'+s]): D[j]=Du
+    for j in sub(ix['lowerarm01.'+s]): D[j]=Df
+    for j in sub(ix['lowerarm02.'+s]): D[j]=slerp(Df,Dh,.45)
+    for j in sub(ix['wrist.'+s]): D[j]=Dh
+    if grip:
+        m=ix['wrist.R']
+        for j in sub(ix['wrist.R']): 
+            k=nm[j][:-1]+s; r=Do[m].T@Do[j]; r=r if s=='R' else np.diag([-1,1,1])@r@np.diag([-1,1,1]); D[ix[k]]=Dh@r
+    else:
+        ax=np.cross(Dh@norm(h0),Dh@norm(pn))
+        for q,k in((1,12),(2,16),(3,10)):
+            for f in(2,3,4,5):
+                for j in sub(ix[f'finger{f}-{q}.{s}']): D[j]=rot(ax,k)@D[j]
+def pose(kind):
+    D=np.array([I3]*len(nm)); root=R.hipmid.copy()
+    if kind in('b_peci','b_kerudung'):
+        lean(D,(0,1,2,3,4)); [leg(D,s,4,2,-2) for s in'LR']
+        if kind=='b_peci': arm(D,root,'R',(.20,.20,1.80),(1,.3,-.4),(0,.0,1),(0,1,-.2),True); arm(D,root,'L',(-.27,.05,.86),(-.6,-1,0),(0,.05,-1),(1,0,0))
+        else: arm(D,root,'R',(.05,.20,1.02),(1,-.3,-.3),(-1,.05,-.25),(0,-1,.1)); arm(D,root,'L',(-.06,.215,1.01),(-1,-.3,-.3),(1,.05,-.25),(0,-1,.1))
+    else:
+        root=np.array([0,0,.095]); a={'peci':(-6,2,5,6,6),'topi':(10,6,7,7,6),'kerudung':(-4,3,5,6,7),'nenek':(4,8,10,10,9),'masinis':(-10,3,5,7,8)}[kind]; lean(D,a); sp,th,sh={'peci':(8,86,-3),'topi':(11,85,2),'kerudung':(1.5,86,-4),'nenek':(1.5,86,-7),'masinis':(7,82,14)}[kind]; [leg(D,s,sp,th,sh) for s in'LR']
+        for s,q in(('L',-1),('R',1)):
+            if kind=='peci': arm(D,root,s,(.155*q,.30+.02*q,.215),(q*.8,-.6,-.2),(-.18*q,1,-.10),(0,-.1,-1))
+            if kind=='topi': arm(D,root,s,(.075*q,.40+.015*q,.225),(q,-.3,-.1),(-.55*q,.8,-.45),(-.75*q,-.1,-.6))
+            if kind=='kerudung': arm(D,root,s,(.075*q,.245+.03*q,.225+.012*q),(q,-.5,-.2),(-.9*q,.45,-.1),(0,-.1,-1))
+            if kind=='nenek': arm(D,root,s,(.05*q,.30+.03*q,.23+.012*q),(q,-.4,-.3),(-.8*q,.55,-.1),(0,-.1,-1))
+        if kind=='masinis': arm(D,root,'L',(-.20,.52,.52),(-.7,-.4,-.7),(.1,1,-.1),(0,-.1,-1),True); arm(D,root,'R',(.17,.25,.20),(.8,-.6,-.2),(-.2,1,-.2),(0,-.1,-1))
+    if kind in('b_peci','b_kerudung'): Q=R.heads(D,root); root[2]-=Q[ix['foot.R']][2]-R.h('foot.R')[2]
+    return D,root
+def drape(kind):
+    """what s13_figure.py does for the station master, for another pose (UP: the solver has a floor at 0)"""
+    D,root=pose(kind); UP=np.array([0,0,.60 if not kind.startswith('b_') else 0.]); G.update(D1=D,pel=root+UP,Q1=R.heads(D,root+UP)); m=np.zeros(len(R.V),int); out={}; seat=not kind.startswith('b_')
+    if kind not in('kerudung','nenek','b_kerudung'):
+        g=np.load(WORK+'/g_pants.npz'); V,F=g['pantsV'].astype(float),g['pantsF']; pin=np.clip((V[:,2]-.955)/.03,0,1); lo=(R.V[:,2]<1.15)&(hand<.5); cf=R.F[lo[R.F].all(1)]; u=np.unique(cf); m[u]=np.arange(len(u)); P=G['drape'](V,F,bind(V),pin,R.V[u],m[cf],.0,3e-6); out['trousers']=(P[-1].astype(float),quad(F)); pk=(V[:,2]>.5)[F].all(1); more=(F[pk],P)
+    else: more=None
+    g=np.load(WORK+'/g_coat.npz'); V,F=g['jacketV'].astype(float),g['jacketF']; W=bind(V,hand<.5); pin=np.maximum(np.clip((V[:,2]-1.505)/.02,0,1),np.clip((V[:,2]-1.40)/.06,0,1)*(np.abs(V[:,0])<.16)*.5); up=(R.V[:,2]>.45 if more is None else R.V[:,2]>.90)&(hand<.5); cf=R.F[up[R.F].all(1)]; u=np.unique(cf); m[u]=np.arange(len(u)); CB=G['poses'](R.V[u],R.W[u])
+    J=G['drape'](V,F,W,pin,None,np.concatenate([m[cf],more[0]+len(u)]) if more else m[cf],.004,4e-6,np.ascontiguousarray(np.concatenate([CB,more[1]],1)) if more else CB); out['coat']=(J[-1].astype(float),quad(F)); return kind,{n:(v-UP,t) for n,(v,t) in out.items()}
+# ---- small solids
+def loft(rs,cap=False,close=True):
+    n=len(rs[0]); V=np.concatenate(rs); w=n if close else n-1; F=[[i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j] for i in range(len(rs)-1) for j in range(w)]
+    if cap: V=np.r_[V,[rs[-1].mean(0)]]; F+=[[(len(rs)-1)*n+j,(len(rs)-1)*n+(j+1)%n,len(V)-1,len(V)-1] for j in range(w)]
+    return V,quad(np.array(F))
+def two(V,T,h=.0012): N=vnorm(V,T); return np.r_[V,V-N*h],np.r_[T,T[:,::-1]+len(V)]
+SKIN=np.array([.165,.108,.074])
+BV=R.V; BT=quad(R.F); BN=vnorm(BV,BT); hw=R.W[:,ix['head']]; top=BV[hw>.9][:,2].max(); PIV=R.h('neck02').copy(); EYE=np.array([[-.031,.126,1.655],[.031,.126,1.655]])
+def head(kind):
+    """pieces of a head in rest pose: (V,T,colour per vertex,roughness,cloth)"""
+    o=[]; woman=kind in('kerudung','sanggul','nenek','b_kerudung'); old=kind in('nenek','peci','topi'); k=(R.W[:,[i for i,n in enumerate(nm) if n.startswith(('head','neck'))]].sum(1)>.6)&(BV[:,2]>1.500); T=BT[k[BT].all(1)]; T,V,N=h1.compact(T,BV,BN); V=V.astype(float); c=SKIN*({'pemuda':1.12,'nenek':.92,'kerudung':1.1,'sanggul':1.15}.get(kind.replace('b_',''),1.)); C=np.tile(c,(len(V),1)); de=np.linalg.norm(V[:,None]-EYE[None],axis=2).min(1); C*=(.30+.70*S(de,.014,.034))[:,None]; C[de<.0145]=[.004,.004,.005]      # sunk eyes
+    ck=np.linalg.norm((np.abs(V)-[.045,.10,1.615])*[1,1,1],axis=1); C*=(1-(.38 if old else .22)*np.exp(-(ck/.022)**2)*(V[:,1]>.05))[:,None]; lip=np.exp(-(((V[:,2]-1.592)/.007)**2+(V[:,0]/.024)**2))*(V[:,1]>.10); C=C*(1-.45*lip[:,None])+np.array([.05,.018,.016])*.45*lip[:,None]; V[:,0]*={'nenek':.95,'pemuda':.97,'kerudung':.97,'sanggul':.96,'b_kerudung':.97,'topi':1.02}.get(kind,1.); rf=np.where(de<.0145,.24,.46); o.append((V,T,C,rf,0.))
+    # hair: the scalp again, lifted
+    zc=(BV[:,2]-top)/1.; line=-.052-.075*S(-BV[:,1],-.085,.02)-.035*S(-BV[:,1],.02,.08); sc=(zc>line-.012)&k; side=(np.abs(BV[:,0])>.058)&(BV[:,1]>.012)&(zc<-.085); sc&=~side; th={'pemuda':.024,'sanggul':.010,'nenek':.006,'peci':.004,'topi':.005,'masinis':.007}.get(kind.replace('b_',''),0)
+    if kind=='pemuda' or kind=='b_pemuda': sc=((zc>line-.055*S(-BV[:,1],-.04,.05)-.012)&k)&~((np.abs(BV[:,0])>.058)&(BV[:,1]>.03)&(zc<-.10))
+    if th:
+        T=BT[sc[BT].all(1)]; T,V,N=h1.compact(T,BV,BN); V=V.astype(float); e=np.sort(np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1); u,ct=np.unique(e,axis=0,return_counts=True); bd=np.unique(u[ct==1]); d=np.linalg.norm(V[:,None]-V[bd][None],axis=2).min(1); w=.0012+th*S(d,0,.030 if th<.02 else .022); out_=norm(V-[0,.03,top-.10]); V=V+(N*.4+out_*.6)*w[:,None]*(1+.18*np.sin(V[:,:1]*310+V[:,2:]*190)*(th>.02)); hc=np.array([.10,.10,.098] if kind=='nenek' else [.045,.043,.04] if kind=='peci' else [.0075,.0065,.006]); o.append((V,T,np.tile(hc,(len(V),1)),.42,0.))
+    q=BV[(hw>.9)&(np.abs(BV[:,2]-(top-.070))<.008)]; cx=(q.min(0)+q.max(0))/2; rx,ry=(q[:,0].max()-q[:,0].min())/2+.006,(q[:,1].max()-q[:,1].min())/2+.006; t=np.linspace(0,2*np.pi,28,endpoint=False); ring=lambda z,k,dy=0,kx=1,ky=1,dz=0:np.stack([cx[0]+rx*k*kx*np.cos(t),cx[1]+dy+ry*k*ky*np.sin(t),top-.070+z+dz*np.sin(t)],1)
+    if kind in('peci','b_peci'): V,T=loft([ring(-.010,1.0,dz=.012),ring(-.010,1.035,dz=.012),ring(.02,1.03),ring(.058,.985),ring(.064,.955),ring(.058,.80),ring(.056,.3)],True); o.append((V,T,np.tile([.010,.010,.011],(len(V),1)),.62,0.))
+    if kind=='topi':
+        V,T=loft([ring(.005,1.0),ring(.004,1.05),ring(-.004,1.42,ky=.98,dz=.004),ring(-.001,1.44,ky=.98,dz=.004),ring(.008,1.06),ring(.030,1.055),ring(.074,.99),ring(.090,.90,dz=-.004),ring(.082,.62,ky=1.1),ring(.066,.18,ky=2.2)],True); c=np.tile([.055,.046,.034],(len(V),1)); c[4*28:6*28]=[.012,.010,.009]; o.append((V,T,c,.7,0.))
+    if kind in('sanggul','nenek'):
+        c0=np.array([0,-.072 if kind=='sanggul' else -.066,1.655 if kind=='sanggul' else 1.640]); r=.046 if kind=='sanggul' else .030; a=np.linspace(-np.pi/2,np.pi/2,9); V,T=loft([c0+np.stack([r*np.cos(x)*np.cos(t)*1.25,np.full(28,-r*np.sin(x)*.8),r*np.cos(x)*np.sin(t)*(1+.06*np.sin(3*t))],1) for x in a]); V[:,1]=c0[1]-(V[:,1]-c0[1]); o.append((V,T,np.tile([.10,.10,.098] if kind=='nenek' else [.0075,.0065,.006],(len(V),1)),.4,0.))
+    if kind in('kerudung','b_kerudung'):      # a loose scarf over the hair, open round the face
+        rs=[]; sw=np.linspace(0,1,34)
+        for z,kx,ky,dy,op,fw in((top+.0125,.10,.10,-.01,0,0),(top+.010,.45,.45,-.006,0,0),(top-.012,.82,.84,-.004,0,0),(top-.045,1.10,1.09,-.002,0,0),(top-.062,1.18,1.15,-.002,44,.012),(top-.095,1.24,1.18,-.004,52,.016),(top-.14,1.22,1.17,-.006,53,.014),(top-.185,1.16,1.13,-.004,46,.012),(top-.215,1.12,1.10,.0,30,.004),(top-.235,1.13,1.12,.004,4,0),(top-.262,1.20,1.16,.0,0,0),(top-.285,1.36,1.25,-.006,0,0)):
+            a=np.radians(90+op+(360-2*op)*sw); w=1+.012*np.sin(a*9+z*60); hang=1+(.10 if z<top-.1 else 0)*np.exp(-((a-np.radians(270))/.6)**2); rs.append(np.stack([cx[0]+rx*kx*w*np.cos(a),cx[1]+dy+(ry*ky*w*hang)*np.sin(a)+fw*np.sin(a).clip(0),np.full(34,z)+.010*np.sin(a).clip(0)*(op>0)],1))
+        V,T=loft(rs[::-1],close=False); V,T=two(V,T[:,::-1] if (vnorm(V,T)*(V-[0,.02,top-.12])).sum(1).mean()<0 else T,.003); o.append((V,T,np.tile([.19,.175,.15],(len(V),1)),.72,1.))
+    return [(V-PIV,T,C,r,w) for V,T,C,r,w in o]
+def rim(V,T,near,n=40):
+    """a cut edge follows the triangles in zigzag: draw it smooth, and let the cloth beside it follow"""
+    e=np.sort(np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1); u,ct=np.unique(e,axis=0,return_counts=True); b=u[ct==1]; b=b[near[b].all(1)]; V=V.copy(); W0=V.copy(); k=np.unique(b); m=np.zeros(len(V)); np.add.at(m,b.ravel(),1)
+    for _ in range(n): a=np.zeros_like(V); np.add.at(a,b[:,0],V[b[:,1]]); np.add.at(a,b[:,1],V[b[:,0]]); g=k[m[k]>=2]; V[g]=V[g]*.5+a[g]/m[g][:,None]*.5
+    if len(k): from scipy.spatial import cKDTree; d,j=cKDTree(W0[k]).query(W0); w=np.clip(1-d/.022,0,1)*(d>1e-9); V=V+(V[k]-W0[k])[j]*w[:,None]
+    return V
+def body(kind,dr):
+    """clothes, hands, feet of a pose; origin on the seat"""
+    base={'pemuda':'peci','sanggul':'kerudung','b_pemuda':'b_peci'}.get(kind,kind); D,root=pose(base); Q=R.heads(D,root); P=R.skin(D,Q); o=[]; woman=base in('kerudung','nenek','b_kerudung'); stand_=base.startswith('b_')
+    # shirts and blouses
+    V,T=dr['coat']; rest=np.load(WORK+'/g_coat.npz')['jacketV']; c=np.tile({'topi':[.10,.085,.065],'masinis':[.035,.042,.055],'pemuda':[.17,.15,.13],'b_pemuda':[.16,.15,.13]}.get(kind,[.20,.19,.17]),(len(V),1)).astype(float)
+    ce=rest[T].mean(1); lim=(1.478-(.095 if woman else .055)*np.exp(-(np.abs(ce[:,0])/(.036 if woman else .022))**1.6)*(ce[:,1]>.0)); T=T[(ce[:,2]<lim)|(np.hypot(ce[:,0],ce[:,1]-.01)>.094)]; T,V,rest,c=h1.compact(T,V,rest,c); V=rim(V,T,(rest[:,2]>1.36)&(np.hypot(rest[:,0],rest[:,1]-.01)<.12))      # neckline
+    if kind in('nenek','b_kerudung','sanggul'): sh=rest[:,2]+.35*np.abs(rest[:,0]+(.0 if kind=='nenek' else .12))-(1.33 if kind=='nenek' else 1.43); m=S(sh,-.012,.012); V=V+vnorm(V,T)*(.009*m)[:,None]; c=c*(1-m[:,None])+np.array([.075,.05,.035])*m[:,None]      # a shawl over the shoulders
+    o.append((V,T,c,.78,1.,'kain',800))
+    if 'trousers' in dr: V,T=dr['trousers']; o.append((V,T,np.tile([.055,.05,.045] if kind!='masinis' else [.03,.034,.042],(len(V),1)),.8,.55,'kain',480))
+    else:      # a wrapped batik skirt: a skin round both legs together
+        from scipy.spatial import ConvexHull; legw=R.W[:,[i for i,n in enumerate(nm) if n.startswith(('upperleg','lowerleg','pelvis','spine05','spine04','root'))]].sum(1)>.6; rs=[]; kn=(Q[ix['lowerleg01.L']]+Q[ix['lowerleg01.R']])/2; an=(Q[ix['foot.L']]+Q[ix['foot.R']])/2; hp=root.copy(); pts=P[legw]; n=40
+        way=[(hp+[0,0,.17],[0,.15,1.]),(hp+[0,.02,.10],[0,-.3,1.])]+[(hp*(1-u)+kn*u,None) for u in(.18,.42,.66,.88)]+[(kn*(1-u)+an*u,None) for u in(.02,.22,.45,.70,.93)] if not stand_ else [(hp+[0,0,.16],[0,0,1.]),(hp+[0,0,.06],[0,0,1.])]+[(hp*(1-u)+an*u,None) for u in np.linspace(.08,.93,9)]
+        for i,(p,a) in enumerate(way):
+            a=norm(np.array(a)) if a is not None else norm((way[i-1][0]-(way[i+1][0] if i+1<len(way) else 2*p-way[i-1][0]))); d=pts-p; q=d[(np.abs(d@a)<.035)&(np.linalg.norm(d,axis=1)<.36)]; X=np.array([1.,0,0]); Y=norm(np.cross(a,X)); xy=np.c_[q@X,q@Y]; H=xy[ConvexHull(xy).vertices]; t=np.linspace(0,2*np.pi,n,endpoint=False); dr_=np.c_[np.cos(t),np.sin(t)]; c0=(H.min(0)+H.max(0))/2; sup=((H-c0)@dr_.T).max(0)      # support function, then the polygon it bounds
+            r=np.array([min(sup[k]/max(np.cos(t[k]-t[j]),1e-3) for k in range(n) if np.cos(t[k]-t[j])>.2) for j in range(n)]); w=1+.012*np.sin(5*t+i*1.7)+.010*np.sin(11*t-i); rs.append(p+((c0[0]+dr_[:,0]*(r*w+.009))[:,None]*X+(c0[1]+dr_[:,1]*(r*w+.009))[:,None]*Y))
+        fine=[]; [fine.extend([rs[i]*(1-u)+rs[i+1]*u for u in(0,.5)]) for i in range(len(rs)-1)]; fine.append(rs[-1]); V,T=loft(fine); T=T if (vnorm(V,T)*(V-np.repeat([f.mean(0) for f in fine],n,0))).sum(1).mean()>0 else T[:,::-1]; j=np.arange(len(V)); s_=(j//n)*.045; t_=(j%n)*.030; pt=.5+.5*np.sin(s_*70)*np.sin(t_*66+s_*35); V,T=two(V,T,.004); c=np.array([.085,.045,.022])*(1-pt[:,None])+np.array([.19,.145,.085])*pt[:,None]; o.append((V,T,np.r_[c,c],.8,1.,'kain',620))
+    # collar, neck, hands, feet
+    if not woman and kind!='masinis' or kind=='masinis':
+        if woman: pass
+        else:
+            nk=np.radians(90+16+(360-32)*np.linspace(0,1,25)); c0=np.array([0,.010,1.494]); cl=[np.stack([(.060+a)*np.cos(nk),c0[1]+(.063+a)*np.sin(nk),c0[2]+z-.022*np.sin(nk).clip(0)-dz*np.sin(nk).clip(0)**3],1) for a,z,dz in((.010,-.012,0),(.005,.030,0),(.0075,.034,0),(.014,.026,.004),(.030,-.006,.030),(.029,-.008,.030))]; V,T=loft(cl,close=False); V=(V-R.h('neck01'))@D[ix['spine01']].T+Q[ix['neck01']]; T=T if (vnorm(V,T)*(V-V.mean(0)))[25*3:25*5].sum()>0 else T[:,::-1]; V,T=two(V,T,.001); o.append((V,T,np.tile(o[0][2][0],(len(V),1)),.8,1.,'kerah',190))
+    for sel,name,nt in(((R.W[:,[i for i,n in enumerate(nm) if n.startswith(('neck','spine01','clavicle','spine02'))]].sum(1)>.6)&(BV[:,2]>(1.33 if woman else 1.34))&(BV[:,2]<1.555),'leher',210 if woman else 200),(hand>.05,'tangan',620)):
+        T=BT[sel[BT].all(1)]; T,V,N=h1.compact(T,P,BN); V=V-(vnorm(V,T)*.0025 if name=='leher' else 0); o.append((V,T,np.tile(SKIN*(.92 if kind=='nenek' else 1.),(len(V),1)),.48,0.,name,nt))
+    b=np.load(WORK+'/g_boots.npz')
+    if woman: sel=(R.W[:,[i for i,n in enumerate(nm) if n.startswith(('foot','toe','lowerleg02'))]].sum(1)>.6); T=BT[sel[BT].all(1)]; T,V=h1.compact(T,P); o.append((V,T,np.tile(SKIN*.85,(len(V),1)),.5,0.,'kaki',300))
+    else: V=np.concatenate([b['bootV'],b['bootV']*[-1,1,1]]); F=np.concatenate([b['bootF'],b['bootF'][:,::-1]+len(b['bootV'])]); F=F[V[F].mean(1)[:,2]<.125]; V=R.skin(D,Q,V,bind(V)); o.append((V,quad(F),np.tile([.016,.013,.011],(len(V),1)),.34,0.,'sepatu',200))      # shoes: the shaft stays inside the trousers
+    low=0. if stand_ else (P[(R.W[:,[i for i,n in enumerate(nm) if n.startswith('upperleg')]].sum(1)>.7)&(P[:,1]<.25)][:,2].min()+.036); piv=(PIV-R.h('neck01'))@D[ix['neck01']].T+Q[ix['neck01']]; sh=np.array([0,0,low]); return [(V-sh,)+tuple(x) for V,*x in o],piv-sh
+def light(o,k=1.):      # simplified, joined, with how open every point is
+    import bpy; from mathutils.bvhtree import BVHTree; from mathutils import Vector
+    Vs,Ts,Ns,Cs,Us=[],[],[],[],[]; q=0
+    for V,T,C,r,w,name,nt in o:
+        T=np.asarray(T); N=vnorm(V,T); t=h1.simplify(V,T,min(1.,nt*k/len(T)),.02,(np.c_[N,C],[.05]*3+[1.]*3)) if len(T)>nt*k else T; t,V,N,C,r=h1.compact(t,V,N,C,np.broadcast_to(r,len(V))); Vs.append(V);Ts.append(t+q);Ns.append(N);Cs.append(np.c_[C,r]);Us.append(np.full(len(V),w)); q+=len(V)
+    V,T,N,C,w=map(np.concatenate,(Vs,Ts,Ns,Cs,Us)); tree=BVHTree.FromPolygons(V.tolist(),T.tolist()); kk=np.arange(24)+.5; ph=np.arccos(1-kk/24); th=2.399963*kk; ray=np.c_[np.sin(ph)*np.cos(th),np.sin(ph)*np.sin(th),np.cos(ph)]; up=np.where(abs(N[:,2:])<.9,[[0,0,1.]],[[1.,0,0]]); a=norm(np.cross(N,up)); b=np.cross(N,a); op=np.zeros(len(V)); ab=np.zeros(len(V))
+    for i in range(len(V)):
+        s=Vector((V[i]+N[i]*.004).tolist()); x=0.
+        for d,z in zip((ray@np.array([a[i],b[i],N[i]])).tolist(),ray[:,2].tolist()): h=tree.ray_cast(s,Vector(d),.30)[3]; x+=z*(1. if h is None else (h/.30)**.8)
+        op[i]=x/ray[:,2].sum(); ab[i]=np.mean([tree.ray_cast(s,Vector(d),.7)[0] is None for d in((0,0,1),(.3,0,.95),(-.3,0,.95),(0,.3,.95),(0,-.3,.95),(.55,.3,.78),(-.55,.3,.78),(0,-.6,.8))])
+    op=np.where(w<.5,np.maximum(op,.42),op); ax=np.abs(N).argmax(1); UV=np.stack([np.where(ax==0,V[:,1],V[:,0]),np.where(ax==2,V[:,1],V[:,2])],1)*3.; return dict(V=V,N=N,T=T,UV=UV,C=C,O=np.c_[op,op,ab,w])
+def caller():
+    """the station master's figure in Karsa's soaked khaki; where the face was, only skin"""
+    F=np.load(WORK+'/figure.npz',allow_pickle=True); piv=F['HEADPIVOT']; kh=[.050,.041,.022]; col=dict(trousers=[.030,.026,.018],coat=kh,placket=kh,pockets=kh,collar=kh,belt=[.011,.009,.008],buckle=[.10,.085,.05],buttons=[.10,.085,.05],hands=[.215,.20,.175],boot=[.012,.011,.010],sole=[.012,.011,.010]); lim=dict(trousers=3200,coat=4200,hands=1500,boot=900,sole=300,buttons=420,collar=400,pockets=260,placket=180,belt=260,buckle=60); o=[]
+    for n,c in col.items(): V=F[n+'/V'].astype(float); T=F[n+'/T']; V,T=weld(V,T); wet=n in('trousers','coat','placket','pockets','collar'); d=np.ones(len(V)) if not wet else (1-.42*S(1.0-V[:,2],-.1,.95))*(.8+.2*np.sin(V[:,0]*31+2*np.sin(V[:,2]*17))); o.append((V,T,np.array(c)*d[:,None],.30 if n in('hands',) else .42 if wet else .3,1. if wet else 0.,n,lim[n]))
+    # the handset in the right hand, its cord torn off
+    a0=F['disc_handle/V'].astype(float); ax=norm(a0[20:40].mean(0)-a0[:20].mean(0)); tl=a0[:20].mean(0)+ax*.10; fr=frame(ax,np.array([0,1.,0])); X,Y=fr[:,1],fr[:,2]; t=np.linspace(0,2*np.pi,16,endpoint=False); ci=lambda r:(np.cos(t)[:,None]*X+np.sin(t)[:,None]*Y)*r; tube=lambda ps,r:loft([p+(lambda f:(np.cos(t)[:,None]*f[:,1]+np.sin(t)[:,None]*f[:,2])*q)(frame(d,np.array([.3,.2,1.]) if abs(d@np.array([.3,.2,1.]))<.9 else X)) for p,d,q in zip(ps,np.gradient(ps,axis=0),np.broadcast_to(r,len(ps)))],True)
+    s=np.linspace(-.115,.115,13); ps=tl+np.outer(s,ax)-np.outer((s/.115)**2*.020,X)*-1; o.append((*tube(ps,.0135+.004*np.abs(s/.115)),None,.28,0.,'gagang',300))
+    for e in(-1,1): c=tl+ax*e*.108+X*.022; o.append((*loft([c+X*h+(np.cos(t)[:,None]*ax+np.sin(t)[:,None]*Y)*r for h,r in((-.012,.004),(-.012,.022),(.004,.029),(.022,.031),(.026,.027),(.024,.004))]),None,.28,0.,'gagang',150))
+    u=np.linspace(0,1,150); p0=tl-ax*.12; w=2*np.pi*26*u; ps=p0+np.outer(u*.34,[0,-.02,-1])+np.outer(np.sin(w)*.010,[1,0,0])+np.outer(np.cos(w)*.010,[0,1,0]); V,T=loft([p+np.array([[.0024*np.cos(q),.0024*np.sin(q),.0016*np.sin(q*2)] for q in np.linspace(0,2*np.pi,4,endpoint=False)]) for p in ps]); o.append((V,T,None,.35,0.,'kabel',1300))
+    o=[(V,T if (vnorm(V,T)*(V-V.mean(0))).sum()>0 or n=='kabel' else T[:,::-1],np.tile([.008,.008,.009],(len(V),1)) if C is None else C,r,k,n,m) for V,T,C,r,k,n,m in o]; body_=light(o)
+    # the head: radius over direction, smoothed until nothing is left of eyes, nose and mouth
+    V=F['head_skin/V'].astype(float); T=F['head_skin/T']; V,T=weld(V,T); D1=lean(np.array([I3]*len(nm)),(0,0,0,0,0)); c=piv+np.array([0,.048,.092]); d=V-c; r=np.linalg.norm(d,axis=1); u=d/r[:,None]; up=u[:,2]>-.74
+    def sh(u): x,y,z=u.T; return np.stack([np.ones(len(u)),x*x,y,z,y*y,y*z,z*z,y*y*y,z*z*z,y*z*z,y*y*z,x*x*y,x*x*z,x**4,z**4],1)
+    b=np.round(u*7).astype(int); _,i=np.unique(b,axis=0,return_inverse=True); i=i.ravel(); far=np.zeros(i.max()+1); np.maximum.at(far,i,r); keep=up&(r>far[i]*.93)&(np.abs(V[:,0])<.074)&~((np.abs(V[:,0])<.022)&(u[:,1]>.55)&(u[:,2]>-.62)&(u[:,2]<.40)); co=np.linalg.lstsq(sh(u[keep]),r[keep],rcond=None)[0]; fit=lambda u:sh(u)@co
+    from scipy.spatial import cKDTree; out_=up&(r>far[i]*.95); tr=cKDTree(u[out_]); ro=r[out_]; share=lambda w,x:S(w[:,1],.02,.34)*S(w[:,2],-.86,-.66)*(np.abs(x)<.0745)
+    def env(w): dd,jj=tr.query(w,k=6); q=1/(dd+.01); return (ro[jj]*q).sum(1)/q.sum(1)
+    m=share(u,V[:,0]); rad=lambda w:(lambda m:env(w)*(1-m)+fit(w)*m)(S(w[:,1],.02,.34)*S(w[:,2],-.86,-.66))-.0045*S(w[:,2],.66,.78); cs=np.array([.235,.215,.185]); dim=lambda P,u:1-.12*np.exp(-((np.abs(P[:,:1]-c[0])-.031)**2+(P[:,2:]-c[2]-.02)**2)/.016**2)*(u[:,1:2]>.4)
+    t=T[(m[T]<.30).any(1)]; V1=V-vnorm(V,T)*(.0022*S(share(u,V[:,0]*0),.0,.25))[:,None]; t,V1=h1.compact(t,V1); hp=[(V1,t,cs*dim(V1,norm(V1-c)),.27,0.,'kulit',1500)]
+    az,el=np.meshgrid(np.radians(np.linspace(-84,84,57)),np.radians(np.linspace(-58,66,45))); w=np.stack([np.sin(az)*np.cos(el),np.cos(az)*np.cos(el),np.sin(el)],2).reshape(-1,3); q=np.arange(57*45).reshape(45,57); ms=S(w[:,1],.02,.34)*S(w[:,2],-.86,-.66); T1=np.concatenate([np.stack([q[:-1,:-1],q[:-1,1:],q[1:,1:]],2).reshape(-1,3),np.stack([q[:-1,:-1],q[1:,1:],q[1:,:-1]],2).reshape(-1,3)]); T1=T1[(ms[T1]>.12).all(1)]
+    P=c+w*(rad(w)+.0004)[:,None]; T1=T1 if (vnorm(P,T1)*w).sum()>0 else T1[:,::-1]; T1,P=h1.compact(T1,P); hp.append((P,T1,cs*dim(P,norm(P-c)),.27,0.,'wajah',1500)); N=vnorm(V,T); P=V; print('wajah kosong',len(P),'puncak',round(float(np.abs(fit(w)-env(w))[ms>.95].max()),4))
+    V=F['head_hair/V'].astype(float); T=F['head_hair/T']
+    # wet hair combed down over the skull
+    k=(u[:,2]>.70-.95*S(-u[:,1],-.45,.25))&(r>far[i]*.9)&~((np.abs(P[:,0])>.066)&(u[:,1]>-.15)&(u[:,2]<.25)); T=F['head_skin/T']; V0,T0=weld(F['head_skin/V'].astype(float),T); t=T0[k[T0].all(1)]; t,V,n=h1.compact(t,P,N); V=V+n*.0050*(1+.35*np.sin(V[:,:1]*420)); hp.append((V,t,np.tile([.007,.0065,.006],(len(V),1)),.26,0.,'rambut',900)); hd=light([(a-piv,)+tuple(x) for a,*x in hp]); q=hd['V']+piv-c; rr=np.linalg.norm(q,axis=1); uu=q/rr[:,None]; f_=(np.abs(rr-fit(uu))<.003)&(uu[:,1]>.2)&(uu[:,2]>-.8); hd['O'][f_,:3]=np.maximum(hd['O'][f_,:3],[.95,.95,.8]); return body_,hd,piv
+def weld(V,T): _,f,i=np.unique(np.round(V*2e4).astype(int),axis=0,return_index=True,return_inverse=True); T=i.ravel()[T]; return V[f],T[(T[:,0]!=T[:,1])&(T[:,1]!=T[:,2])&(T[:,0]!=T[:,2])]
+KINDS=['peci','topi','pemuda','kerudung','sanggul','nenek','b_peci','b_kerudung','b_pemuda','masinis']
+def make(kind):
+    dr=np.load(WORK+'/orang_kain.npz'); base={'pemuda':'peci','sanggul':'kerudung','b_pemuda':'b_peci'}.get(kind,kind); b,p=body(kind,{n:(dr[f'{base}/{n}/V'],dr[f'{base}/{n}/T']) for n in('coat','trousers') if f'{base}/{n}/V' in dr.files}); B_=light(b); H_=light([(V,T,C,r,w,'kepala',n) for (V,T,C,r,w),n in zip(head(kind),(900,260,260,400))])
+    if kind in('b_pemuda','pemuda'):      # the other hand
+        for x in(B_,H_): x['V']=x['V']*[-1,1,1]; x['N']=x['N']*[-1,1,1]; x['T']=x['T'][:,::-1]
+        p=p*[-1,1,1]
+    return kind,B_,H_,p
+if __name__=='__main__':
+    if 'kain' in sys.argv[1:] or not os.path.exists(WORK+'/orang_kain.npz'):
+        os.environ['OMP_NUM_THREADS']='1'
+        ALL=['peci','topi','masinis','b_peci','kerudung','nenek','b_kerudung']; todo=[k for k in ALL if k in sys.argv] or ALL; old=dict(np.load(WORK+'/orang_kain.npz')) if len(todo)<7 else {}
+        with mp.Pool(4) as pool: D=dict(pool.imap_unordered(drape,todo,1))
+        np.savez(WORK+'/orang_kain.npz',**{k:v for k,v in old.items() if k.split('/')[0] not in todo},**{f'{k}/{n}/{x}':a.astype(np.float32 if x=='V' else np.int32) for k,o in D.items() for n,v in o.items() for x,a in zip('VT',v)}); print('draped')
+    with mp.Pool(4) as pool: L=pool.map(make,KINDS,1)
+    out={}; names=[]; b,h,p=caller(); L.append(('penelepon',b,h,p))
+    for k,b,h,p in L:
+        for n,x in(('badan',b),('kepala',h)): names.append(f'{k}/{n}'); [out.__setitem__(f'{k}/{n}/{a}',v.astype(np.int32 if a=='T' else np.float32)) for a,v in x.items()]
+        out['pivot/'+k]=np.array(p,np.float32); print('%-11s badan %5d kepala %5d  z %.3f..%.3f  leher %s'%(k,len(b['T']),len(h['T']),b['V'][:,2].min(),b['V'][:,2].max(),np.round(p,3)))
+    np.savez(WORK+'/orang.npz',daftar=np.array(names),**out)

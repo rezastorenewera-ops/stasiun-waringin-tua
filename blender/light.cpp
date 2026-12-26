@@ -1,9 +1,10 @@
 // Light baker of the game: direct + bounced light per lamp group at surface points. Built on the film's tracer.
 #include "gi.cpp"
-static inline float cone(const float*q,float co){ if(q[7]<=-1)return 1; float e=(co-q[7])/(q[8]-q[7]); e=std::min(1.f,std::max(0.f,e)); return e*e*(3-2*e); }
+static inline float cone(const float*q,V w){ if(q[7]<=-1)return 1; float co=w.z,a=q[7],b=q[8]; if(a>2){co=-w.y;a-=4;b-=4;}      // cosines + 4: a headlight, shining along +y
+ float e=(co-a)/(b-a); e=std::min(1.f,std::max(0.f,e)); return e*e*(3-2*e); }
 static void direct(V x,V n,bool iso,int nl,const float*L,int ns,Rng&g,float*o,float w0){
  for(int l=0;l<nl;l++){const float*q=L+10*l; V a{q[1],q[2],q[3]},b{q[4],q[5],q[6]}; int m=dot(b-a,b-a)>1e-6f?ns:1; float s=0;
-  for(int k=0;k<m;k++){float u=(k+g.f())/m; V w=a+(b-a)*u-x; float d2=dot(w,w),dl=std::sqrt(d2); w=w*(1/dl); float c=iso?.5f:dot(n,w); if(c<=0)continue; float e=cone(q,w.z); if(e<=0)continue; int h;float t; if(trace(x,w,dl-.06f,&h,&t,true))continue; s+=e*c/std::max(d2,.02f);}
+  for(int k=0;k<m;k++){float u=(k+g.f())/m; V w=a+(b-a)*u-x; float d2=dot(w,w),dl=std::sqrt(d2); w=w*(1/dl); float c=iso?.5f:dot(n,w); if(c<=0)continue; float e=cone(q,w); if(e<=0)continue; int h;float t; if(trace(x,w,dl-.06f,&h,&t,true))continue; s+=e*c/std::max(d2,.02f);}
   o[(int)q[0]]+=w0*q[9]*s/m;}}
 // points with normals (0,0,0 = leaf, lit from both sides).  D,B: np*4 direct and bounced; bad: share of rays that start inside something
 extern "C" void surf(int np,const float*P,const float*Nn,int nl,const float*L,int rays,int depth,float*D,float*Bn,float*bad){
@@ -19,4 +20,4 @@ extern "C" void air(int np,const float*P,int nl,const float*L,float*o/*np*4*4*/)
  #pragma omp parallel for schedule(dynamic,256)
  for(int i=0;i<np;i++){Rng g{(uint64_t)i*7919+5ull};for(int k=0;k<5;k++)g.f(); V x=((const V*)P)[i]; for(int k=0;k<16;k++)o[i*16+k]=0;
   for(int l=0;l<nl;l++){const float*q=L+10*l; V a{q[1],q[2],q[3]},b{q[4],q[5],q[6]}; const int m=16; float R0=.10f;      // jitter inside the cell so shadow edges stay soft
-   for(int k=0;k<m;k++){V y=x+V{(g.f()-.5f)*2*R0,(g.f()-.5f)*2*R0,(g.f()-.5f)*2*R0}; V w=a+(b-a)*((k+.5f)/m)-y; float d2=dot(w,w),dl=std::sqrt(d2); w=w*(1/dl); float e=cone(q,w.z); if(e<=0)continue; int h;float t; if(trace(y,w,dl-.06f,&h,&t,true))continue; e*=q[9]/std::max(d2,.05f)/m; float*c=o+i*16+4*(int)q[0]; c[0]+=.25f*e; c[1]+=.29f*e*w.x; c[2]+=.29f*e*w.y; c[3]+=.29f*e*w.z;}}}}
+   for(int k=0;k<m;k++){V y=x+V{(g.f()-.5f)*2*R0,(g.f()-.5f)*2*R0,(g.f()-.5f)*2*R0}; V w=a+(b-a)*((k+.5f)/m)-y; float d2=dot(w,w),dl=std::sqrt(d2); w=w*(1/dl); float e=cone(q,w); if(e<=0)continue; int h;float t; if(trace(y,w,dl-.06f,&h,&t,true))continue; e*=q[9]/std::max(d2,.05f)/m; float*c=o+i*16+4*(int)q[0]; c[0]+=.25f*e; c[1]+=.29f*e*w.x; c[2]+=.29f*e*w.y; c[3]+=.29f*e*w.z;}}}}

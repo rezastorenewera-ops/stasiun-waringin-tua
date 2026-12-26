@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/w1/kaca.gdshader" id="1_vq70f"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_y47l5"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="3_b2ntg"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_vq70f")
+shader_parameter/cookie = ExtResource("2_y47l5")
+shader_parameter/noise_tex = ExtResource("3_b2ntg")
+shader_parameter/zone = 2
