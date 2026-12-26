@@ -42,7 +42,7 @@ def sambung(z,y0,y1):      # the bellows between two cars
     for a,b in zip(R,R[1:]):
         for k in range(5): f=bm.faces.new((a[k],a[k+1],b[k+1],b[k])); f.normal_update(); c=f.calc_center_median(); (f.normal.x*c.x+f.normal.z*(c.z-1.))>0 and f.normal_flip()
     finish(bm,f'sambung_{z}','karet',z,smooth=None); wall(-w-.2,y0,0,-w,y1,2.3); wall(w,y0,0,w+.2,y1,2.3); wall(-w,y0,h,w,y1,2.5)
-def door(name,y,m='wood_door',glass=True,x=-DW+.01,w=.72,open=88,rz=0,M=None):      # car door with a small pane, opening into the bellows
+def door(name,y,m='wood_door',glass=True,x=-DW+.01,w=.88,open=88,rz=0,M=None):      # car door with a small pane, opening into the bellows
     z=dyn(name,(x,y+.028,0),rz,open=open,size=leaf_(w,1.97)); t=.036; L=[((0,-t/2,0),(.10,t/2,1.97)),((w-.10,-t/2,0),(w,t/2,1.97)),((.10,-t/2,0),(w-.10,t/2,.95)),((.10,-t/2,1.60),(w-.10,t/2,1.97))]; many(name,z,m,L,.004); many(name+'_isi',z,m,[((.16,-t/2-.006,.12),(w-.16,t/2+.006,.84))],.01)
     if glass: many(name+'_kaca',z,'glass',[((.10,-.004,.95),(w-.10,.004,1.60))],0)
     bm=bmesh.new(); [(lathe(bm,[(0,.012),(.040,.012),(.045,.024),(.060,.026),(.068,.014),(.070,0)],12,tr(w-.06,0,.98,90*s)),addbox(bm,(w-.085,min(0,-s*.022),.90),(w-.035,max(0,-s*.022),1.05),.002)) for s in(1,-1)]; finish(bm,name+'_gagang','kuningan' if m!='steel_green' else 'rust',z,smooth=50)
@@ -207,5 +207,26 @@ J['urutan']=['luar','tiga','makan','satu','loko']; J['lamps']['sorot']=[[0,57.3,
 J['luar']=[dict(jenis='tanah',ukuran=[70,230],di=[0,70,-1.3])]+[dict(jenis='pohon',ukuran=[230,9],di=[s*x,70,3.2],tinggi=h,benih=b) for s,x,h,b in((-1,6.5,2.1,.3),(1,6.8,2.0,.7),(-1,12,5.5,1.1),(1,13,5.8,1.7),(-1,24,8.5,2.3),(1,26,8.5,2.9))]
 J['zona']=dict(luar=[['sorot',1.],None,None,'langit'],tiga=[['tiga1',.7],['tiga2',.27],None,'langit'],makan=[['depan',.8],['dapur',.30],None,'langit'],satu=[['kondektur',.8],['kamar4',.30],None,'langit'],loko=[['kabin',.5],['mesin',.30],None,'langit'])
 J['langit_zona']=dict(satu=8.,makan=3.,loko=1.6,tiga=1.4); J['rumah']=dict(jembatan='loko',engkol_rem='loko',pintu_tiga='tiga',pintu_makan='makan',pintu_satu='satu'); J['udara']=dict(tiga=[(-1.28,.06,.08),(1.28,13.94,2.35),.27],makan=[(-1.28,14.1,.08),(1.28,30.95,2.35),.27],satu=[(-1.28,31.1,.08),(1.28,47.95,2.35),.27],loko=[(-1.28,48.1,.08),(1.28,56.9,2.2),.27])
+# ================================================================ roomier than the real thing.  Everything above is drawn at the width of a real carriage (2.7 m); a camera that follows somebody
+# through it needs more, so the finished model is let out: what stands along a wall moves out with it unchanged, the way between is stretched.  Places written in game/core/bab2.gd follow by hand
+LEBAR=.28; TINGGI=.16
+RUAS=[      # y from, y to, [x as drawn, x in the game].. (in between: a straight line)
+    (-9.,14.03,[-1.34,-.42,.42,1.34],[-1.62,-.70,.70,1.62]),(14.03,15.0,[-.37,.37],[-.45,.45]),(15.0,22.4,[-1.34,-.42,.42,1.34],[-1.62,-.70,.70,1.62]),(22.4,26.3,[-1.34,-.60,-.34,.34,.60,1.34],[-1.62,-.88,-.34,.34,.88,1.62]),
+    (26.3,31.03,[-1.34,-.70,-.08,.34,.60,1.34],[-1.62,-.98,-.08,.34,.88,1.62]),(31.03,32.0,[-.37,.37],[-.45,.45]),(32.0,48.03,[-1.34,-.36,.27,.32,.60,1.34],[-1.62,-.64,.27,.32,.88,1.62]),(48.03,49.0,[-.37,.37],[-.45,.45]),
+    (49.0,53.9,[-1.34,-.42,.42,1.34],[-1.62,-.70,.70,1.62]),(53.9,99.,[-1.34,.32,.70,1.34],[-1.62,.04,.98,1.62])]
+UJUNG=[0.,14.,15.,31.,32.,48.,49.,53.975]      # end walls: their doorways grow from .74 to .90 m
+def lega(P):
+    P=np.array(P,float,copy=True).reshape(-1,3); x,y,z=P[:,0].copy(),P[:,1],P[:,2]; o=x.copy()
+    for a,b,q,r in RUAS: k=(y>=a)&(y<b); v=x[k]; w=np.interp(v,q,r); w=np.where(v<q[0],v+r[0]-q[0],np.where(v>q[-1],v+r[-1]-q[-1],w)); o[k]=w
+    d=np.min(np.abs(y[:,None]-np.array(UJUNG)),1)<.085; k=d&(np.abs(x)<=.4205); v=np.abs(x[k]); o[k]=np.sign(x[k])*np.where(v<=.37,v*.45/.37,v+.08)
+    P[:,0]=o; P[:,2]=z+TINGGI*np.clip((z-1.90)/.15,0,1)*(y<14.03)+TINGGI*np.clip((z-2.03)/.09,0,1)*(y>=14.03); return P
+G.GESER=lega
+def lega_kotak(b): c=[(b[0]+b[3])/2,(b[1]+b[4])/2]; q=lega([[b[0],y,b[2]] for y in(b[1]+1e-3,b[4]-1e-3,c[1])]+[[b[3],y,b[5]] for y in(b[1]+1e-3,b[4]-1e-3,c[1])]); return [float(q[2,0]),b[1],b[2],float(q[5,0]),b[4],float(q[5,2])]
+J['box']=[lega_kotak(b) for b in J['box']]
+for n,q in J['props'].items(): y_=5. if n.startswith('gantungan') else q['at'][1]; q['at']=[*[float(v) for v in lega([[q['at'][0],y_,q['at'][2]]])[0]]]; q['at'][1]=y_ if y_!=5. else 0.
+for n in J['lamps']: J['lamps'][n]=[[float(v) for v in p] for p in lega(J['lamps'][n])] if n!='sorot' else J['lamps'][n]
+for o in ORANG: o[0]=float(lega([[o[0],o[1],0]])[0,0])
+J['kursi']=[float(v) for v in lega([J['kursi']])[0]]
+J['udara']={k:[(-1.56,lo[1],lo[2]),(1.56,hi[1],hi[2]+TINGGI),st] for k,(lo,hi,st) in J['udara'].items()}; X=1.62
 J['floor']=[[-X,-.1,-.12,X,57.1,0]]; J['height']=[[-9,-9,9,99,0,0]]; J['orang']=ORANG; J['bahan']=BAHAN; J['kursi_yaw']=0.
 print('orang',len(ORANG),{z_:sum(o[4]==z_ for o in ORANG) for z_ in('tiga','makan','satu','loko')}); simpan('kereta')

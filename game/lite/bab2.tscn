@@ -8,26 +8,26 @@
 [ext_resource type="Script" path="res://audio/sound.gd" id="6_17v1i"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="7_wiiyi"]
 
-[node name="Main" type="Node3D" unique_id=1995038261]
+[node name="Main" type="Node3D" unique_id=1865845510]
 script = ExtResource("1_fifro")
 part = 2
 
-[node name="Station" parent="." unique_id=2129667194 instance=ExtResource("2_c1oud")]
+[node name="Station" parent="." unique_id=847707144 instance=ExtResource("2_c1oud")]
 
 [node name="StationMaster" parent="." unique_id=1405039124 instance=ExtResource("3_1rc6u")]
 
 [node name="Player" parent="." unique_id=444514647 instance=ExtResource("4_msgm6")]
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=395428504]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=58266115]
 cull_mask = 524287
 current = true
 fov = 43.0
 far = 160.0
 script = ExtResource("5_bvjlt")
 
-[node name="Sound" type="Node" parent="." unique_id=507721486]
+[node name="Sound" type="Node" parent="." unique_id=106975864]
 script = ExtResource("6_17v1i")
 
-[node name="Hud" type="CanvasLayer" parent="." unique_id=1387271928]
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1567661635]
 layer = 5
 script = ExtResource("7_wiiyi")

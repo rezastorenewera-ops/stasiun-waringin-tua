@@ -54,4 +54,4 @@ func grabbed() -> void:
 	while c.falling < 0.0 and k < 4200: p.wish = Vector2.ZERO; turn_to(m.global_position); step(); k += 1
 	check(c.falling >= 0.0, "menyorot dia: tertangkap setelah %.1f detik" % (k * DT)); await wait(8.0); check(c.falling < 0.0 and p.control and game.hud.fade < 0.1, "kembali ke titik simpan"); caught = 0
 	if p.torch_up: p.toggle_torch()
-	await wait(1.0); await walk_to(Vector3(-0.30, 0, -21.8)); c.switch("depan"); await wait(1.4); c.switch("dapur"); await wait(1.4); await go("l1"); await wait(25.0); check(c.falling < 0.0, "diam di gelap: dia tidak datang"); caught = 0
+	await wait(1.0); await walk_to(Vector3(-0.5, 0, -21.8)); c.switch("depan"); await wait(1.4); c.switch("dapur"); await wait(1.4); await go("l1"); await wait(25.0); check(c.falling < 0.0, "diam di gelap: dia tidak datang"); caught = 0

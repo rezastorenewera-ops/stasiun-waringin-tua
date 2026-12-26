@@ -10,7 +10,7 @@ void fragment() {
 	#if WORLD > 0
 	vec3 base = lamps_ext[3].rgb * (0.55 + 0.35 * smoothstep(0.25, 0.0, d.y));
 	#else
-	vec3 base = vec3(0.0012, 0.0020, 0.0030) + dawn.rgb * (0.6 + 1.5 * smoothstep(0.35, -0.02, d.y));
+	vec3 base = sky_of(d);
 	#endif
 	ALBEDO = finish(air(base, CAMERA_POSITION_WORLD + d * 90.0, CAMERA_POSITION_WORLD), SCREEN_UV);
 }

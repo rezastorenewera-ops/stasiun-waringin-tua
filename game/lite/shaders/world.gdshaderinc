@@ -130,9 +130,9 @@ void fragment() {
 	if (t.r > 1e-5) spec += t / max(dot(Wn, l), 0.05) * glint(Wn, V, l, max(ro, 0.10), f0);
 #if WORLD == 1 && defined(FLAT)
 	if (tint.a < 0.12 && Wg.y > 0.9) {      // a puddle on the carriage floor: the boards show through, the lamps and the ceiling lie in it
-		vec2 g = (texture(noise_tex, wpos.xz * 1.3 + scene_time * vec2(0.05, 0.03)).rg - 0.5) * 0.05; vec3 R = reflect(-V, normalize(vec3(g.x, 1.0, g.y))); vec3 hit = wpos + R * (2.44 / max(R.y, 0.05)); float fr = 0.03 + 0.97 * pow(1.0 - clamp(V.y, 0.0, 1.0), 5.0); vec3 r = vec3(0.0);
+		vec2 g = (texture(noise_tex, wpos.xz * 1.3 + scene_time * vec2(0.05, 0.03)).rg - 0.5) * 0.05; vec3 R = reflect(-V, normalize(vec3(g.x, 1.0, g.y))); vec3 hit = wpos + R * (2.60 / max(R.y, 0.05)); float fr = 0.03 + 0.97 * pow(1.0 - clamp(V.y, 0.0, 1.0), 5.0); vec3 r = vec3(0.0);
 		for (int i = 0; i < 3; i++) { vec3 a = i == 0 ? lamp_a[0] : i == 1 ? lamp_b[0] : lamp_c[0], b = i == 0 ? lamp_a[1] : i == 1 ? lamp_b[1] : lamp_c[1]; vec2 d = min(abs(hit.xz - a.xz), abs(hit.xz - b.xz) + 0.0); float q = min(dot(hit.xz - a.xz, hit.xz - a.xz), dot(hit.xz - b.xz, hit.xz - b.xz)); r += lamps[i].rgb * (0.10 * exp(-q * 45.0) + 0.0040 * exp(-q * 0.5)); }
-		spec += r * fr * 6.0 * step(abs(hit.x), 1.5) + t * 0.03; col = vec3(0.020, 0.014, 0.009);
+		spec += r * fr * 6.0 * step(abs(hit.x), 1.75) + t * 0.03; col = vec3(0.020, 0.014, 0.009);
 	}
 #endif
 	ALBEDO = finish(air(col * light + spec, wpos, CAMERA_POSITION_WORLD), SCREEN_UV);

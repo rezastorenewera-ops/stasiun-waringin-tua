@@ -24,7 +24,7 @@ func _ready() -> void:
 func place_of(p: Vector3) -> String:
 	if p.x < -2.45: return "car" if p.x < -6.58 and p.x > -9.3 and p.z < -1.2 and p.z > -18.7 else "rel"
 	if (p.x > 3.52 and p.z > -2.3) or p.x > 6.72: return "wing"
-	return "shed" if p.z < -14.32 else "hall" if p.z < -2.3 and p.x > -1.6 else "peron" if p.z > -2.3 else "rel"
+	return "shed" if p.z < -14.32 and p.x > -1.72 and p.x < 5.2 and p.z > -24.2 else "hall" if p.z < -2.3 and p.x > -1.6 else "peron" if p.z > -2.3 else "rel"
 # ---- switches
 func fail_door() -> void: if door_t < 0.0: door_t = Curves.DOOR[0][0]
 func lamp(n: String, on: bool, at_once := false) -> void:
