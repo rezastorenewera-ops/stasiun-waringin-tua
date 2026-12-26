@@ -23,7 +23,7 @@ func mat(sh: String, p: Dictionary, nm: String) -> ShaderMaterial:
 	if mats.has(nm): return mats[nm]
 	var m := ShaderMaterial.new(); m.shader = load("res://lite/shaders/%s.gdshader" % sh)
 	for k in p: m.set_shader_parameter(k, p[k])
-	m.render_priority = 120 if sh == "sky" else -20 if nm.begins_with("orang_") else -10 if nm.begins_with("dia_") else 15 if sh == "leaf" else 10 if nm.begins_with("yard_") else 0      # solid things near him first and the sky last: what lies behind costs nothing
+	m.render_priority = -100 if sh == "sky" else -20 if nm.begins_with("orang_") else -10 if nm.begins_with("dia_") else 15 if sh == "leaf" else 10 if nm.begins_with("yard_") else 0      # solid things near him first. The sky belongs to the see-through things (it writes no depth): after everything solid, before beams, halos and rain
 	ResourceSaver.save(m, "res://lite/materials/%s.tres" % nm); m.take_over_path("res://lite/materials/%s.tres" % nm); mats[nm] = m; return m
 func v3(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
 func _init() -> void:

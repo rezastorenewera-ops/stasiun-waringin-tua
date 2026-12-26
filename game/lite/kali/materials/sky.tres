@@ -3,5 +3,5 @@
 [ext_resource type="Shader" path="res://lite/shaders/w2/sky.gdshader" id="1_k5fr8"]
 
 [resource]
-render_priority = 125
+render_priority = -100
 shader = ExtResource("1_k5fr8")

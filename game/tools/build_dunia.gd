@@ -20,7 +20,7 @@ func mat(sh: String, p: Dictionary, nm: String) -> ShaderMaterial:
 	if mats.has(nm): return mats[nm]
 	var m := ShaderMaterial.new(); m.shader = shader(sh)
 	for k in p: m.set_shader_parameter(k, p[k])
-	m.render_priority = 125 if sh == "sky" else 15 if sh in ["leaf", "sungai", "lewat_tanah"] else -10 if nm.begins_with("penelepon") else 0
+	m.render_priority = -100 if sh == "sky" else 15 if sh in ["leaf", "sungai", "lewat_tanah"] else -10 if nm.begins_with("penelepon") else 0
 	keep(m, dir() + "materials/%s.tres" % nm); mats[nm] = m; return m
 func v3(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
 func pos(q: Array) -> Vector3: return Vector3(q[0], q[2], -q[1])

@@ -3,5 +3,5 @@
 [ext_resource type="Shader" path="res://lite/shaders/w1/sky.gdshader" id="1_vthui"]
 
 [resource]
-render_priority = 125
+render_priority = -100
 shader = ExtResource("1_vthui")

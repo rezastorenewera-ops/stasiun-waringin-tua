@@ -32,7 +32,7 @@ func run() -> void:
 	game.hud.visible = false; var p = game.player; var s = game.station; var c = game.chapter; c.live = false; c.due.clear(); c.locked = false; game.cam.post = []; game.master.visible = false; game.told = {"lampu": 1, "senter": 1, "jalan": 1, "gerbang": 1}
 	for n in s.doors: s.set_open(n, 0.0 if Array(OS.get_environment("TUTUP").split(",", false)).any(func(d: String) -> bool: return n.begins_with(d)) else 1.0)      # TUTUP=door,door: these stay shut
 	await get_tree().physics_frame; await get_tree().physics_frame
-	var all := walkable(); var step := float(a[4]) if a.size() > 4 else 1.0; var pick := {}; var lo := Vector3.ONE * 1e9; var hi := -lo
+	p.collision_mask = 5; var all := walkable(); var step := float(a[4]) if a.size() > 4 else 1.0; var pick := {}; var lo := Vector3.ONE * 1e9; var hi := -lo
 	for q in all: lo = lo.min(q); hi = hi.max(q); var k := Vector2i(floori(q.x / step), floori(q.z / step)); if not pick.has(k): pick[k] = q
 	if int(a[2]) == 0: print("bisa diinjak: %.0f m2, x %.1f..%.1f, z %.1f..%.1f, %d tempat" % [all.size() * 0.0625, lo.x, hi.x, lo.z, hi.z, pick.size()])
 	for m in s.find_children("*", "MeshInstance3D", true, false): if m.mesh and m.mesh.get_surface_count() > 0 and (m.material_override if m.material_override else m.mesh.surface_get_material(0)) is ShaderMaterial and ((m.material_override if m.material_override else m.mesh.surface_get_material(0)) as ShaderMaterial).shader.resource_path.get_file() == "sky.gdshader": m.visible = false; m.set_meta("langit", true); m.layers = 0

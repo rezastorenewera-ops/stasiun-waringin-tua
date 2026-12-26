@@ -8,32 +8,32 @@
 [ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_gerbong_prop_gerbong_chr_gear_weathered_planks.res" id="6_7nwp3"]
 [ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_gerbong_prop_gerbong_glow_bola_jendela.res" id="7_geif7"]
 
-[node name="Gerbong63" type="Node3D" unique_id=686890956]
+[node name="Gerbong63" type="Node3D" unique_id=25038801]
 
-[node name="prop_gerbong_chr_gear_rusty_painted_metal" type="MeshInstance3D" parent="." unique_id=2361734]
+[node name="prop_gerbong_chr_gear_rusty_painted_metal" type="MeshInstance3D" parent="." unique_id=1342709896]
 cast_shadow = 0
 mesh = ExtResource("1_87t13")
 
-[node name="prop_gerbong_chr_gear_rusty_metal_02" type="MeshInstance3D" parent="." unique_id=1338986302]
+[node name="prop_gerbong_chr_gear_rusty_metal_02" type="MeshInstance3D" parent="." unique_id=521446942]
 cast_shadow = 0
 mesh = ExtResource("2_6w3rt")
 
-[node name="prop_gerbong_chr_gear_green_metal_rust" type="MeshInstance3D" parent="." unique_id=1736156386]
+[node name="prop_gerbong_chr_gear_green_metal_rust" type="MeshInstance3D" parent="." unique_id=347225393]
 cast_shadow = 0
 mesh = ExtResource("3_mxvhl")
 
-[node name="prop_gerbong_chr_flat" type="MeshInstance3D" parent="." unique_id=796180702]
+[node name="prop_gerbong_chr_flat" type="MeshInstance3D" parent="." unique_id=1953962684]
 cast_shadow = 0
 mesh = ExtResource("4_oxay6")
 
-[node name="prop_gerbong_chr_gear_wood_table_worn" type="MeshInstance3D" parent="." unique_id=1893346894]
+[node name="prop_gerbong_chr_gear_wood_table_worn" type="MeshInstance3D" parent="." unique_id=894364656]
 cast_shadow = 0
 mesh = ExtResource("5_popwx")
 
-[node name="prop_gerbong_chr_gear_weathered_planks" type="MeshInstance3D" parent="." unique_id=246337939]
+[node name="prop_gerbong_chr_gear_weathered_planks" type="MeshInstance3D" parent="." unique_id=1559339967]
 cast_shadow = 0
 mesh = ExtResource("6_7nwp3")
 
-[node name="bola_jendela" type="MeshInstance3D" parent="." unique_id=158498209]
+[node name="bola_jendela" type="MeshInstance3D" parent="." unique_id=556656811]
 cast_shadow = 0
 mesh = ExtResource("7_geif7")
