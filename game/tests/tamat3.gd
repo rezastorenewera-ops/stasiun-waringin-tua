@@ -32,10 +32,10 @@ func three() -> void:
 		if not game.arriving.is_empty(): break
 		step(); far = maxf(far, s.gone); both = both or (m.visible and c.him.visible); if c.cam.post.size() > 0: back = maxf(back, face_shown())
 		if i % 240 == 0: await get_tree().physics_frame
-	check(both, "Penelepon dan Kepala Stasiun di belakangnya"); check(far > 25.0, "kereta berbelok (%.0f m)" % far); check(back < 100.0, "wajah tetap tidak terlihat (%.0f)" % back); check(game.arriving.size() > 0, "lanjut ke penutup"); game.arriving = {}
+	check(both, "Penelepon dan Kepala Stasiun di belakangnya"); check(far > 25.0, "kereta berbelok (%.0f m)" % far); check(back < 100.0, "wajah tetap tidak terlihat (%.0f)" % back); check(game.arriving.get("to", 0) == 4, "lanjut ke penutup"); game.arriving = {}
 func four() -> void:
 	dark(); check(await use("wesel", "wesel"), "gembok dibuka"); await wait(3.0); check(await use("telepon", "h2") or c.has("angkat"), "telepon diangkat"); for i in 60 * 14: if game.arriving.is_empty(): step()
-	check(c.has("angkat") and game.arriving.size() > 0, "menuju akhir buruk"); game.arriving = {}
+	check(c.has("angkat") and game.arriving.get("to", 0) == 5, "menuju akhir buruk"); game.arriving = {}
 func grabbed() -> void:
 	if not p.torch_up: p.toggle_torch()
 	var k := 0

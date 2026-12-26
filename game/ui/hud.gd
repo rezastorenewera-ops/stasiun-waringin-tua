@@ -16,7 +16,11 @@ func _ready() -> void:
 	full(black); black.color = Color(0, 0, 0, 1); page.add_child(black)
 	full(title); title.alignment = BoxContainer.ALIGNMENT_CENTER; title.add_theme_constant_override("separation", 6); title.add_child(text("STASIUN  WARINGIN  TUA", 64, thin)); title.add_child(text("Kereta terakhir belum pernah diberangkatkan.", 24, body, 0.62)); title.add_child(gap(24 if Settings.touch else 56))
 	if resumable: title.add_child(button("judul", "Lanjutkan", func() -> void: resume_asked.emit()))
-	title.add_child(button("judul", "Main baru" if resumable else "Mulai", func() -> void: began.emit())); title.add_child(button("judul", "Pengaturan", settings.open)); title.add_child(button("judul", "Keluar", func() -> void: quit_asked.emit())); title.add_child(gap(12 if Settings.touch else 40)); title.add_child(text("Pakai headphone di ruangan gelap.", 18, body, 0.5)); title.add_child(text(Settings.note, 18, body, 0.42)); page.add_child(title)
+	title.add_child(button("judul", "Main baru" if resumable else "Mulai", func() -> void: began.emit())); if finished_once: title.add_child(button("judul", "Pilih bab", func() -> void: choose(true)))
+	title.add_child(button("judul", "Pengaturan", settings.open)); title.add_child(button("judul", "Keluar", func() -> void: quit_asked.emit())); title.add_child(gap(12 if Settings.touch else 40)); title.add_child(text("Pakai headphone di ruangan gelap.", 18, body, 0.5)); title.add_child(text(Settings.note, 18, body, 0.42)); page.add_child(title)
+	full(chooser); chooser.alignment = BoxContainer.ALIGNMENT_CENTER; chooser.add_theme_constant_override("separation", 6); chooser.visible = false; chooser.add_child(text("Pilih bab", 44, thin)); chooser.add_child(gap(26))
+	for i in 3: chooser.add_child(button("bab", ["Kereta Terakhir", "Penumpang ke-63", "Kali Lawang"][i], func() -> void: choose(false); chapter_asked.emit(i + 1)))
+	chooser.add_child(gap(14)); chooser.add_child(button("bab", "Kembali", func() -> void: choose(false))); page.add_child(chooser)
 	story_page()
 	full(menu); menu.color = Color(0.0, 0.004, 0.008, 0.72); menu.mouse_filter = Control.MOUSE_FILTER_STOP; menu.visible = false; var v := VBoxContainer.new(); full(v); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_theme_constant_override("separation", 6); menu.add_child(v)
 	v.add_child(text("Jeda", 44, thin)); v.add_child(gap(26)); v.add_child(button("jeda", "Lanjutkan", func() -> void: resumed.emit())); v.add_child(button("jeda", "Pengaturan", settings.open)); v.add_child(button("jeda", "Keluar", func() -> void: quit_asked.emit())); page.add_child(menu)
@@ -39,6 +43,10 @@ func say(s: String, seconds := 5.0, key := "") -> void: hint.text = s; hint_t = 
 func unsay(key: String) -> void: if hint_key == key: hint_t = 0.0; hint_key = ""      # done what it asked for
 # ---- the chapter: what he thinks, what there is to do, what lies in front of him
 var resumable := false      # a night was left unfinished
+var finished_once := false      # the end was reached before: every chapter can be opened from the title page
+signal chapter_asked(n: int)
+var chooser := VBoxContainer.new()
+func choose(on: bool) -> void: chooser.visible = on; title.visible = not on; buttons["bab/Kereta Terakhir" if on else "judul/Pilih bab"].grab_focus()
 var line := Label.new(); var line_t := 0.0; var aim_box := VBoxContainer.new(); var aim_text := Label.new(); var aim_t := 0.0; var middle := Label.new(); var middle_t := 0.0; var middle_over := false; var prompt := Label.new(); var kept := Label.new(); var kept_t := 0.0; var cell := Control.new(); var charge := 1.0; var cell_a := 0.0
 var sheet := ColorRect.new(); var sheet_head := Label.new(); var sheet_body := Label.new(); var film := Control.new(); var film_dot := ColorRect.new(); var film_time := Label.new(); var film_base := 0.0; var last := VBoxContainer.new()
 func shadowed(l: Label) -> Label: l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85)); l.add_theme_constant_override("shadow_outline_size", 8); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; return l

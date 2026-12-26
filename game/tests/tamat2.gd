@@ -1,7 +1,7 @@
 extends "res://tests/tamat.gd"
 ## Plays chapter two.   SCENE=bab2 BOT=tamat2 PARTS="1 2 3 4 tangkap" tools/tamat.sh
 var lit_moves := 0.0; var face_t := -9.0; var in_dark := 0.0
-func ready_() -> void: await get_tree().physics_frame; await get_tree().physics_frame; RenderingServer.render_loop_enabled = false; c = game.chapter; p = game.player; m = game.master; s = game.station; seed(4); game.arriving = {"carry": {"charge": 0.7}}; game.warm = 99; game.arrive()
+func ready_() -> void: game.stay = true; await get_tree().physics_frame; await get_tree().physics_frame; RenderingServer.render_loop_enabled = false; c = game.chapter; p = game.player; m = game.master; s = game.station; seed(4); game.arriving = {"carry": {"charge": 0.7}}; game.warm = 99; game.arrive()
 func defend() -> bool: return false      # light draws him: there is no holding him off here
 func step() -> void:
 	var before: Vector3 = m.global_position; var vis: bool = m.visible; var seen: bool = sees(before) and s.dim > 0.3; super.step()
@@ -45,7 +45,7 @@ func four() -> void:
 	for i in 60 * 20:
 		if game.arriving.is_empty(): step()
 		else: break
-	check(not game.arriving.is_empty() or c.has("rem"), "lanjut ke bab tiga"); game.arriving = {}
+	check(game.arriving.get("to", 0) == 3, "lanjut ke bab tiga"); game.arriving = {}
 	# the other way: doing nothing
 	state({"bangun": true, "surat": true, "karcis": true, "lubang": true, "pintu_tiga": true, "makan": true, "satu": true, "terkunci": true, "engkol": true, "pintu_satu": true, "loko": true}, "e0", "uji"); await wait(80.0); check(int(c.f.get("jatuh", 0)) == 1 or c.time_left > 60.0, "terlambat: diulang dari lokomotif"); await wait(6.0); check(p.control and game.hud.fade < 0.2, "bisa dicoba lagi")
 func grabbed() -> void:

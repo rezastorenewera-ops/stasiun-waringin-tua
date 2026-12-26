@@ -10,6 +10,12 @@ Versi baru dipasang menimpa versi lama; pengaturan dan simpanan tetap ada.
 
 Butuh Android 7 ke atas, prosesor 64-bit (arm64), OpenGL ES 3.0.
 
+Isi versi 0.4: cerita lengkap sampai tamat
+  Bab 1  Kereta Terakhir     stasiun
+  Bab 2  Penumpang ke-63     di dalam KA 63
+  Bab 3  Kali Lawang         rel, gardu, dan jembatan yang putus
+  Penutup 04.12, dan satu akhir lain kalau kamu salah memilih.
+
 Kontrol
   Jempol kiri      jalan. Dorong sampai ujung untuk jalan cepat.
   Geser di kanan   melihat dan mengarahkan senter
@@ -19,8 +25,9 @@ Kontrol
   Tombol jeda      kanan atas; tombol Kembali HP juga bisa
 
 Cara bertahan
-  Dia diam selama kena cahaya, dan mendekat saat gelap atau tidak kamu lihat.
-  Menyorotnya membuat dia mundur, tapi baterai jalan terus.
+  Bab 1: dia diam selama kena cahaya, dan mendekat saat gelap atau tidak kamu
+  lihat. Menyorotnya membuat dia mundur, tapi baterai jalan terus.
+  Mulai Bab 2 aturannya terbalik. Baca kertas di sakumu.
   Tempat yang lampunya menyala aman. Permainan tersimpan sendiri; pilih
   "Lanjutkan" di layar judul untuk meneruskan.
 

@@ -18,7 +18,7 @@ func rebuild() -> void:
 	for n in station.house: station.lamp(n, n == "kantor" and not has("tulis"), true)
 	for n in ["sekring", "papan", "peluit", "rantai", "papan_tangan"]: station.prop(n).visible = false
 	for i in [1, 2, 3, 4]: station.prop("baterai_%d" % i).visible = false
-	station.prop("tuas").rotation_degrees.x = -28.0; sound.wetness = 0.0; sound.loop("kereta", Vector3.ZERO, false)
+	station.prop("tuas").rotation_degrees.x = -28.0; sound.wetness = 0.0; sound.loop("jangkrik", null, true, 1.0, -15.0)
 func opening() -> void:
 	player.draining = false; player.charge = maxf(float(carried.get("charge", 0.7)), 0.5); player.torch_up = false; player.lit = false; player.arm = 0.0; player.power = 0.0; player.collision_mask = COLLIDE; player.global_position = Vector3(1.2, 0, 2.4); player.yaw = 1.62; player.rotation.y = 1.62; cam.snap(player.global_position, 1.62); locked = true; player.control = false; hud.fade = 1.0; hud.fade_to = 1.0; aim("", false); keep("Peron", true)
 	after(1.8, func() -> void: hud.card("04.12", 3.6, true)); after(6.6, func() -> void: hud.veil(0.0, 4.0)); after(9.6, free_hands); after(9.8, func() -> void: hud.tell("Hujannya berhenti.", 3.4)); after(14.0, func() -> void: hud.tell("KA 63. Di jalur satu. Pintunya terbuka.", 4.0)); after(18.8, func() -> void: hud.tell("Jejak kaki basah. Banyak sekali. Semuanya ke arah gerbang.", 4.6); aim("Lihat kantor Kepala Stasiun"))
@@ -48,7 +48,7 @@ func replay(dt: float) -> void:
 		if i != shot: shot = i; player.visible = false; station.blobs[0].visible = false; hud.veil(0.0, 0.01); hud.fade = 0.0; if i == 0: hud.rec(true, "04:26:10"); sound.flat("rec", -8.0); sound.loop("pita", null, true, 1.0, -18.0)
 		var w := Vector3(sin(film * 1.1) * 0.012, sin(film * 1.7) * 0.009, 0.0); cam.post = [q[0] + w, q[1] + w * 4.0 + Vector3(0.0, 0.0, 0.0), q[2]]; hud.rec_time("04:26:10", film)
 	elif shot < 99:
-		shot = 99; hud.rec(false, ""); hud.fade = 1.0; hud.veil(1.0, 0.01); sound.loop("pita", null, false); sound.flat("padam", -12.0); after(1.8, func() -> void: hud.card("Peronnya kosong. Tidak ada siapa pun di belakangmu.", 5.0, true)); after(8.0, func() -> void: hud.credits(Words.END); forget(); finished.emit())
+		shot = 99; hud.rec(false, ""); hud.fade = 1.0; hud.veil(1.0, 0.01); sound.loop("pita", null, false); sound.flat("padam", -12.0); after(1.8, func() -> void: hud.card("Peronnya kosong. Tidak ada siapa pun di belakangmu.", 5.0, true)); after(8.0, func() -> void: hud.credits(Words.END); forget(); Settings.remember("tamat", true); game.pointer(true); finished.emit())
 func lay_prints() -> void:      # two dozen people, from the train to the gate
 	var rng := RandomNumberGenerator.new(); rng.seed = 62; var all: Array = []
 	for i in 24:

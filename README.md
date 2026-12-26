@@ -17,8 +17,9 @@ Then the battery fails. When the light comes back, he is not where he was.
 
 ## The game
 
-Third person, one chapter. The light picture (OpenGL, `game/lite/`, the one the APK uses) has the whole chapter, from the chained gate
-to the last train; the film picture (Forward+) still has the platform and the waiting hall only. Both use the film's meshes, textures, cloth and walk. Open `game/` in Godot 4.8 and press Play. **WASD** walk, **mouse** look and aim, **F** or right button flashlight,
+Third person horror, three chapters and an epilogue, with two endings. The whole story (in Indonesian) is in [`CERITA.md`](CERITA.md). The light picture (OpenGL, `game/lite/`, the one the APK uses)
+has all of it: the station, night train KA 63, the river Kali Lawang, and the station again at dawn. The film picture (Forward+) still has the platform and the waiting hall only.
+Both use the film's meshes, textures, cloth and walk. Open `game/` in Godot 4.8 and press Play. **WASD** and mouse to walk and look, **F** flashlight,
 **E** use, **R** shake the flashlight, **Shift** walk faster, **Esc** menu (picture quality, mouse, volume), **F3** frame counter; gamepads work too.
 
 | | |
@@ -27,8 +28,10 @@ to the last train; the film picture (Forward+) still has the platform and the wa
 | `game/player/camera_rig.gd` | the film's framing, with walls taken into account |
 | `game/world/station.gd`, `game/master/master.gd` | lamps, puddle mirror, and the station master |
 | `game/core/game.gd` | order of events within a frame |
-| `game/core/chapter.gd`, `game/core/words.gd` | the chapter: what can be used, what follows, checkpoints, ending; and every line of text |
-| `game/tests/` | `tamat` plays the chapter to its last word, `walkbot` checks walking, light, camera and menus, `shots` takes stills, `clip` records a played stretch |
+| `game/core/bab.gd` | what every chapter shares: things to use, checkpoints, being caught, the way on to the next chapter |
+| `game/core/chapter.gd`, `bab2.gd`, `bab3.gd`, `penutup.gd`, `buruk.gd` | the chapters, the epilogue and the bad ending; `words*.gd` hold every line of text |
+| `game/master/master.gd`, `penelepon.gd` | who stands still in the light, and who comes to it |
+| `game/tests/` | `tamat`, `tamat2`, `tamat3`, `tamat4` play the chapters to the last word, `putar` photographs scenes that play by themselves, `walkbot` checks walking, light, camera and menus, `shots` takes stills, `clip` records a played stretch |
 
     python3 blender/g01_clips.py && python3 blender/g02_rooms.py       # clips with their folds; gate and collision
     GAME=1 python3 blender/s12_gi.py                                   # bounced light, with the gate in place
@@ -37,11 +40,15 @@ to the last train; the film picture (Forward+) still has the platform and the wa
     godot --headless --path game -- walkbot                            # checks; exits with 1 if one fails
     python3 blender/g03_chapter.py && python3 blender/g08_sound_chapter.py    # the other rooms, everything that moves, their sounds
     LIGHT=1 tools/lite_all.sh tex                                      # baked light and buffers for the light picture, then its scenes
-    tools/tamat.sh                                                     # a bot plays the chapter, its parts at the same time
+    python3 blender/s14_penumpang.py && python3 blender/h11_tanda.py   # the passengers and the Caller; signs of chapters two and three
+    python3 blender/g04_kereta.py && python3 blender/h10_dunia.py kereta 1.0 && tools/build_dunia.sh kereta 2 1      # the train, its light, its scene
+    python3 blender/g05_kali.py && python3 blender/h10_dunia.py kali 1.0 && tools/build_dunia.sh kali 3 2            # the river, the same way
+    tools/tamat.sh                                                     # a bot plays chapter one, its parts at the same time
+    SCENE=bab2 BOT=tamat2 tools/tamat.sh; SCENE=bab3 BOT=tamat3 tools/tamat.sh; SCENE=penutup BOT=tamat4 PARTS=1 tools/tamat.sh; SCENE=buruk BOT=tamat4 PARTS=1 tools/tamat.sh
     LITE=1 tools/test_game.sh                                          # the light picture (OpenGL), used on Android and old GPUs, with touch controls
     linux/buat.sh    windows/buat.sh    android/buat.sh                # packages, in <platform>/hasil (the APK needs a signing key)
 
-**The game's frame rate on a real graphics card has not been measured yet.**
+The only frame rate measured on a real device so far: version 0.2.0 on a phone with a Mali-G57 MC2, mode "Sedang", 45 frames a second, lowest 40.
 
 ## Godot project
 

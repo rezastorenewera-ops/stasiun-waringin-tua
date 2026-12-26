@@ -61,7 +61,7 @@ func use(id: String, near := "") -> bool:
 			log_.append("%s %.0f" % [id, t]); return true
 	print("  tidak bisa memakai ", id, " dari ", p.global_position, " fokus ", c.focus); return false
 func run() -> void:
-	await get_tree().physics_frame; await get_tree().physics_frame; RenderingServer.render_loop_enabled = false; c = game.chapter; p = game.player; m = game.master; s = game.station; game.begin(); seed(4)
+	game.stay = true; await get_tree().physics_frame; await get_tree().physics_frame; RenderingServer.render_loop_enabled = false; c = game.chapter; p = game.player; m = game.master; s = game.station; game.begin(); seed(4)
 	var a := OS.get_cmdline_user_args(); var part: String = a[1] if a.size() > 1 else ""
 	if part in ["", "1"]: await one()
 	if part == "2": state({"lampu": true, "masuk": true, "hilang": true, "panel": true, "pintu_hall": true, "pintu_loket": true}, "loket_m", "Cari sekring di loket")
@@ -99,7 +99,7 @@ func four() -> void:
 	for i in 60 * 70:
 		step(); if c.reel >= 0 and c.reel < 9: clips[c.reel] = true
 		if not game.arriving.is_empty(): break
-	check(clips.size() == 7, "enam rekaman diputar, yang terakhir dua bagian (%d)" % clips.size()); check(not game.arriving.is_empty() and game.arriving.carry.has("charge"), "lanjut ke Bab 2 dengan sisa baterai"); check(c.saved(true) == 1, "simpanan Bab 1 tetap ada sampai Bab 2 dimulai"); game.arriving = {}
+	check(clips.size() == 7, "enam rekaman diputar, yang terakhir dua bagian (%d)" % clips.size()); check(game.arriving.get("to", 0) == 2 and game.arriving.carry.has("charge"), "lanjut ke Bab 2 dengan sisa baterai"); check(c.saved(true) == 1, "simpanan Bab 1 tetap ada sampai Bab 2 dimulai"); game.arriving = {}
 func go_on() -> void:      # closed at the worst moment, opened again from the title page: nothing may be lost for good
 	state({"lampu": true, "masuk": true, "hilang": true, "panel": true, "pintu_hall": true, "pintu_loket": true, "sekring": true, "terpasang": true, "engkol": 4}, "gudang", "Engkol gensetnya, empat kali"); c.power_on(); await wait(5.0); check(c.has("listrik") and not c.has("berdering"), "tersimpan sebelum telepon berdering"); var at: Vector3 = p.global_position
 	c.f = {}; c.kept = {}; c.due.clear(); c.rebuild(); p.global_position = Vector3(0.6, 0, 9); check(c.resume(), "simpanan terbaca"); check(p.global_position.distance_to(at) < 0.1 and c.has("terpasang"), "lanjut di tempat yang sama"); await wait(8.0); check(c.has("berdering"), "telepon tetap berdering setelah dilanjutkan"); check(s.lit("hall"), "lampu gedung tetap menyala")

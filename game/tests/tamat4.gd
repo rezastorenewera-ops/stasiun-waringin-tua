@@ -21,4 +21,4 @@ func seat() -> void:
 	for i in 60 * 70:
 		step(); had = maxi(had, c.bowed); low = maxf(low, p.bow); if not game.arriving.is_empty(): break
 		if i % 240 == 0: await get_tree().physics_frame
-	check(had == c.heads.size(), "semua kepala menunduk (%d)" % had); check(low > 0.9, "yang terakhir dia sendiri"); check(game.arriving.get("resume", false), "kembali ke tuas wesel"); game.arriving = {}
+	check(had == c.heads.size(), "semua kepala menunduk (%d)" % had); check(low > 0.9, "yang terakhir dia sendiri"); check(game.arriving.get("resume", false) and game.arriving.get("to", 0) == 3, "kembali ke tuas wesel"); game.arriving = {}

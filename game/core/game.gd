@@ -10,6 +10,7 @@ const Settings = preload("res://core/settings.gd"); const Curves = preload("res:
 const Story = preload("res://core/bab.gd")
 const SCENES := {1: "res://lite/main.tscn", 2: "res://lite/bab2.tscn", 3: "res://lite/bab3.tscn", 4: "res://lite/penutup.tscn", 5: "res://lite/buruk.tscn"}; const TALES := {1: "res://core/chapter.gd", 2: "res://core/bab2.gd", 3: "res://core/bab3.gd", 4: "res://core/penutup.gd", 5: "res://core/buruk.gd"}
 @export var part := 1
+static var stay := false       # a test looks at where the way would lead, without going there
 static var arriving := {}    # on the way from one chapter to the next: {carry, resume}
 var chapter: Node = null     # the story, where the station has all its rooms
 const KEEP := "user://lanjut.cfg"      # where the player stood when the game reopens itself in another graphics mode
@@ -21,14 +22,14 @@ var lost := -1.0            # seconds since the light failed in front of him
 var alive := 0.0
 var auto: Node = null       # a test at the controls
 
-func _enter_tree() -> void: get_node("Hud").resumable = Story.saved(Settings.testing()) > 0 and not Settings.testing()
+func _enter_tree() -> void: get_node("Hud").resumable = Story.saved(Settings.testing()) > 0 and not Settings.testing(); get_node("Hud").finished_once = Settings.recall("tamat", false) and part == 1
 func _ready() -> void:
 	Settings.read(); Settings.actions(); if Settings.lite(): Settings.quality = Settings.LITE
 	elif Settings.quality == Settings.LITE: Settings.quality = 3 if not Settings.testing() else 0      # opened by hand with the other renderer
 	Settings.buses(); sound.setup(player, station, master); Settings.place(get_window()); Settings.apply(get_window(), station); get_window().size_changed.connect(func() -> void: Settings.rescale(get_window())); cam.snap(player.global_position, player.rotation.y); pointer(true)
 	hud.began.connect(begin); hud.resumed.connect(func() -> void: pause(false)); hud.changed.connect(retune); hud.restart_wanted.connect(func() -> void: note_down(); Settings.restart(get_tree())); hud.quit_asked.connect(leave); Input.joy_connection_changed.connect(func(_d: int, on: bool) -> void: if not on and state == PLAY: pause(true))
 	if Settings.touch: hud.touch.pressed.connect(tapped)
-	if "places" in station and not station.places.is_empty(): chapter = load(TALES[part]).new(); add_child(chapter); chapter.setup(self); hud.resume_asked.connect(carry_on); hud.closed.connect(chapter.use); hud.home_asked.connect(func() -> void: home())
+	if "places" in station and not station.places.is_empty(): chapter = load(TALES[part]).new(); add_child(chapter); chapter.setup(self); hud.resume_asked.connect(carry_on); hud.closed.connect(chapter.use); hud.home_asked.connect(func() -> void: home()); hud.chapter_asked.connect(func(n: int) -> void: if n == 1: begin() else: go(n, {"charge": 0.7}))
 	get_tree().auto_accept_quit = false; if not arriving.is_empty(): state = COMING; hud.arrive(); pointer(false)
 	frame(0.0); var a := OS.get_cmdline_user_args()
 	if a.is_empty() and part == 1: take_up()
@@ -37,7 +38,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST: leave()
 	elif what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and state == PLAY and auto == null: pause(true)
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST: back()      # Android's own back gesture
-func go(n: int, carry := {}, resume := false) -> void: arriving = {"carry": carry, "resume": resume}; get_tree().change_scene_to_file.call_deferred(SCENES[n])
+func go(n: int, carry := {}, resume := false) -> void: arriving = {"carry": carry, "resume": resume, "to": n}; if not stay: get_tree().change_scene_to_file.call_deferred(SCENES[n])
 func home() -> void: arriving = {}; get_tree().change_scene_to_file.call_deferred(SCENES[1])
 func arrive() -> void:      # the next chapter begins behind the black picture
 	var a := arriving; arriving = {}; state = PLAY; player.control = true; if auto == null: pointer(false)
@@ -77,6 +78,7 @@ func pause(on: bool) -> void: state = PAUSED if on else PLAY; hud.pause(on); poi
 func pointer(on: bool) -> void: if not Settings.touch: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
 func back() -> void:
 	if hud.settings.visible: hud.settings.step_back()
+	elif hud.chooser.visible: hud.choose(false)
 	elif state in [PLAY, PAUSED]: pause(state == PLAY)
 func tapped(what: String) -> void:      # a button on the glass
 	if state != PLAY: return
