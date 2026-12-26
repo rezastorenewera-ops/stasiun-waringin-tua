@@ -26,3 +26,8 @@ __pycache__/
 /game/android/
 export_credentials.cfg
 .env*
+/work/android/
+/work/karakter_utama/
+/android/hasil/
+/linux/hasil/
+/windows/hasil/

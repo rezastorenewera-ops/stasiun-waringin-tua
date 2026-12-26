@@ -1,13 +1,14 @@
-STASIUN WARINGIN TUA  -  versi uji 0.1.1 (Linux 64-bit)
+STASIUN WARINGIN TUA  -  versi uji VERSI (Linux 64-bit)
 
 Cara main
-  tar xzf StasiunWaringinTua_v0.1.1_Linux.tar.gz
+  tar xzf StasiunWaringinTua_vVERSI_Linux.tar.gz
   cd StasiunWaringinTua
   ./StasiunWaringinTua.x86_64
 
 Berkas .pck harus tetap satu folder dengan programnya.
 
-Butuh driver Vulkan. Di Arch Linux:
+Mode Sangat Rendah memakai OpenGL dan jalan di kartu grafis lama. Empat mode di
+atasnya butuh driver Vulkan. Di Arch Linux:
   AMD      sudo pacman -S vulkan-radeon
   Intel    sudo pacman -S vulkan-intel
   NVIDIA   sudo pacman -S nvidia-utils
@@ -23,7 +24,7 @@ Kontrol
   Mouse        melihat dan mengarahkan senter
   F            senter (atau klik kanan)
   Shift        jalan lebih cepat
-  Esc          menu: kualitas gambar, mouse, volume
+  Esc          jeda dan Pengaturan (grafis, resolusi, suara, tombol)
   F3           tampilkan atau sembunyikan FPS
 Gamepad juga bisa dipakai.
 

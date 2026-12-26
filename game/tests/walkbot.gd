@@ -19,6 +19,7 @@ func run() -> void:
 	await get_tree().physics_frame; await get_tree().physics_frame
 	var p = game.player; p.stepped.connect(func(_f: int, _k: float) -> void: strikes += 1); game.begin()
 	if OS.get_cmdline_user_args().has("menu"): await menu(); print("SELESAI, gagal: ", bad); get_tree().quit(1 if bad else 0); return
+	if OS.get_cmdline_user_args().has("sentuh"): await thumbs(p); print("SELESAI, gagal: ", bad); get_tree().quit(1 if bad else 0); return
 	if OS.get_cmdline_user_args().has("kamera"): cameras(p); print("SELESAI, gagal: ", bad); get_tree().quit(1 if bad else 0); return
 	for i in 4:
 		var m := 9.0
@@ -90,3 +91,22 @@ func click(c: Control, along := 0.5) -> void:
 	var at: Vector2 = c.get_global_transform_with_canvas() * (c.size * Vector2(along, 0.5)); var m := InputEventMouseMotion.new(); m.position = at; m.global_position = at; get_viewport().push_input(m, true); await get_tree().process_frame
 	for down in [true, false]: var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = down; e.position = at; e.global_position = at; get_viewport().push_input(e, true)
 	await get_tree().process_frame
+
+# thumbs on the glass (SENTUH=1), at the shapes of real phones and a tablet; two at once, sliding off buttons, letting go
+func finger(i: int, at: Vector2, down: bool) -> void: var e := InputEventScreenTouch.new(); e.index = i; e.position = at; e.pressed = down; get_viewport().push_input(e, true)
+func slide(i: int, a: Vector2, b: Vector2) -> void: for k in 6: var e := InputEventScreenDrag.new(); e.index = i; e.position = a.lerp(b, (k + 1) / 6.0); e.relative = (b - a) / 6.0; get_viewport().push_input(e, true)
+func thumbs(p) -> void:
+	const Settings = preload("res://core/settings.gd"); var hud = game.hud; var t = hud.touch; var w = hud.settings; check(Settings.touch, "mode sentuh aktif"); var kept := FileAccess.get_file_as_bytes(Settings.FILE)
+	for size in [Vector2i(1600, 720), Vector2i(2400, 1080), Vector2i(1280, 720), Vector2i(2048, 1536)]:
+		get_window().size = size; if game.state == game.PAUSED: game.pause(false)
+		for i in 3: await get_tree().process_frame
+		var full := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size); var at := func(q: Vector2) -> Vector2: return t.get_global_transform_with_canvas() * q
+		for n in ["senter", "kocok", "aksi", "jeda"]: check(full.encloses(Rect2(at.call(t.spot(n)) - Vector2.ONE * t.radius(n) * hud.scale.x, Vector2.ONE * 2.0 * t.radius(n) * hud.scale.x)), "%s: tombol %s di dalam layar" % [size, n])
+		for a in ["senter", "kocok", "aksi", "jeda"]: for b in ["senter", "kocok", "aksi", "jeda"]: if a < b: check(t.spot(a).distance_to(t.spot(b)) > t.radius(a) + t.radius(b) + 6.0, "%s: %s tidak menimpa %s" % [size, a, b])
+		var s: Vector2 = at.call(t.home()); finger(0, s, true); slide(0, s, s + Vector2(0, -t.RING * 0.95 * hud.scale.x)); check(t.walk.y > 0.95 and absf(t.walk.x) < 0.05 and not t.brisk, "%s: stik maju %s" % [size, t.walk]); slide(0, s, s + Vector2(0, -t.RING * 1.5 * hud.scale.x)); check(t.brisk, "%s: dorong penuh = jalan cepat" % size)
+		var l := Vector2(full.size.x * 0.7, full.size.y * 0.45); finger(1, l, true); slide(1, l, l + Vector2(full.size.y * 0.25, 0)); check(absf(t.take().x - 0.25) < 0.01 and t.walk.y > 0.95, "%s: melihat sambil berjalan" % size); finger(1, l, false)
+		var up: bool = p.torch_up; finger(2, at.call(t.spot("senter")), true); finger(2, at.call(t.spot("senter")), false); check(p.torch_up != up or p.raise_t >= 0.0, "%s: tombol senter" % size); finger(0, s, false); check(t.walk == Vector2.ZERO, "%s: lepas = berhenti" % size); go(3.0, Vector2.ZERO)
+		finger(0, at.call(t.spot("jeda")), true); check(game.state == game.PAUSED and hud.menu.visible and not t.visible, "%s: tombol jeda" % size); await get_tree().process_frame; await click(hud.buttons["jeda/Pengaturan"]); check(w.visible, "%s: Pengaturan terbuka" % size); var f: Transform2D = w.frame.get_global_transform_with_canvas(); check(full.encloses(Rect2(f.origin, w.frame.size * f.get_scale())), "%s: jendelanya muat" % size)
+		w.picked("mode", 0); check(Settings.phone == 0 and Settings.drawn(get_window()).y == mini(1080, size.y), "%s: Tinggi, 3D %s" % [size, Settings.drawn(get_window())]); w.picked("mode", 2); check(absi(Settings.drawn(get_window()).y - 600) < 3, "%s: Hemat, 3D %s" % [size, Settings.drawn(get_window())]); w.picked("mode", 1)
+		check(not w.line("vsync").visible and w.line("swipe").visible, "%s: isi Pengaturan versi HP" % size); game.back(); check(not w.visible and hud.menu.visible, "%s: tombol Kembali Android menutup Pengaturan" % size); game.back(); check(game.state == game.PLAY and t.visible, "%s: lalu melanjutkan game" % size)
+	var out := FileAccess.open(Settings.FILE, FileAccess.WRITE); out.store_buffer(kept); out.close()

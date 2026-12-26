@@ -8,13 +8,19 @@ func run() -> void:
 	var a := OS.get_cmdline_user_args(); var warm := 14; await get_tree().physics_frame; await get_tree().physics_frame; game.begin(); game.hud.visible = false
 	for n in a.slice(2):
 		if n.begins_with("warm="): warm = int(n.substr(5)); continue
+		if n == "kaca":      # what a thumb sees while playing
+			game.hud.visible = true; game.hud.title.visible = false; game.hud.fade = 0.0; game.hud.fade_to = 0.0; game.hud.touch.visible = true; game.hud.touch.alpha = 1.0; game.hud.touch.shown.aksi = true; game.hud.touch.label = "Buka pintu"; game.hud.touch.charge = 0.62; game.hud.touch.shown.kocok = true; game.hud.touch.queue_redraw(); game.hud.say("Jempol kiri untuk berjalan, geser di kanan untuk melihat"); game.hud.tick(1.0, 0.0); game.hud.count(0.03); game.frame(0.01)
+			for i in 3: await RenderingServer.frame_post_draw
+			shot(a[1], n); game.hud.visible = false; continue
 		if n == "judul": game.hud.visible = true; game.hud.title.visible = true; game.hud.fade = 1.0; game.hud.fade_to = 1.0; game.hud.tick(0.0, 0.0); await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; shot(a[1], n); game.hud.visible = false; continue
-		if n in ["menu", "atur_grafis", "atur_suara", "atur_kontrol", "atur_tanya"]:
+		if n in ["menu", "atur_grafis", "atur_suara", "atur_kontrol", "atur_tanya", "atur_daftar"]:
 			game.hud.visible = true; game.hud.title.visible = false; game.hud.fade = 0.0; game.hud.fade_to = 0.0; game.hud.pause(true)
-			if n != "menu": game.hud.settings.open(); game.hud.settings.open_tab("grafis" if n == "atur_tanya" else n.substr(5))
+			if n != "menu": game.hud.settings.open(); game.hud.settings.open_tab("grafis" if n in ["atur_tanya", "atur_daftar"] else n.substr(5))
 			if n == "atur_tanya": game.hud.settings.ask(1)
+			if n == "atur_daftar": game.hud.settings.fields.height.show_popup()
 			game.hud.tick(0.0, 0.0); await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; shot(a[1], n)
 			if n == "atur_tanya": game.hud.settings.drop()
+			if n == "atur_daftar": game.hud.settings.fields.height.get_popup().hide()
 			game.hud.pause(false); game.hud.visible = false; continue
 		var close: bool = n in ["muka", "muka_dekat", "muka_jauh"]; var lens := {"muka": [1.15, 38.0], "muka_dekat": [0.62, 34.0], "muka_jauh": [2.6, 38.0]}
 		var s: Array = [Vector3(0.25, 0, -0.35), PI - 0.35, -0.02, false, -1.0, 1.0] if close else AT[n]; var p = game.player; p.global_position = s[0]; p.yaw = s[1]; p.wish = Vector2.ZERO; p.torch_up = s[3]; p.lit = s[3]; p.arm = 1.0 if s[3] else 0.0; p.settle = 1.0; p.raise_t = -1.0; p.power = 1.0 if s[3] else 0.0; p.phase = p.START_PHASE; p.cell = 1.0; p.walk = 0.0; game.station.door_level = s[5]; game.station.door_t = -1.0; game.told = {"lampu": 1, "senter": 1, "jalan": 1, "gerbang": 1}; game.lost = -1.0; game.master.visible = n != "balik"; game.master.seen = 0.0; game.master.turn_t = -1.0; game.cam.snap(s[0], s[1]); game.cam.pitch = s[2]; game.cam.aim_w = 1.0 if s[3] else 0.0

@@ -1,0 +1,27 @@
+STASIUN WARINGIN TUA  -  versi uji untuk Android
+
+Pasang
+1. Kirim StasiunWaringinTua-<versi>.apk ke HP (Drive, WhatsApp sebagai dokumen, atau kabel).
+2. Ketuk berkasnya. Android akan minta izin "Instal aplikasi tidak dikenal" untuk
+   aplikasi yang dipakai membukanya: izinkan, lalu ketuk Instal.
+3. Kalau Play Protect bertanya, pilih "Tetap instal". Peringatan itu muncul karena
+   game ini tidak lewat Play Store.
+Versi baru dipasang menimpa versi lama; pengaturan dan simpanan tetap ada.
+
+Butuh Android 7 ke atas, prosesor 64-bit (arm64), OpenGL ES 3.0.
+
+Kontrol
+  Jempol kiri      jalan. Dorong sampai ujung untuk jalan cepat.
+  Geser di kanan   melihat dan mengarahkan senter
+  Tombol senter    nyala / mati
+  Tombol jeda      kanan atas; tombol Kembali HP juga bisa
+
+Pengaturan (menu jeda)
+  Mode grafis      Tinggi, Sedang, Hemat. Kalau tersendat, coba Hemat.
+  Kontrol          kecepatan geser, ukuran tombol, getar
+  Tampilkan FPS    angka di pojok kiri atas
+
+Merakit sendiri (Linux, Godot 4.8 + template Android)
+  KUNCI=<keystore> KUNCI_NAMA=<alias> KUNCI_SANDI=<sandi> android/buat.sh
+  Kunci tanda tangan tidak ada di repo. Tanpa kunci yang sama, versi baru tidak
+  bisa menimpa versi yang sudah terpasang.

@@ -8,6 +8,7 @@ func _ready() -> void:
 	Settings.read(); var test := Settings.testing(); path = LIGHT if Settings.lite() else FILM
 	if test: get_tree().change_scene_to_file.call_deferred(path); return
 	DisplayServer.mouse_set_mode(DisplayServer.MOUSE_MODE_HIDDEN); label.text = "Memuat"; label.add_theme_font_override("font", load("res://ui/fonts/Inter-Regular.otf")); label.add_theme_color_override("font_color", Color(0.9, 0.92, 0.93, 0.6)); label.set_anchors_and_offsets_preset(PRESET_CENTER); label.grow_horizontal = GROW_DIRECTION_BOTH; label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; add_child(label)
+	if OS.has_feature("mobile"): Settings.quality = Settings.LITE; path = LIGHT; ResourceLoader.load_threaded_request(path); return      # one picture there, made for it
 	if not Settings.window: get_window().mode = Window.MODE_FULLSCREEN
 	if not Settings.chosen:
 		var g := Gpu.suggest(); Settings.quality = g[0]; Settings.write(); Settings.remember("dipilih_untuk", g[1])
@@ -25,7 +26,7 @@ func _ready() -> void:
 	ResourceLoader.load_threaded_request(path)
 func _process(dt: float) -> void:
 	if label.get_parent() == null: return
-	t += dt; label.add_theme_font_size_override("font_size", maxi(int(size.y / 1080.0 * 24.0), 14)); label.text = "Memuat" + ".".repeat(int(t * 2.0) % 4)
+	t += dt; label.add_theme_font_size_override("font_size", maxi(int(size.y / 1080.0 * (36.0 if Settings.touch else 24.0)), 14)); label.text = "Memuat" + ".".repeat(int(t * 2.0) % 4)
 	match ResourceLoader.load_threaded_get_status(path):
 		ResourceLoader.THREAD_LOAD_LOADED: get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(path)); set_process(false)
-		ResourceLoader.THREAD_LOAD_FAILED: label.text = "Data game tidak lengkap. Ekstrak ulang paketnya."; set_process(false)
+		ResourceLoader.THREAD_LOAD_FAILED: label.text = "Data game tidak lengkap. Pasang ulang gamenya."; set_process(false)

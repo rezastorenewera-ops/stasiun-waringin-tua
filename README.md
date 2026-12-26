@@ -1,8 +1,8 @@
 # Stasiun Waringin Tua
 
-> **Status:** the project is being turned into a horror game for PC (Linux first, Windows later), in `game/` (see [The game](#the-game)). It keeps the film's
-> full picture quality; an Android version was set aside because a phone would need a lighter picture. The rest of this page describes
-> the film it started from.
+> **Status:** the project is being turned into a horror game, in `game/` (see [The game](#the-game)). One source, three builds:
+> [`android/`](android), [`linux/`](linux) and [`windows/`](windows) each hold that platform's build script and player notes.
+> The rest of this page describes the film it started from.
 
 A 31-second third-person gameplay reveal in one uncut shot. At night, an explorer walks through the rain into an abandoned
 Indonesian station, stops at a dark doorway, raises a flashlight, thumbs the switch and finds that someone is already inside.
@@ -34,7 +34,8 @@ lighting, cloth and walk. Open `game/` in Godot 4.8 and press Play. **WASD** wal
     python3 blender/g05_export.py && python3 blender/g06_sound.py      # buffers and sounds
     tools/game_assets.sh && tools/build_game.sh                        # the film's textures, then the scenes
     godot --headless --path game -- walkbot                            # checks; exits with 1 if one fails
-    tools/export_game.sh Linux OUTDIR
+    LITE=1 tools/test_game.sh                                          # the light picture (OpenGL), used on Android and old GPUs, with touch controls
+    linux/buat.sh    windows/buat.sh    android/buat.sh                # packages, in <platform>/hasil (the APK needs a signing key)
 
 **The game's frame rate on a real graphics card has not been measured yet.**
 
