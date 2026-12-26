@@ -59,7 +59,7 @@ vec3 finish(vec3 x, vec2 suv) {
 float beams(vec3 eye, vec3 dir, float len, vec3 lamp, float soft, float fall) { vec3 o = lamp - eye; float m = dot(o, dir); float h = sqrt(max(dot(o, o) - m * m, 0.0) + soft); return (atan((len - m) / h) + atan(m / h)) / h * exp(-h * fall); }
 vec3 air(vec3 x, vec3 wp, vec3 eye) {
 	vec3 d = wp - eye; float len = max(length(d), 1e-3); d /= len; float in_ = indoors(wp); float out_ = 1.0 - in_ * indoors(eye);      // 0 when the whole view lies inside
-	float yard = smoothstep(-1.4, -4.4, mix(eye.x, wp.x, 0.6)) * out_; float t = exp(-len * (0.012 + 0.034 * yard));
+	float yard = max(smoothstep(-1.4, -4.4, mix(eye.x, wp.x, 0.6)), 0.7 * smoothstep(15.0, 22.0, wp.z)) * out_; float t = exp(-len * (0.012 + 0.034 * yard));
 	vec3 glow = lamps_ext[0].rgb * beams(eye, d, len, vec3(0.55, 3.45, -1.55), 0.30, 0.45) * 0.0021 + lamps_ext[1].rgb * (beams(eye, d, len, vec3(0.55, 2.80, 3.55), 0.20, 0.80) + 0.7 * beams(eye, d, len, vec3(0.55, 2.85, 10.5), 0.20, 0.80)) * 0.00045 + lamps_ext[2].rgb * mix(0.25, 1.0, yard) * beams(eye, d, len, vec3(-9.42, 6.10, -7.02), 0.80, 0.17) * 0.0007;
 	vec3 mid = eye + d * min(len * 0.6, 9.0) - vec3(-9.42, 4.0, -7.02); float near = dot(mid, mid) / 45.0; glow += lamps_ext[2].rgb * (1.0 - t) * yard * 0.0022 / (1.0 + near * near);      // the yard's own mist, lit from the lamp
 	// the flashlight's own cone, from behind it: the narrow part at the lens is a mesh (beam.gdshader)

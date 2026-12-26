@@ -10,7 +10,7 @@ c=lambda d:float(np.cos(np.radians(d)))
 # lamps: group, segment a, segment b, cone outer / inner, weight.  door lamp | tubes | yard lamp | sky (group 3 needs no lamp)
 DOOR_=[0,.55,1.63,3.60,.55,1.63,3.60,c(80),c(62),1.]; TUBES=[[1,.55,-4.15,2.85,.55,-2.95,2.85,c(89),c(60),1.],[1,.55,-11.1,2.89,.55,-9.9,2.89,c(89),c(60),.70]]; YARD=[2,-9.42,7.02,6.22,-9.42,7.02,6.22,c(86),c(70),1.]; LEAK=[[2]+t[1:9]+[t[9]*.27] for t in TUBES]
 J=json.load(open(B+'/work/game/chapter.json'))['lamps']; PL=lambda g,p,w:[g,*p,*p,c(87),c(60),w]; HALL=[(1.0,4.0,3.62),(3.6,9.6,3.62)]
-LAMPS=dict(peron=[DOOR_,*TUBES,YARD],hall=[DOOR_,YARD,*LEAK]+[PL(1,p,.35) for p in HALL],wing=[PL(0,J['lorong1'],.8),PL(0,J['lorong2'],.8),PL(1,J['loket'],.35),PL(1,J['kantor'],.35),YARD,*LEAK],shed=[PL(0,J['gudang'],.8),YARD]+[PL(1,p,.35) for p in HALL],car=[[0,*J['lentera'],*J['lentera'],-1,-1,.5],YARD]); LAMPS['yard']=LAMPS['rel']=LAMPS['peron']; LAMPS={k:np.ascontiguousarray(np.array(v,np.float32)) for k,v in LAMPS.items()}
+LAMPS=dict(peron=[DOOR_,*TUBES,YARD,PL(0,J['jalan'],1.1)],hall=[DOOR_,YARD,*LEAK]+[PL(1,p,.35) for p in HALL],wing=[PL(0,J['lorong1'],.8),PL(0,J['lorong2'],.8),PL(1,J['loket'],.35),PL(1,J['kantor'],.35),YARD,*LEAK],shed=[PL(0,J['gudang'],.8),YARD]+[PL(1,p,.35) for p in HALL],car=[[0,*J['lentera'],*J['lentera'],-1,-1,.5],YARD]); LAMPS['yard']=LAMPS['rel']=LAMPS['peron']; LAMPS={k:np.ascontiguousarray(np.array(v,np.float32)) for k,v in LAMPS.items()}
 tri=[];alb=[];own=[]
 for i,(p,b,z,m,k) in enumerate(parts):
     if k in('leaf','glow','prop') and not b.startswith('trunk'): continue

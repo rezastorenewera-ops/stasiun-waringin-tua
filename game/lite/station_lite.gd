@@ -30,7 +30,7 @@ func brightness(b: float) -> void: RenderingServer.global_shader_parameter_set("
 func rgb(c: Color, k: float) -> Vector4: var l := c.srgb_to_linear(); return Vector4(l.r * k, l.g * k, l.b * k, 0.0)
 func prop(n: String) -> Node3D: return get_node("Props/" + n)
 func _ready() -> void:
-	for k in ["door_lamp_bulb", "tube_glow_0", "tube_glow_1", "post_bulb", "signal_lens", "jendela_kereta", "lampu_depan"] + BULBS.values().reduce(func(a: Array, b: Array) -> Array: return a + b, []).map(func(n: String) -> String: return "bola_" + n): glow[k] = (find_child("*" + k, true, false) as MeshInstance3D).mesh.surface_get_material(0)
+	for k in ["door_lamp_bulb", "tube_glow_0", "tube_glow_1", "post_bulb", "signal_lens", "jendela_kereta", "lampu_depan"] + ["bola_jalan"] + BULBS.values().reduce(func(a: Array, b: Array) -> Array: return a + b, []).map(func(n: String) -> String: return "bola_" + n): glow[k] = (find_child("*" + k, true, false) as MeshInstance3D).mesh.surface_get_material(0)
 	for h in $Halos.get_children(): halo[String(h.name)] = h.material_override
 	lens_shape = Projection.create_perspective(eye.fov, 1.0, eye.near, eye.far);
 	for m in find_children("*", "MeshInstance3D", true, false):
@@ -102,9 +102,13 @@ func set_open(n: String, k := 1.0) -> void:
 func is_open(n: String) -> bool: return swing.keys().any(func(k: String) -> bool: return k.begins_with(n) and swing[k][1] > 0.5)
 func turn_door(n: String) -> void: var a: Vector2 = doors[n]; prop(n).rotation_degrees.y = lerpf(a.x, a.y, Curves.smooth(swing[n][0]))
 func rush(z: float, v: float) -> void:      # the last train
-	train_z = z; train_v = v; train_on = 1.0; for n in ["kereta_loko", "kereta_gerbong", "kereta_gerbong_2", "kereta_gerbong_3"]: prop(n).visible = true
+	train_z = z; train_v = v; train_on = 1.0
+	if flare.is_empty():      # its lamps in the rain
+		for i in 2: var h: MeshInstance3D = $Halos/Post.duplicate(); h.material_override = h.material_override.duplicate(); h.material_override.set_shader_parameter("colour", Vector3(1.0, 0.88, 0.66)); h.material_override.set_shader_parameter("size", [15.0, 7.0][i]); h.custom_aabb = AABB(Vector3.ONE * -8.0, Vector3.ONE * 16.0); $Halos.add_child(h); flare.append(h)
+	for n in ["kereta_loko", "kereta_gerbong", "kereta_gerbong_2", "kereta_gerbong_3"]: prop(n).visible = true
 func darken(on: bool) -> void: yard_level = 0.0 if on else 1.0; tube_level = [0.0, 0.0] if on else [1.0, 1.0]; if on: door_t = -1.0; door_level = 0.0
 func signal_green(on: bool) -> void: var c := Color(0.10, 1.0, 0.45) if on else Color(1.0, 0.05, 0.03); glow.signal_lens.set_shader_parameter("colour", c); halo.Signal.set_shader_parameter("colour", Vector3(0.08, 1.0, 0.42) if on else Vector3(1.0, 0.06, 0.03))
+var flare: Array[MeshInstance3D] = []
 func train_gone() -> bool: return train_on > 0.0 and train_z < -110.0
 func tick(dt: float, cam: Camera3D, player: Node3D) -> void:
 	time += dt; var rs := RenderingServer; rs.global_shader_parameter_set("scene_time", time); var master: Node3D = get_node("../StationMaster")
@@ -134,12 +138,13 @@ func tick(dt: float, cam: Camera3D, player: Node3D) -> void:
 	var one := func(n: String, k: float) -> Vector4: return rgb(bulb.call(h[n]), k * h[n])
 	rs.global_shader_parameter_set("lamps_ext", Projection(rgb(warm, 13.5 * d), tubes, yard, sky)); rs.global_shader_parameter_set("lamps_int", Projection(rgb(warm, 13.5 * d), one.call("hall", 22.0), yard, sky))
 	rs.global_shader_parameter_set("lamps_wing", Projection(one.call("lorong", 13.0), one.call("kantor", 24.0), into, sky)); rs.global_shader_parameter_set("lamps_shed", Projection(one.call("gudang", 13.0), one.call("hall", 22.0), yard, sky)); rs.global_shader_parameter_set("lamps_car", Projection(one.call("lentera", 7.0), Vector4.ZERO, yard, sky))
+	glow.bola_jalan.set_shader_parameter("energy", 26.0 * d); halo.L_jalan.set_shader_parameter("energy", 0.55 * pow(maxf(d, 0.0), 0.6))
 	for n in swing:
 		var s: Array = swing[n]; if s[0] != s[1]: s[0] = move_toward(s[0], s[1], dt / s[2]); turn_door(n)
 	engine = lerpf(engine, engine_to, 1.0 - exp(-dt * 0.9)); engine_turn = fposmod(engine_turn + engine * 26.0 * dt, TAU); prop("roda").rotation.x = engine_turn
 	if train_on > 0.0:
 		train_z -= train_v * dt; prop("kereta_loko").position.z = train_z; for i in 3: prop(["kereta_gerbong", "kereta_gerbong_2", "kereta_gerbong_3"][i]).position.z = train_z + 14.4 + i * 15.7
-		glow.jendela_kereta.set_shader_parameter("energy", 4.5); rs.global_shader_parameter_set("train", Vector4(train_z, 0.0, 42.0, 3.4))
+		glow.jendela_kereta.set_shader_parameter("energy", 1.55 * (0.94 + 0.06 * sin(time * 23.0))); var front := smoothstep(-6.0, 2.0, train_z - cam.global_position.z); for i in 2: flare[i].global_position = Vector3(-4.35, [2.66, 0.95][i], train_z + 0.15); flare[i].material_override.set_shader_parameter("energy", [1.7, 1.0][i] * front); rs.global_shader_parameter_set("train", Vector4(train_z, 0.0, 42.0, 3.4))
 	# the flashlight, and what stands in its way
 	var lens: Transform3D = player.lens(); var on: float = player.brightness(); var t: SpotLight3D = player.torch; rs.global_shader_parameter_set("torch_beam", rgb(t.light_color, t.light_energy * 1.1)); rs.global_shader_parameter_set("torch_at", lens.origin); rs.global_shader_parameter_set("torch_dir", -lens.basis.z.normalized())
 	pane.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on > 0.0 else SubViewport.UPDATE_DISABLED

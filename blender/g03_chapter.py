@@ -53,6 +53,10 @@ for n,c,m in S['parts']:
     if not len(a[3]): continue
     for k,x in zip(('V','N','UV','T'),a): st[n+'/'+k]=x
     sp.append((n,c,m))
+for k,(b,d) in enumerate(((3,(10.2,-19.5,.9)),(3,(21.4,-23.5,.9)),(1,(27.5,-35.,.9)))):      # trees along the road behind the gate
+    for q in('tree','trunk'):
+        for n,c,m in S['parts']:
+            if n.split('|')[0]==f'{q}_{b}': r=f'{q}_j{k}|{len(sp)}'; [st.__setitem__(r+'/'+x,S[n+'/'+x]+np.float32(d) if x=='V' else S[n+'/'+x]) for x in('V','N','UV','T')]; sp.append((r,c,m))
 np.savez(O+'station_game.npz',parts=np.array(sp),**st)
 # ---- new rooms.  collection name = zone; 'prop.<name>' = something that moves, modelled about its own hinge
 J={'box':[],'walls':[],'props':{},'height':[],'places':{}}; MAPS={}
@@ -272,6 +276,10 @@ tt=T[(V[:,2]>2.775)[T].all(1)]; u,i=np.unique(tt,return_inverse=True); RAW.appen
 def disc(name,zone,M=None):
     bm=bmesh.new(); lathe(bm,[(-.004,0),(-.004,.105),(.004,.105),(.004,0)],36,tr(0,0,0,90)); finish(bm,name+'_putih','white_enamel',zone,M,smooth=40); bm=bmesh.new(); lathe(bm,[(-.005,.104),(-.005,.142),(.005,.142),(.005,.104),(-.005,.104)],36,tr(0,0,0,90)); finish(bm,name+'_hijau','papan_hijau',zone,M,smooth=40); bm=bmesh.new(); lathe(bm,[(-.36,0),(-.36,.013),(-.13,.011),(-.13,0)],12); finish(bm,name+'_gagang','wood_bench',zone,M,smooth=50)
 bm=bmesh.new(); lathe(bm,[(0,.24),(.004,.245),(.004,.335),(0,.34)],40,tr(0,0,0,0,-90)); finish(bm,'tanda','white_enamel',dyn('tanda',(-1.30,-2.90,.001)),smooth=None); bm=bmesh.new(); addbox(bm,(-.10,-.035,.0),(.10,.035,.004),.0); addbox(bm,(-.035,-.10,.0),(.035,.10,.004),.0); finish(bm,'tanda_silang','white_enamel','prop.tanda',smooth=None)      # where the station master stands to send a train off
+# ---- the road behind the gate: wet ground, a low wall, a street lamp far enough away to be only a promise
+road=lambda x,y:Vector((x,y,-.03-.10*min(1,max(0,(-15.4-y)/3))+.05*fbm(x,y,3.,.35)*min(1,max(0,(-15.6-y)))-.03*math.exp(-((abs(x-.4)-.8)/.22)**2)*min(1,max(0,(-16-y)/2)))); grid('jalan',np.linspace(-9,11,41),np.concatenate([np.linspace(-15.02,-24,31),np.linspace(-25,-52,19)])[::-1],road,'ground','yard')
+for s,x in((-1,-3.3),(1,4.6)): many(f'jalan_tembok_{(s+1)//2}','yard','wall_ext',[((x-.11,y0-3.4,-.3),(x+.11,y0,1.15+.05*math.sin(y0*7))) for y0 in(-15.2,-18.8,-22.4,-26.0)]+[((x-.17,y0-.22,-.3),(x+.17,y0+.12,1.42)) for y0 in(-18.7,-22.3,-25.9,-29.5)],.012)
+bm=bmesh.new(); tube(bm,[(3.4,-23.,-.3),(3.4,-23.,3.9),(3.25,-23.,4.35),(2.7,-23.,4.55),(2.2,-23.,4.52)],[.06,.045,.035,.028,.024],8); finish(bm,'jalan_tiang','rust','yard',smooth=50); lamp('jalan','yard',2.2,-23.,4.53,.22,.19)
 SIZE['papan_hijau']=1.; disc('papan',dyn('papan',(XA+.075,-8.9,1.40),90)); disc('papan_tangan',dyn('papan_tangan',(0,0,0),hidden=True))
 def cell(name,at): bm=bmesh.new(); z=dyn(name,at); [lathe(bm,[(0,0),(0,.0165),(.056,.0165),(.056,0)],14,tr(s*.018,0,0)) for s in(-1,1)]; finish(bm,name+'_badan','carriage_cream',z,smooth=50); bm=bmesh.new(); [lathe(bm,[(.056,0),(.056,.0168),(.060,.0165),(.060,.006),(.064,.006),(.064,0)],14,tr(s*.018,0,0)) for s in(-1,1)]; finish(bm,name+'_ujung','rust',z,smooth=50)
 cell('baterai_1',(XA+.30,-4.75,.98)); cell('baterai_2',(3.35,GY1-.30,.90)); cell('baterai_3',(6.75,-9.35,.787)); cell('baterai_4',(AX+.80,11.62,ZF+.447))
@@ -298,7 +306,7 @@ bm=bmesh.new()      # whoever rides in it
 for s in(-1,1):
     for k,(a,b) in enumerate(win):
         for q in range(2):
-            if rng.uniform()<.72: cx=a+(.26+.46*q)+rng.normal(0,.04); hh=1.52+rng.uniform(-.05,.16); X=s*(hw-.075); P=[(-.21,1.1),(-.20,hh-.10),(-.13,hh-.02),(-.055,hh),(-.085,hh+.07),(-.085,hh+.17),(-.04,hh+.225),(.04,hh+.225),(.085,hh+.17),(.085,hh+.07),(.055,hh),(.13,hh-.02),(.20,hh-.10),(.21,1.1)]; f=bm.faces.new([bm.verts.new((X,cx+u*s,v)) for u,v in P]); f.normal_update(); f.normal.x*s<0 and f.normal_flip()
+            if rng.uniform()<.72: cx=a+(.26+.46*q)+rng.normal(0,.04); hh=1.52+rng.uniform(-.05,.16); X=s*(hw-.075); w_=rng.uniform(.92,1.08); cap=rng.uniform()<.3; P=[(-.215,1.1),(-.212,hh-.17),(-.195,hh-.115),(-.155,hh-.07),(-.085,hh-.04),(-.052,hh-.01),(-.05,hh+.03)]+([(-.088*math.sin(t),hh+.125-.118*math.cos(t)) for t in np.linspace(.62,2*math.pi-.62,17)] if not cap else [(-.088*math.sin(t),hh+.125-.118*math.cos(t)) for t in np.linspace(.62,1.75,6)]+[(-.092,hh+.17),(-.086,hh+.255),(.086,hh+.255),(.092,hh+.17)]+[(.088*math.sin(t),hh+.125-.118*math.cos(t)) for t in np.linspace(1.75,.62,6)])+[(.05,hh+.03),(.052,hh-.01),(.085,hh-.04),(.155,hh-.07),(.195,hh-.115),(.212,hh-.17),(.215,1.1)]; P=[(u*w_,v) for u,v in P]; f=bm.faces.new([bm.verts.new((X,cx+u*s,v)) for u,v in P]); f.normal_update(); f.normal.x*s<0 and f.normal_flip()
 finish(bm,'penumpang','black',z)
 # ---- flatten
 dg=bpy.context.evaluated_depsgraph_get(); out={}; parts=[]
@@ -327,7 +335,7 @@ J['box']=old+J['box']; J['hull']=[dict(h,p=[[q[0],q[1]-TROLLEY] for q in h['p']]
 # ground: [x0,y0,x1,y1, height at x0, height at x1], first match wins
 J['height']=[[ST[0],ya-.3,ST[3],yb+.3,-.85,0.],[CX1,DA[0]-.3,CX1+.83,DA[1]+.3,ZF,-.85],[CX1,DB[0]-.3,CX1+.83,DB[1]+.3,ZF,-.85],[CX0,CY0,CX1,CY1,ZF,ZF],[-12,-15,ST[0],42,-.85,-.85]]
 J['hides']+=[b for b in J['box'][nb0:] if b[2]==0 and b[5]==Z]; J['doors']=dict(pintu_hall=[6.72,3.65,1.1],pintu_loket=[6.735,-2.85,1.1],pintu_kantor=[7.5,-6.0,1.1],pintu_peron=[3.42,-10.6,1.1],palang=[ST[3]+.06,(ya+yb)/2,.9],pintu_gerbong=[CX1-.03,sum(DA)/2,ZF+1.1])
-J['floor']=[[ST[3],-60,-.4,40,40,0],[ST[0],-60,-.4,ST[3],ST[1],0],[ST[0],ST[2],-.4,ST[3],40,0],[-40,-60,-1.3,ST[0],60,-.85],[CX0,CY0,ZF-.1,CX1,CY1,ZF]]; J['bars']=dict(palang=[[-1.80,ya-.05,.02,-1.60,yb+.05,3]]); J['lamps']={k:list(v) for k,v in dict(lorong1=(7.5,1.6,ZC-.60),lorong2=(7.5,-4.3,ZC-.60),loket=(5.0,-3.9,ZC-.64),kantor=(5.9,-9.0,ZC-.60),gudang=(1.7,17.2,GZ-.68),hall1=(1.0,4.0,3.62),hall2=(3.6,9.6,3.62),lentera=(lx,ly,lz+.12)).items()}; J['car']=[CX0,CY0,CX1,CY1,ZF]
+J['floor']=[[ST[3],-60,-.4,40,40,0],[ST[0],-60,-.4,ST[3],ST[1],0],[ST[0],ST[2],-.4,ST[3],40,0],[-40,-60,-1.3,ST[0],60,-.85],[CX0,CY0,ZF-.1,CX1,CY1,ZF]]; J['bars']=dict(palang=[[-1.80,ya-.05,.02,-1.60,yb+.05,3]]); J['lamps']={k:list(v) for k,v in dict(lorong1=(7.5,1.6,ZC-.60),lorong2=(7.5,-4.3,ZC-.60),loket=(5.0,-3.9,ZC-.64),kantor=(5.9,-9.0,ZC-.60),gudang=(1.7,17.2,GZ-.68),hall1=(1.0,4.0,3.62),hall2=(3.6,9.6,3.62),lentera=(lx,ly,lz+.12),jalan=(2.2,-23.,4.31)).items()}; J['car']=[CX0,CY0,CX1,CY1,ZF]
 json.dump(J,open(O+'chapter.json','w')); z={}
 for q,n,c,m,k in parts: z.setdefault(c,[0,0]); z[c][0]+=len(out[q+'/T']); z[c][1]+=1
 print({k:v for k,v in z.items() if not k.startswith('prop')},'props',sum(v[0] for k,v in z.items() if k.startswith('prop')),len(J['props'])); print('boxes',len(J['box']),'station parts',len(sp),'of',len(S['parts']))

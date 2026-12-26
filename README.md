@@ -17,23 +17,27 @@ Then the battery fails. When the light comes back, he is not where he was.
 
 ## The game
 
-Third person, one chapter planned. Playable so far: the platform and the waiting hall, with the film's own meshes, textures,
-lighting, cloth and walk. Open `game/` in Godot 4.8 and press Play. **WASD** walk, **mouse** look and aim, **F** or right button flashlight,
-**Shift** walk faster, **Esc** menu (picture quality, mouse, volume), **F3** frame counter; gamepads work too.
+Third person, one chapter. The light picture (OpenGL, `game/lite/`, the one the APK uses) has the whole chapter, from the chained gate
+to the last train; the film picture (Forward+) still has the platform and the waiting hall only. Both use the film's meshes, textures, cloth and walk. Open `game/` in Godot 4.8 and press Play. **WASD** walk, **mouse** look and aim, **F** or right button flashlight,
+**E** use, **R** shake the flashlight, **Shift** walk faster, **Esc** menu (picture quality, mouse, volume), **F3** frame counter; gamepads work too.
 
 | | |
 |---|---|
 | `game/player/player.gd` | blends the clips cut from the performance, aims the flashlight, drapes the matching cloth folds |
 | `game/player/camera_rig.gd` | the film's framing, with walls taken into account |
 | `game/world/station.gd`, `game/master/master.gd` | lamps, puddle mirror, and the station master |
-| `game/core/game.gd` | order of events within a frame, and the story so far |
-| `game/tests/` | `walkbot` plays both rooms and checks them, `shots` takes stills, `clip` records a played stretch |
+| `game/core/game.gd` | order of events within a frame |
+| `game/core/chapter.gd`, `game/core/words.gd` | the chapter: what can be used, what follows, checkpoints, ending; and every line of text |
+| `game/tests/` | `tamat` plays the chapter to its last word, `walkbot` checks walking, light, camera and menus, `shots` takes stills, `clip` records a played stretch |
 
     python3 blender/g01_clips.py && python3 blender/g02_rooms.py       # clips with their folds; gate and collision
     GAME=1 python3 blender/s12_gi.py                                   # bounced light, with the gate in place
     python3 blender/g05_export.py && python3 blender/g06_sound.py      # buffers and sounds
     tools/game_assets.sh && tools/build_game.sh                        # the film's textures, then the scenes
     godot --headless --path game -- walkbot                            # checks; exits with 1 if one fails
+    python3 blender/g03_chapter.py && python3 blender/g08_sound_chapter.py    # the other rooms, everything that moves, their sounds
+    LIGHT=1 tools/lite_all.sh tex                                      # baked light and buffers for the light picture, then its scenes
+    tools/tamat.sh                                                     # a bot plays the chapter, its parts at the same time
     LITE=1 tools/test_game.sh                                          # the light picture (OpenGL), used on Android and old GPUs, with touch controls
     linux/buat.sh    windows/buat.sh    android/buat.sh                # packages, in <platform>/hasil (the APK needs a signing key)
 

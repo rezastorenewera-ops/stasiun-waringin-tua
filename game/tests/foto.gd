@@ -1,5 +1,5 @@
 extends Node
-## Pictures of chosen moments.   -- foto <folder> <list.json> <part> <of>     list: [{n, x, z, yaw (deg), pitch, torch, lamps[], doors[], dia[x,z,yaw], eye[x,y,z], at[x,y,z], train, dark}]
+## Pictures of chosen moments, and with "ui" of the screens over them (SENTUH=1 shows the touch controls).   -- foto <folder> <list.json> <part> <of>     list: [{n, x, z, yaw (deg), pitch, torch, lamps[], doors[], dia[x,z,yaw], eye[x,y,z], at[x,y,z], train, dark}]
 var game: Node3D
 func _ready() -> void: run.call_deferred()
 func run() -> void:
@@ -17,6 +17,17 @@ func run() -> void:
 		if q.has("train"): s.rush(q.train, 0.0)
 		await get_tree().physics_frame; await get_tree().physics_frame; game.cam.snap(p.global_position, yaw); game.cam.pitch = q.get("pitch", 0.0); game.cam.aim_w = p.arm
 		for k in 40: game.frame(1.0 / 60.0)
+		if q.has("ui"): await screen(q)
 		if q.has("eye"): game.cam.global_position = Vector3(q.eye[0], q.eye[1], q.eye[2]); game.cam.look_at(Vector3(q.at[0], q.at[1], q.at[2])); game.cam.fov = q.get("fov", 60.0); s.tick(0.0, game.cam, p)
 		RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%02d_%s.jpg" % [a[1], i, q.get("n", "")], 0.92); RenderingServer.render_loop_enabled = false
 	get_tree().quit()
+func screen(q: Dictionary) -> void:      # story screens: "main" (aim, thought, prompt), "catatan", "rekaman", "tamat", "jatuh"
+	var h = game.hud; var c = game.chapter; h.visible = true; h.fade = 0.0; h.fade_to = 0.0; c.live = true; c.f = q.get("f", {}); c.kept = {"f": c.f, "at": game.player.global_position, "yaw": game.player.yaw, "charge": q.get("charge", 0.6), "goal": "", "where": "uji", "torch": q.get("torch", true)}; c.restore()
+	h.fade = 0.0; h.fade_to = 0.0
+	match q.ui:
+		"catatan": c.read(q.id)
+		"rekaman", "tamat": c.ending()
+		"jatuh": h.fade = 1.0; h.fade_to = 1.0; h.card(q.text, 4.0, true)
+	if q.get("goal", "") != "": h.goal(q.goal)
+	if q.get("tell", "") != "": h.tell(q.tell, 5.0)
+	for k in int(q.get("sec", 1.0) * 60.0): game.frame(1.0 / 60.0); h.tick(1.0 / 60.0, 60.0)

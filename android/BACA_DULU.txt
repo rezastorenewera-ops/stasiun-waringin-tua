@@ -13,12 +13,20 @@ Butuh Android 7 ke atas, prosesor 64-bit (arm64), OpenGL ES 3.0.
 Kontrol
   Jempol kiri      jalan. Dorong sampai ujung untuk jalan cepat.
   Geser di kanan   melihat dan mengarahkan senter
-  Tombol senter    nyala / mati
+  Tombol senter    nyala / mati. Garis di sekelilingnya adalah sisa baterai.
+  Tombol tangan    muncul di dekat benda yang bisa dipakai, diambil, atau dibaca
+  Tombol kocok     muncul saat baterai habis; HP-nya digoyang juga bisa
   Tombol jeda      kanan atas; tombol Kembali HP juga bisa
+
+Cara bertahan
+  Dia diam selama kena cahaya, dan mendekat saat gelap atau tidak kamu lihat.
+  Menyorotnya membuat dia mundur, tapi baterai jalan terus.
+  Tempat yang lampunya menyala aman. Permainan tersimpan sendiri; pilih
+  "Lanjutkan" di layar judul untuk meneruskan.
 
 Pengaturan (menu jeda)
   Mode grafis      Tinggi, Sedang, Hemat. Kalau tersendat, coba Hemat.
-  Kontrol          kecepatan geser, ukuran tombol, getar
+  Kontrol          kecepatan geser, ukuran tombol, getar, goyang HP
   Tampilkan FPS    angka di pojok kiri atas
 
 Merakit sendiri (Linux, Godot 4.8 + template Android)
