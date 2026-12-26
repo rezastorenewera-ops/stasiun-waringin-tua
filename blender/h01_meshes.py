@@ -77,7 +77,7 @@ if __name__=='__main__':
     R_=np.load(GM+'/rooms.npz')      # what the game adds
     for r,b,zone,m in R_['parts']:
         if b in('gate_iron','gate_chain'): continue      # those move now: see g03_chapter.py
-        q=f'{len(parts)}'; [out.__setitem__(q+'/'+x,a) for x,a in zip(('V','N','UV','T'),divide(*[R_[str(r)+x] for x in('/V','/N','/UV','/T')],reach))]; parts.append((q,str(b),str(zone),str(m),'vert')); tot[1]+=len(out[q+'/T'])
+        q=f'{len(parts)}'; [out.__setitem__(q+'/'+x,a) for x,a in zip(('V','N','UV','T'),(lambda *q:q if b.startswith('tanah_jauh') else divide(*q,reach))(*[R_[str(r)+x] for x in('/V','/N','/UV','/T')]))]; parts.append((q,str(b),str(zone),str(m),'vert')); tot[1]+=len(out[q+'/T'])
     K_=np.load(GM+'/chapter.npz')      # the rooms of the chapter, and what moves in them
     for r,b,zone,m,k in K_['parts']:
         r,b,zone,m,k=map(str,(r,b,zone,m,k)); V,N,UV,T=[K_[r+x] for x in('/V','/N','/UV','/T')]; tot[0]+=len(T); prop=zone.startswith('prop.')

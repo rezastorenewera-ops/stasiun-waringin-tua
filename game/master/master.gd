@@ -35,6 +35,11 @@ func tick(dt: float, player: Node3D, cam: Camera3D = null) -> void:
 	if turn_t < 0.0 and (seen > 1.3 or near < 5.0): turn_t = 0.0; from = head.rotation.y; noticed.emit()
 	if turn_t >= 0.0:
 		turn_t += dt; var to := to_local(player.global_position); var want := clampf(atan2(-to.x, -to.z), -1.25, 1.25); var k := Curves.smooth(turn_t / 1.4); head.rotation = Vector3(0.0, lerpf(from, want, k), deg_to_rad(2.0) * k)
+	stir(dt)
+var life := 0.0; var stirred := Vector2.ZERO
+func stir(dt: float) -> void:      # he stands still, but not like a statue: weight that shifts, a head that is never quite at rest
+	life += dt; var s := Vector2(0.0050 * sin(life * 0.61) + 0.0022 * sin(life * 1.73), 0.0045 * sin(life * 0.47 + 1.0) + 0.0030 * sin(life * 1.31)); rotation.x += s.x - stirred.x; rotation.z += s.y - stirred.y; stirred = s
+	head.rotation.x = 0.020 * sin(life * 0.53) + 0.012 * sin(life * 1.9)
 func leave() -> void: if visible: visible = false; gone.emit()
 # ---- where he can walk: named places, joined where a person can pass; some joints need an open door
 func chart(points: Dictionary, links: Array) -> void:
@@ -47,7 +52,7 @@ func unlock(door: String, on := true) -> void:
 	if not on: for g in gates.get(door, []): if way.are_points_connected(g[0], g[1]): way.disconnect_points(g[0], g[1])
 func spot(n: String) -> Vector3: return way.get_point_position(names[n])
 func stand(at: Vector3, towards: Vector3) -> void: global_position = Vector3(at.x, height.call(at) if height.is_valid() else 0.0, at.z); face(towards); seen = 0.0; turn_t = -1.0; head.rotation = Vector3.ZERO
-func face(p: Vector3) -> void: var d := p - global_position; if Vector2(d.x, d.z).length() > 0.05: rotation = Vector3(0, atan2(-d.x, -d.z), 0)
+func face(p: Vector3) -> void: var d := p - global_position; if Vector2(d.x, d.z).length() > 0.05: rotation = Vector3(0, atan2(-d.x, -d.z), 0); stirred = Vector2.ZERO
 func hunt_from(n: String, player: Node3D, speed := 0.7, wait := 0.0) -> void: hunting = true; pace = speed; away = wait; held = 0.0; owed = 0.0; path_in = 0.0; stand(spot(n), player.global_position); visible = wait <= 0.0
 func call_off() -> void: hunting = false; held = 0.0; leave()
 func nearest(p: Vector3) -> int:      # the closest place he can get to in a straight line

@@ -2,6 +2,9 @@ extends "res://tests/tamat.gd"
 ## Plays chapter two.   SCENE=bab2 BOT=tamat2 PARTS="1 2 3 4 tangkap" tools/tamat.sh
 var lit_moves := 0.0; var face_t := -9.0; var in_dark := 0.0
 func ready_() -> void: game.stay = true; await get_tree().physics_frame; await get_tree().physics_frame; RenderingServer.render_loop_enabled = false; c = game.chapter; p = game.player; m = game.master; s = game.station; seed(4); game.arriving = {"carry": {"charge": 0.7}}; game.warm = 99; game.arrive()
+func past_pages() -> void:      # the recap comes first, also before a checkpoint
+	while not c.leaves.is_empty(): step()
+	await wait(0.2)
 func defend() -> bool: return false      # light draws him: there is no holding him off here
 func step() -> void:
 	var before: Vector3 = m.global_position; var vis: bool = m.visible; var seen: bool = sees(before) and s.dim > 0.3; super.step()
@@ -11,7 +14,8 @@ func sees(q: Vector3) -> bool: var d: Vector3 = q + Vector3.UP * 1.3 - game.cam.
 func run() -> void:
 	await ready_(); var a := OS.get_cmdline_user_args(); var part: String = a[1] if a.size() > 1 else ""
 	if part in ["", "1"]: await one()
-	if part == "2": state({"bangun": true, "surat": true, "daftar": true, "karcis": true, "lubang": true, "pintu_tiga": true}, "m0", "Cari jalan ke gerbong berikutnya")
+	else: await past_pages()
+	if part == "2": state({"bangun": true, "surat": true, "daftar": true, "karcis": true, "lubang": true, "pintu_tiga": true}, "m0", "Cari jalan ke gerbong depan")
 	if part in ["", "2"]: await two()
 	if part == "3": state({"bangun": true, "surat": true, "daftar": true, "karcis": true, "lubang": true, "pintu_tiga": true, "makan": true, "kunci": true, "depan_mati": true, "dapur": true, "pintu_makan": true, "satu": true}, "s0", "Cari jalan ke lokomotif")
 	if part in ["", "3"]: await three()
@@ -31,7 +35,7 @@ func two() -> void:
 	while m.global_position.distance_to(m.spot("d1")) > 0.6 and n < 60.0 and c.falling < 0.0: await wait(0.5); n += 0.5
 	check(m.global_position.distance_to(m.spot("d1")) < 0.6, "dia pindah ke dapur setelah %.1f detik" % n); await go("m2"); await go("r3"); check(await use("pintu_makan", "m9"), "pintu kelas satu dibuka"); await wait(1.4); await walk_to(Vector3(0, 0, -32.6)); await wait(1.0); check(c.has("satu"), "sampai di kelas satu"); check(caught == 0, "tidak tertangkap (%d)" % caught)
 func three() -> void:
-	check(await use("pintu_satu", "s7"), "pintu lokomotif dicoba"); check(not c.has("pintu_satu"), "belum mau dibuka"); check(await use("catatan_2", "k1m"), "surat Karsa"); await wait(3.0); check(c.has("berdering"), "telepon berdering"); check(await use("telepon", "k1"), "telepon dijawab"); check(await use("engkol", "k1"), "engkol diambil"); check(await use("baterai_2", "k2"), "baterai kedua")
+	check(await use("pintu_satu", "s7"), "pintu lokomotif dicoba"); check(not c.has("pintu_satu"), "belum mau dibuka"); check(await use("catatan_2", "k1m"), "surat Karsa"); await wait(6.0); check(c.has("berdering"), "telepon berdering"); check(await use("telepon", "k1"), "telepon dijawab"); check(await use("engkol", "k1"), "engkol diambil"); check(await use("baterai_2", "k2"), "baterai kedua")
 	if p.torch_up: p.toggle_torch()
 	check(await use("saklar_kamar", "s4"), "lampu kamar empat menyala"); await go("s6"); var n := 0.0
 	while not c.caged() and n < 90.0 and c.falling < 0.0: await wait(0.5); n += 0.5

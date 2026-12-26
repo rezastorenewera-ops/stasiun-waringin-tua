@@ -7,11 +7,12 @@ var third: Node3D = null; var windows := 0.0; var windows_to := 0.0; var beam_k 
 func born() -> void:
 	night = Vector4(0.030, 0.043, 0.064, 0.0); near_lamps = ["gardu", "lentera", "sorot"]; strength = {"sorot": 3.0, "gardu": 0.55, "lentera": 0.55}; tones = {"sorot": Color(1.0, 0.93, 0.80)}; steady = {"sorot": true}; storm = true; flash_in = 6.0; seat_all()
 func seat_all() -> void:      # who sits at the windows on the side one sees
+	crowd_mats.luar.set_shader_parameter("floor_y", 1.25)
 	var rng := RandomNumberGenerator.new(); rng.seed = 63; var kinds := ["peci", "kerudung", "topi", "sanggul", "pemuda", "nenek"]; var lists := {}; var n := 0
 	for r in 11: for x in [0.98, 0.50]: var k: String = kinds[rng.randi() % kinds.size()]; lists[k] = lists.get(k, []) + [Vector3(x, 1.67, 1.45 + 0.81 * r)]; n += 1
 	for k in lists: for q in ["badan", "kepala"]:
 		var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.use_custom_data = true; m.use_colors = true; m.mesh = load(crowd["%s.%s" % [k, q]].badan); m.instance_count = lists[k].size(); var mi := MultiMeshInstance3D.new(); mi.multimesh = m; mi.name = "Orang_%s_%s" % [k, q]; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.material_override = crowd_mats["luar"]; prop("gerbong").add_child(mi); mi.visible = false
-		for i in lists[k].size(): var at: Vector3 = lists[k][i]; var c := Color.from_hsv(rng.randf(), 0.2, 0.7, 0.25 * (rng.randi() % 4)); m.set_instance_custom_data(i, c); m.set_instance_color(i, Color.WHITE); m.set_instance_transform(i, Transform3D(Basis(), at + (Vector3(necks[k][0], necks[k][2], -necks[k][1]) if q == "kepala" else Vector3.ZERO)))
+		for i in lists[k].size(): var at: Vector3 = lists[k][i]; var c := Color.from_hsv(rng.randf(), 0.2, 0.7, 0.25 * (rng.randi() % 4 + 0.1 + 0.8 * rng.randf())); m.set_instance_custom_data(i, c); m.set_instance_color(i, Color.WHITE); m.set_instance_transform(i, Transform3D(Basis(), at + (Vector3(necks[k][0], necks[k][2], -necks[k][1]) if q == "kepala" else Vector3.ZERO)))
 func place_of(p: Vector3) -> String: return "gardu" if absf(p.x - 5.6) < 1.36 and absf(p.z + 15.0) < 1.56 else "luar"
 func inside(q: Vector3) -> float: return 1.0 if place_of(q) == "gardu" else 0.0
 func under(q: Vector3) -> String: return "kayu" if q.z < LAND or place_of(q) == "gardu" else "batu" if absf(q.x) < 1.9 else "wet"
@@ -25,7 +26,7 @@ func blink(seconds := 0.17) -> void: wink = seconds
 var wink := -1.0
 func third_man(m: Node3D) -> void: third = m
 func tick(dt: float, cam: Camera3D, player: Node3D) -> void:
-	time += dt; var master: Node3D = get_parent().get_node("StationMaster"); walk_in(dt, player, master); swing_doors(dt)
+	time += dt; RenderingServer.global_shader_parameter_set("alive", Vector4(time, 0, 0, 0)); var master: Node3D = get_parent().get_node("StationMaster"); walk_in(dt, player, master); swing_doors(dt)
 	if third: if folk.size() < 3: meet(third)
 	if third and folk.size() > 2: breathe(folk[2], third.global_position, dt)
 	wink = maxf(wink - dt, -1.0); dim = move_toward(dim, 0.0 if wink > 0.0 else 1.0, dt / (0.05 if wink > 0.0 else 0.10)); speed = move_toward(speed, speed_to, pull * dt); if speed > 0.0: put_train(gone + speed * dt)

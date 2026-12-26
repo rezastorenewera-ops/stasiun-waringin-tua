@@ -12,6 +12,7 @@ func tick(dt: float, player: Node3D, cam: Camera3D = null) -> void:
 	if turn_t < 0.0 and (seen > 0.9 or near < 3.0): turn_t = 0.0; from = head.rotation.y; noticed.emit()
 	if turn_t >= 0.0:      # he has no eyes, but he turns to where the light is
 		turn_t += dt; var to := to_local(goal_at if aimed != "" else player.global_position); var want := clampf(atan2(-to.x, -to.z), -1.25, 1.25) if Vector2(to.x, to.z).length() > 0.5 else 0.0; head.rotation = Vector3(0.0, lerp_angle(head.rotation.y, want, 1.0 - exp(-dt * 3.0)), deg_to_rad(5.0) * smoothstep(0.0, 1.4, turn_t))
+	stir(dt)
 func sees_light(player: Node3D) -> bool:      # the lens itself, or the pool of light it throws near him
 	if player.brightness() < 0.25: return false
 	var me := global_position + Vector3.UP * 1.5; var lens: Vector3 = player.beam_from(); if me.distance_to(lens) < 26.0 and [Vector3.ZERO, Vector3(0.55, 0.3, 0), Vector3(-0.55, 0.3, 0)].any(func(o: Vector3) -> bool: return open_line(me + o, lens)): return true

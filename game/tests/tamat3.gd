@@ -8,7 +8,8 @@ func dark() -> void: if p.torch_up: p.toggle_torch()
 func run() -> void:
 	await ready_(); var a := OS.get_cmdline_user_args(); var part: String = a[1] if a.size() > 1 else ""
 	if part in ["", "1"]: await one()
-	if part == "2": state(with(["jembatan", "kunci"]), "ujung", "Kembali ke darat")
+	else: await past_pages()
+	if part == "2": state(with(["jembatan", "kunci"]), "ujung", "Balik ke darat")
 	if part in ["", "2"]: await two()
 	if part in ["3", "4"]: state(with(["jembatan", "kunci", "darat"]), "r4", "Buka gembok tuas wesel")
 	if part in ["", "3"]: await three()

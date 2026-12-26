@@ -129,7 +129,7 @@ Q=np.load(B+'/work/orang.npz') if os.path.exists(B+'/work/orang.npz') else None
 if Q is not None:
     for g_ in J.get('sosok',[]):      # people: [vertex, normal, colour + roughness], already light
         for part in [str(x) for x in Q['daftar'] if str(x).split('/')[0]==g_]:
-            V,N,T,C=[Q[part+x] for x in('/V','/N','/T','/C')]; n=len(V); mesh('orang.'+part.replace('/','.'),'badan','chr_crowd','',dict(V=V,N=N,T=T,UV=Q[part+'/UV'],UV2=np.zeros((n,2)),TINT=C,COL=Q[part+'/O'])); ns+=shade('orang.'+part.replace('/','.'),'bayang',[dict(V=V-N*(.020 if 'badan' in part else .010),N=N,T=T)],.012)      # a little inside the figure, so the coarse outline never throws a shadow on its own folds
+            V,N,T,C=[Q[part+x] for x in('/V','/N','/T','/C')]; n=len(V); mesh('orang.'+part.replace('/','.'),'badan','chr_crowd','',dict(V=V,N=N,T=T,UV=Q[part+'/UV'],UV2=np.zeros((n,2)),TINT=C,COL=Q[part+'/O'])); ns+=0 if part.endswith('_d') else shade('orang.'+part.replace('/','.'),'bayang',[dict(V=V-N*(.020 if 'badan' in part else .010),N=N,T=T)],.012)      # a little inside the figure, so the coarse outline never throws a shadow on its own folds
 
     X['leher']={str(k)[6:]:Q[k].tolist() for k in Q.files if k.startswith('pivot/')}
 for z in J['udara']:

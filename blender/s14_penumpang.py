@@ -70,26 +70,51 @@ def loft(rs,cap=False,close=True):
 def two(V,T,h=.0012): N=vnorm(V,T); return np.r_[V,V-N*h],np.r_[T,T[:,::-1]+len(V)]
 SKIN=np.array([.165,.108,.074])
 BV=R.V; BT=quad(R.F); BN=vnorm(BV,BT); hw=R.W[:,ix['head']]; top=BV[hw>.9][:,2].max(); PIV=R.h('neck02').copy(); EYE=np.array([[-.031,.126,1.655],[.031,.126,1.655]])
+# ---- faces: young and old, men and women (CC0 shapes, kept in wajah_bentuk.npz), eyes that are balls with an iris
+SHP=np.load(HERE_+'/wajah_bentuk.npz'); VALL=np.load(WORK+'/body.npz')['Vall']+[0,0,.030]
+LOOK=dict(pemuda=dict(kakek=.05,**{'head-oval':.4,'nose-scale-horiz-incr':.3}),peci=dict(kakek=.55,**{'head-round':.35,'nose-scale-horiz-incr':.5}),topi=dict(kakek=.95,**{'head-square':.4,'l-cheek-inner-decr':.6,'r-cheek-inner-decr':.6}),masinis=dict(kakek=.45,**{'head-square':.5,'head-fat-incr':.25,'nose-scale-horiz-incr':.4}),kerudung=dict(perempuan=1.,**{'head-oval':.4,'nose-scale-horiz-incr':.25}),sanggul=dict(perempuan=1.,**{'head-round':.5,'mouth-lowerlip-volume-incr':.4,'l-eye-scale-incr':.3,'r-eye-scale-incr':.3}),nenek=dict(nenek=.95,**{'l-cheek-inner-decr':.5,'r-cheek-inner-decr':.5}))
+def face(kind):      # -> rest vertices of the whole body with this face, and the two eyes (middle, radius)
+    A=VALL.copy(); i=SHP['idx']; z=A[i,2]; w=S(z,1.455,1.545)[:,None]
+    for n,k in LOOK[kind.replace('b_','')].items(): A[i]+=SHP[n]*k*w
+    e=[]
+    for a,b in SHP['eyes']: q=A[a:b+1]; x=np.linalg.lstsq(np.c_[2*q,np.ones(len(q))],(q**2).sum(1),rcond=None)[0]; e.append((x[:3],np.sqrt(x[3]+x[:3]@x[:3])))
+    return A[:len(BV)],e
+def finer(V,T,C=None,round_=.7):      # every triangle in four, the new points lifted onto the curve
+    N=vnorm(V,T); e=np.sort(np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1); u,inv=np.unique(e,axis=0,return_inverse=True); m=(len(V)+inv.ravel()).reshape(3,-1); a,b=u.T; P=(V[a]+V[b])/2; P=P-round_*.5*(((P-V[a])*N[a]).sum(1)[:,None]*N[a]+((P-V[b])*N[b]).sum(1)[:,None]*N[b]); x,y,z=m
+    return np.r_[V,P],np.concatenate([np.stack([T[:,0],x,z],1),np.stack([x,T[:,1],y],1),np.stack([z,y,T[:,2]],1),np.stack([x,y,z],1)]),None if C is None else np.r_[C,(C[a]+C[b])/2]
+EYES=[]      # middle and radius of the eyes of the head being made, for light()
 def head(kind):
     """pieces of a head in rest pose: (V,T,colour per vertex,roughness,cloth)"""
-    o=[]; woman=kind in('kerudung','sanggul','nenek','b_kerudung'); old=kind in('nenek','peci','topi'); k=(R.W[:,[i for i,n in enumerate(nm) if n.startswith(('head','neck'))]].sum(1)>.6)&(BV[:,2]>1.500); T=BT[k[BT].all(1)]; T,V,N=h1.compact(T,BV,BN); V=V.astype(float); c=SKIN*({'pemuda':1.12,'nenek':.92,'kerudung':1.1,'sanggul':1.15}.get(kind.replace('b_',''),1.)); C=np.tile(c,(len(V),1)); de=np.linalg.norm(V[:,None]-EYE[None],axis=2).min(1); C*=(.30+.70*S(de,.014,.034))[:,None]; C[de<.0145]=[.004,.004,.005]      # sunk eyes
-    ck=np.linalg.norm((np.abs(V)-[.045,.10,1.615])*[1,1,1],axis=1); C*=(1-(.38 if old else .22)*np.exp(-(ck/.022)**2)*(V[:,1]>.05))[:,None]; lip=np.exp(-(((V[:,2]-1.592)/.007)**2+(V[:,0]/.024)**2))*(V[:,1]>.10); C=C*(1-.45*lip[:,None])+np.array([.05,.018,.016])*.45*lip[:,None]; V[:,0]*={'nenek':.95,'pemuda':.97,'kerudung':.97,'sanggul':.96,'b_kerudung':.97,'topi':1.02}.get(kind,1.); rf=np.where(de<.0145,.24,.46); o.append((V,T,C,rf,0.))
-    # hair: the scalp again, lifted
-    zc=(BV[:,2]-top)/1.; line=-.052-.075*S(-BV[:,1],-.085,.02)-.035*S(-BV[:,1],.02,.08); sc=(zc>line-.012)&k; side=(np.abs(BV[:,0])>.058)&(BV[:,1]>.012)&(zc<-.085); sc&=~side; th={'pemuda':.024,'sanggul':.010,'nenek':.006,'peci':.004,'topi':.005,'masinis':.007}.get(kind.replace('b_',''),0)
-    if kind=='pemuda' or kind=='b_pemuda': sc=((zc>line-.055*S(-BV[:,1],-.04,.05)-.012)&k)&~((np.abs(BV[:,0])>.058)&(BV[:,1]>.03)&(zc<-.10))
+    o=[]; k0=kind.replace('b_',''); woman=k0 in('kerudung','sanggul','nenek'); old=k0 in('nenek','peci','topi'); BV,eye=face(kind); BN=vnorm(BV,BT); EYES[:]=[(c-PIV,r) for c,r in eye]; c=SKIN*{'pemuda':1.05,'nenek':.95,'kerudung':1.16,'sanggul':1.20,'topi':.86,'masinis':.92}.get(k0,1.)
+    k=(R.W[:,[i for i,n in enumerate(nm) if n.startswith(('head','neck'))]].sum(1)>.6)&(BV[:,2]>1.500); T=BT[k[BT].all(1)]; T,V=h1.compact(T,BV); V=V.astype(float); V,T,_=finer(V,T); C=np.tile(c,(len(V),1)); fr=V[:,1]>.05
+    g=lambda x,s:np.exp(-(x/s)**2); hcol=np.array({'nenek':[.12,.12,.115],'topi':[.085,.083,.078],'peci':[.030,.028,.026]}.get(k0,[.0085,.0072,.0062]))
+    for ce,er in eye:      # lids, lashes, the shadow under the brow, bags, then the brow itself
+        d=V-ce; de=np.linalg.norm(d,axis=1); sx=np.sign(ce[0]); C*=(1-.42*np.exp(-((de-er)/.0085).clip(0)**2)*fr)[:,None]; lash=S(-(de-er),-.0022,-.0004)*np.where(d[:,2]>-.001,.92,.45)*fr*(d[:,1]>.003); C=C*(1-lash[:,None])+np.array([.007,.006,.005])*lash[:,None]
+        C*=(1-(.26 if old else .10)*g(d[:,2]+.0185,.0050)*g(d[:,0],.016)*fr)[:,None]; u=(V[:,0]-ce[0])*sx; arch=ce[2]+.0225+.0035*np.clip(u/.020,-1,1)-.0060*np.clip((u-.010)/.016,0,1.4)**2; th=(.0030 if woman else .0043)*(1-.55*np.clip((u-.004)/.024,0,1)); b=g(V[:,2]-arch,th)*S(u,-.023,-.015)*(1-S(u,.022,.030))*fr*(.62 if woman else .80); C=C*(1-b[:,None])+hcol*1.1*b[:,None]
+    ml=eye[0][0][2]-.0655; mx=(np.abs(V[:,0])<.030)&(V[:,2]>ml-.02)&(V[:,2]<ml+.02)&fr; lips=g(V[:,2]-ml,.0072)*(1-S(np.abs(V[:,0]),.014,.0255))*fr; lc=np.array([.150,.058,.048])*(1.1 if woman else .82); C=C*(1-.62*lips[:,None])+lc*.62*lips[:,None]; seam=g(V[:,2]-ml-.0006,.0017)*(1-S(np.abs(V[:,0]),.018,.026))*fr; C*=(1-.55*seam)[:,None]
+    ck=np.linalg.norm((np.abs(V)-[.040,eye[0][0][1]-.012,eye[0][0][2]-.036])*[1,.8,1],axis=1); C*=(1+np.outer(g(ck,.020)*fr,[.16,-.02,-.05]))*(1-(.30 if old else 0)*g(ck+.004,.018)*fr)[:,None]; C*=(1-.18*g(np.abs(V[:,0])-.030-.35*(ml+.03-V[:,2]).clip(0),.0045)*g(V[:,2]-ml-.012,.016)*fr*(1. if old else .4))[:,None]      # warm cheeks; hollow and lined when old
+    if not woman: st=S(ml+.022-V[:,2],0,.012)*fr*(1-lips)*S(V[:,2],1.545,1.565); C=C*(1-.17*st[:,None])+hcol*.17*st[:,None]      # stubble
+    rng=np.random.default_rng(sum(map(ord,kind))); C*=(1+.05*np.sin(V[:,0]*160+3*np.sin(V[:,2]*90))*np.sin(V[:,1]*140+V[:,2]*70))[:,None]
+    # hair: the scalp again, lifted; its edge is uneven and fades into the skin
+    zt=lambda P:P[:,2]-top; line=lambda P:-.050-.078*S(-P[:,1],-.085,.02)-.036*S(-P[:,1],.02,.08)-(.052*S(-P[:,1],-.04,.05) if k0=='pemuda' else 0)+.0045*np.sin(P[:,0]*190+2*np.sin(P[:,0]*83))+.003*np.sin(P[:,1]*260+P[:,2]*150)+(.012*np.exp(-(P[:,0]/.020)**2)*(-1 if woman else .4)); ear=lambda P:(np.abs(P[:,0])>.057)&(P[:,1]>(.022 if k0=='pemuda' else .012))&(zt(P)<-.088); th={'pemuda':.0135,'sanggul':.015,'nenek':.010,'peci':.004,'topi':.005,'masinis':.006,'kerudung':0}.get(k0,0)
+    fade=S(zt(V)-line(V),-.016,.004)*(~ear(V)); fade[V[:,1]>.10]*=S(V[V[:,1]>.10][:,2],eye[0][0][2]+.040,eye[0][0][2]+.055); C=C*(1-.93*fade[:,None])+hcol*.93*fade[:,None]; o.append((V,T,C,np.where(fade>.5,.6,.56),0.))
+    a=np.radians([0,17,34,48,60,72,84]); t=np.linspace(0,2*np.pi,14,endpoint=False)
+    for ce,er in eye: rs=[ce+er*1.0*np.c_[np.sin(x)*np.cos(t),np.full(14,np.cos(x)),np.sin(x)*np.sin(t)] for x in a[1:]]; E=np.r_[[ce+[0,er*1.03,0]],np.concatenate(rs)]; F=[[0,1+(j+1)%14,1+j] for j in range(14)]+[q for i in range(5) for j in range(14) for q in([1+i*14+j,1+i*14+(j+1)%14,1+(i+1)*14+(j+1)%14],[1+i*14+j,1+(i+1)*14+(j+1)%14,1+(i+1)*14+j])]; F=np.array(F); F=F if (vnorm(E,F)*(E-ce)).sum()>0 else F[:,::-1]; o.append((E,F,np.tile(c*.55,(len(E),1)),.07,0.))      # .07: the shader paints the iris, and closes the lid over it
+    sc=(zt(BV)>line(BV)-.010)&k&~ear(BV)&~((BV[:,1]>.09)&(BV[:,2]<eye[0][0][2]+.040))
     if th:
-        T=BT[sc[BT].all(1)]; T,V,N=h1.compact(T,BV,BN); V=V.astype(float); e=np.sort(np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1); u,ct=np.unique(e,axis=0,return_counts=True); bd=np.unique(u[ct==1]); d=np.linalg.norm(V[:,None]-V[bd][None],axis=2).min(1); w=.0012+th*S(d,0,.030 if th<.02 else .022); out_=norm(V-[0,.03,top-.10]); V=V+(N*.4+out_*.6)*w[:,None]*(1+.18*np.sin(V[:,:1]*310+V[:,2:]*190)*(th>.02)); hc=np.array([.10,.10,.098] if kind=='nenek' else [.045,.043,.04] if kind=='peci' else [.0075,.0065,.006]); o.append((V,T,np.tile(hc,(len(V),1)),.42,0.))
-    q=BV[(hw>.9)&(np.abs(BV[:,2]-(top-.070))<.008)]; cx=(q.min(0)+q.max(0))/2; rx,ry=(q[:,0].max()-q[:,0].min())/2+.006,(q[:,1].max()-q[:,1].min())/2+.006; t=np.linspace(0,2*np.pi,28,endpoint=False); ring=lambda z,k,dy=0,kx=1,ky=1,dz=0:np.stack([cx[0]+rx*k*kx*np.cos(t),cx[1]+dy+ry*k*ky*np.sin(t),top-.070+z+dz*np.sin(t)],1)
-    if kind in('peci','b_peci'): V,T=loft([ring(-.010,1.0,dz=.012),ring(-.010,1.035,dz=.012),ring(.02,1.03),ring(.058,.985),ring(.064,.955),ring(.058,.80),ring(.056,.3)],True); o.append((V,T,np.tile([.010,.010,.011],(len(V),1)),.62,0.))
+        T=BT[sc[BT].all(1)]; T,V=h1.compact(T,BV); V=V.astype(float); V=rim(V,T,np.ones(len(V),bool),14); V,T,_=finer(V,T); N=vnorm(V,T); e=np.sort(np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1); u,ct=np.unique(e,axis=0,return_counts=True); bd=np.unique(u[ct==1]); d=np.linalg.norm(V[:,None]-V[bd][None],axis=2).min(1); w=.0004+th*S(d,0,.030); out_=norm(V-[0,.03,top-.10]); part=np.exp(-((V[:,0]-(.030 if not woman else 0))/.006)**2)*(V[:,1]>-.03)*(V[:,2]>top-.07)*(k0 in('pemuda','sanggul','nenek','masinis'))
+        lump=.16*np.sin(V[:,0]*(150 if woman else 210)+3*np.sin(V[:,1]*40))+.10*np.sin(V[:,0]*90+V[:,1]*130+V[:,2]*110); V=V+(N*.4+out_*.6)*(w*(1+lump*(th>.008))*(1-.75*part))[:,None]; o.append((V,T,np.tile(hcol,(len(V),1)),.46,0.))
+    q=BV[(hw>.9)&(np.abs(BV[:,2]-(top-.070))<.008)]; cx=(q.min(0)+q.max(0))/2; rx,ry=(q[:,0].max()-q[:,0].min())/2+.006,(q[:,1].max()-q[:,1].min())/2+.006; t=np.linspace(0,2*np.pi,36,endpoint=False); ring=lambda z,k,dy=0,kx=1,ky=1,dz=0:np.stack([cx[0]+rx*k*kx*np.cos(t),cx[1]+dy+ry*k*ky*np.sin(t),top-.070+z+dz*np.sin(t)],1)
+    if kind in('peci','b_peci'): V,T=loft([ring(-.010,1.0,dz=.012),ring(-.010,1.035,dz=.012),ring(.005,1.035,dz=.006),ring(.02,1.03),ring(.040,1.01),ring(.058,.985),ring(.064,.955),ring(.058,.80),ring(.056,.3)],True); o.append((V,T,np.tile([.010,.010,.011],(len(V),1)),.62,0.))
     if kind=='topi':
-        V,T=loft([ring(.005,1.0),ring(.004,1.05),ring(-.004,1.42,ky=.98,dz=.004),ring(-.001,1.44,ky=.98,dz=.004),ring(.008,1.06),ring(.030,1.055),ring(.074,.99),ring(.090,.90,dz=-.004),ring(.082,.62,ky=1.1),ring(.066,.18,ky=2.2)],True); c=np.tile([.055,.046,.034],(len(V),1)); c[4*28:6*28]=[.012,.010,.009]; o.append((V,T,c,.7,0.))
+        V,T=loft([ring(.005,1.0),ring(.004,1.05),ring(-.004,1.42,ky=.98,dz=.004),ring(-.001,1.44,ky=.98,dz=.004),ring(.008,1.06),ring(.030,1.055),ring(.074,.99),ring(.090,.90,dz=-.004),ring(.082,.62,ky=1.1),ring(.066,.18,ky=2.2)],True); c_=np.tile([.055,.046,.034],(len(V),1)); c_[4*36:6*36]=[.012,.010,.009]; o.append((V,T,c_,.7,0.))
     if kind in('sanggul','nenek'):
-        c0=np.array([0,-.072 if kind=='sanggul' else -.066,1.655 if kind=='sanggul' else 1.640]); r=.046 if kind=='sanggul' else .030; a=np.linspace(-np.pi/2,np.pi/2,9); V,T=loft([c0+np.stack([r*np.cos(x)*np.cos(t)*1.25,np.full(28,-r*np.sin(x)*.8),r*np.cos(x)*np.sin(t)*(1+.06*np.sin(3*t))],1) for x in a]); V[:,1]=c0[1]-(V[:,1]-c0[1]); o.append((V,T,np.tile([.10,.10,.098] if kind=='nenek' else [.0075,.0065,.006],(len(V),1)),.4,0.))
-    if kind in('kerudung','b_kerudung'):      # a loose scarf over the hair, open round the face
-        rs=[]; sw=np.linspace(0,1,34)
-        for z,kx,ky,dy,op,fw in((top+.0125,.10,.10,-.01,0,0),(top+.010,.45,.45,-.006,0,0),(top-.012,.82,.84,-.004,0,0),(top-.045,1.10,1.09,-.002,0,0),(top-.062,1.18,1.15,-.002,44,.012),(top-.095,1.24,1.18,-.004,52,.016),(top-.14,1.22,1.17,-.006,53,.014),(top-.185,1.16,1.13,-.004,46,.012),(top-.215,1.12,1.10,.0,30,.004),(top-.235,1.13,1.12,.004,4,0),(top-.262,1.20,1.16,.0,0,0),(top-.285,1.36,1.25,-.006,0,0)):
-            a=np.radians(90+op+(360-2*op)*sw); w=1+.012*np.sin(a*9+z*60); hang=1+(.10 if z<top-.1 else 0)*np.exp(-((a-np.radians(270))/.6)**2); rs.append(np.stack([cx[0]+rx*kx*w*np.cos(a),cx[1]+dy+(ry*ky*w*hang)*np.sin(a)+fw*np.sin(a).clip(0),np.full(34,z)+.010*np.sin(a).clip(0)*(op>0)],1))
-        V,T=loft(rs[::-1],close=False); V,T=two(V,T[:,::-1] if (vnorm(V,T)*(V-[0,.02,top-.12])).sum(1).mean()<0 else T,.003); o.append((V,T,np.tile([.19,.175,.15],(len(V),1)),.72,1.))
+        c0=np.array([0,-.082 if kind=='sanggul' else -.070,1.640 if kind=='sanggul' else 1.632]); r=.050 if kind=='sanggul' else .032; a=np.linspace(-np.pi/2,np.pi/2,11); V,T=loft([c0+np.stack([r*np.cos(x)*np.cos(t)*1.3,np.full(36,-r*np.sin(x)*.8),r*np.cos(x)*np.sin(t)*(1+.09*np.sin(3*t+x*2))],1) for x in a]); V[:,1]=c0[1]-(V[:,1]-c0[1]); T=T if (vnorm(V,T)*(V-c0)).sum()>0 else T[:,::-1]; o.append((V,T,np.tile(hcol,(len(V),1)),.46,0.))
+    if kind in('kerudung','b_kerudung'):      # a loose scarf over the hair, open round the face, its folds gathered under the chin
+        from scipy.interpolate import CubicSpline; rs=[]; sw=np.linspace(0,1,64); Z=np.array([(top+.0135-top,.06,.06,-.01,0,0),(.011,.45,.45,-.006,0,0),(-.012,.82,.84,-.004,0,0),(-.045,1.11,1.10,-.002,0,0),(-.062,1.18,1.15,-.002,42,.012),(-.095,1.23,1.18,-.004,50,.016),(-.14,1.20,1.17,-.006,51,.014),(-.185,1.13,1.13,-.004,43,.012),(-.215,1.08,1.10,.0,22,.006),(-.238,1.10,1.13,.004,3,0),(-.265,1.22,1.20,.002,0,0),(-.292,1.44,1.32,-.004,0,0),(-.322,1.66,1.44,-.010,0,0)]); u=np.arange(len(Z)); cs=CubicSpline(u,Z)
+        for x in np.r_[np.arange(0,3.01,.5),np.arange(3.5,12.01,.5)]:
+            z,kx,ky,dy,op,fw=cs(x); op=max(op,0) if x>3.4 else 0; fw=max(fw,0); a=np.radians(90+op+(360-2*op)*sw); low=S(-z,.17,.30); w=1+.010*np.sin(a*9+z*60)+low*(.045*np.sin(a*8+1.7*np.sin(a*3)+z*14)+.022*np.sin(a*17-z*30)); hang=1+(.12 if z<-.1 else 0)*np.exp(-((a-np.radians(270))/.6)**2); rs.append(np.stack([cx[0]+rx*kx*w*np.cos(a),cx[1]+dy+(ry*ky*w*hang)*np.sin(a)+fw*np.sin(a).clip(0),np.full(64,top+z)+.010*np.sin(a).clip(0)*(op>0)-low*.018*np.sin(a*5+.6)],1))
+        V,T=loft(rs[::-1],close=False); T=T[:,::-1] if (vnorm(V,T)*(V-[0,.02,top-.12])).sum(1).mean()<0 else T; V,T=two(V,T,.003); o.append((V,T,np.tile([.19,.175,.15],(len(V),1)),.72,1.))
     return [(V-PIV,T,C,r,w) for V,T,C,r,w in o]
 def rim(V,T,near,n=40):
     """a cut edge follows the triangles in zigzag: draw it smooth, and let the cloth beside it follow"""
@@ -102,8 +127,8 @@ def body(kind,dr):
     base={'pemuda':'peci','sanggul':'kerudung','b_pemuda':'b_peci'}.get(kind,kind); D,root=pose(base); Q=R.heads(D,root); P=R.skin(D,Q); o=[]; woman=base in('kerudung','nenek','b_kerudung'); stand_=base.startswith('b_')
     # shirts and blouses
     V,T=dr['coat']; rest=np.load(WORK+'/g_coat.npz')['jacketV']; c=np.tile({'topi':[.10,.085,.065],'masinis':[.035,.042,.055],'pemuda':[.17,.15,.13],'b_pemuda':[.16,.15,.13]}.get(kind,[.20,.19,.17]),(len(V),1)).astype(float)
-    ce=rest[T].mean(1); lim=(1.478-(.095 if woman else .055)*np.exp(-(np.abs(ce[:,0])/(.036 if woman else .022))**1.6)*(ce[:,1]>.0)); T=T[(ce[:,2]<lim)|(np.hypot(ce[:,0],ce[:,1]-.01)>.094)]; T,V,rest,c=h1.compact(T,V,rest,c); V=rim(V,T,(rest[:,2]>1.36)&(np.hypot(rest[:,0],rest[:,1]-.01)<.12))      # neckline
-    if kind in('nenek','b_kerudung','sanggul'): sh=rest[:,2]+.35*np.abs(rest[:,0]+(.0 if kind=='nenek' else .12))-(1.33 if kind=='nenek' else 1.43); m=S(sh,-.012,.012); V=V+vnorm(V,T)*(.009*m)[:,None]; c=c*(1-m[:,None])+np.array([.075,.05,.035])*m[:,None]      # a shawl over the shoulders
+    ce=rest[T].mean(1); lim=(1.478-(.022 if 'kerudung' in kind else .095 if woman else .055)*np.exp(-(np.abs(ce[:,0])/(.036 if woman else .022))**1.6)*(ce[:,1]>.0)); T=T[(ce[:,2]<lim)|(np.hypot(ce[:,0],ce[:,1]-.01)>.094)]; T,V,rest,c=h1.compact(T,V,rest,c); V=rim(V,T,(rest[:,2]>1.36)&(np.hypot(rest[:,0],rest[:,1]-.01)<.12))      # neckline
+    if kind in('nenek',): sh=rest[:,2]+.35*np.abs(rest[:,0]+(.0 if kind=='nenek' else .12))-(1.33 if kind=='nenek' else 1.43); m=S(sh,-.012,.012); V=V+vnorm(V,T)*((.011+.003*np.sin(rest[:,0]*70+rest[:,2]*40))*m)[:,None]; c=c*(1-m[:,None])+np.array([.075,.05,.035])*m[:,None]      # a shawl over the shoulders
     o.append((V,T,c,.78,1.,'kain',800))
     if 'trousers' in dr: V,T=dr['trousers']; o.append((V,T,np.tile([.055,.05,.045] if kind!='masinis' else [.03,.034,.042],(len(V),1)),.8,.55,'kain',480))
     else:      # a wrapped batik skirt: a skin round both legs together
@@ -125,17 +150,21 @@ def body(kind,dr):
     if woman: sel=(R.W[:,[i for i,n in enumerate(nm) if n.startswith(('foot','toe','lowerleg02'))]].sum(1)>.6); T=BT[sel[BT].all(1)]; T,V=h1.compact(T,P); o.append((V,T,np.tile(SKIN*.85,(len(V),1)),.5,0.,'kaki',300))
     else: V=np.concatenate([b['bootV'],b['bootV']*[-1,1,1]]); F=np.concatenate([b['bootF'],b['bootF'][:,::-1]+len(b['bootV'])]); F=F[V[F].mean(1)[:,2]<.125]; V=R.skin(D,Q,V,bind(V)); o.append((V,quad(F),np.tile([.016,.013,.011],(len(V),1)),.34,0.,'sepatu',200))      # shoes: the shaft stays inside the trousers
     low=0. if stand_ else (P[(R.W[:,[i for i,n in enumerate(nm) if n.startswith('upperleg')]].sum(1)>.7)&(P[:,1]<.25)][:,2].min()+.036); piv=(PIV-R.h('neck01'))@D[ix['neck01']].T+Q[ix['neck01']]; sh=np.array([0,0,low]); return [(V-sh,)+tuple(x) for V,*x in o],piv-sh
-def light(o,k=1.):      # simplified, joined, with how open every point is
+def light(o,k=1.,tol=.02):      # simplified, joined, with how open every point is
     import bpy; from mathutils.bvhtree import BVHTree; from mathutils import Vector
     Vs,Ts,Ns,Cs,Us=[],[],[],[],[]; q=0
     for V,T,C,r,w,name,nt in o:
-        T=np.asarray(T); N=vnorm(V,T); t=h1.simplify(V,T,min(1.,nt*k/len(T)),.02,(np.c_[N,C],[.05]*3+[1.]*3)) if len(T)>nt*k else T; t,V,N,C,r=h1.compact(t,V,N,C,np.broadcast_to(r,len(V))); Vs.append(V);Ts.append(t+q);Ns.append(N);Cs.append(np.c_[C,r]);Us.append(np.full(len(V),w)); q+=len(V)
+        T=np.asarray(T); N=vnorm(V,T); t=h1.simplify(V,T,min(1.,nt*k/len(T)),tol,(np.c_[N,C],[.05]*3+[1.]*3)) if len(T)>nt*k else T; t,V,N,C,r=h1.compact(t,V,N,C,np.broadcast_to(r,len(V))); Vs.append(V);Ts.append(t+q);Ns.append(N);Cs.append(np.c_[C,r]);Us.append(np.full(len(V),w)); q+=len(V)
     V,T,N,C,w=map(np.concatenate,(Vs,Ts,Ns,Cs,Us)); tree=BVHTree.FromPolygons(V.tolist(),T.tolist()); kk=np.arange(24)+.5; ph=np.arccos(1-kk/24); th=2.399963*kk; ray=np.c_[np.sin(ph)*np.cos(th),np.sin(ph)*np.sin(th),np.cos(ph)]; up=np.where(abs(N[:,2:])<.9,[[0,0,1.]],[[1.,0,0]]); a=norm(np.cross(N,up)); b=np.cross(N,a); op=np.zeros(len(V)); ab=np.zeros(len(V))
     for i in range(len(V)):
         s=Vector((V[i]+N[i]*.004).tolist()); x=0.
         for d,z in zip((ray@np.array([a[i],b[i],N[i]])).tolist(),ray[:,2].tolist()): h=tree.ray_cast(s,Vector(d),.30)[3]; x+=z*(1. if h is None else (h/.30)**.8)
         op[i]=x/ray[:,2].sum(); ab[i]=np.mean([tree.ray_cast(s,Vector(d),.7)[0] is None for d in((0,0,1),(.3,0,.95),(-.3,0,.95),(0,.3,.95),(0,-.3,.95),(.55,.3,.78),(-.55,.3,.78),(0,-.6,.8))])
-    op=np.where(w<.5,np.maximum(op,.42),op); ax=np.abs(N).argmax(1); UV=np.stack([np.where(ax==0,V[:,1],V[:,0]),np.where(ax==2,V[:,1],V[:,2])],1)*3.; return dict(V=V,N=N,T=T,UV=UV,C=C,O=np.c_[op,op,ab,w])
+    from scipy.spatial import cKDTree; near=cKDTree(V).query(V,k=7)      # a corner that is tucked into something else must not leave a black spot on what can be seen
+    for _ in range(2): j=near[1]; q=np.where((N[j]*N[:,None]).sum(2)>.35,1/(near[0]+.006),0); op=np.maximum(op,(op[j]*q).sum(1)/q.sum(1)*.9); ab=(ab[j]*q).sum(1)/q.sum(1)
+    op=np.where(w<.5,np.maximum(op,.55 if len(EYES) else .42),np.maximum(op,.26)); ax=np.abs(N).argmax(1); UV=np.stack([np.where(ax==0,V[:,1],V[:,0]),np.where(ax==2,V[:,1],V[:,2])],1)*3.
+    for ce,er in EYES: e=(C[:,3]<.10)&(np.linalg.norm(V-ce,axis=1)<er*1.2); UV[e]=(V[e]-ce)[:,[0,2]]/er; op[e]=.85; ab[e]=.7      # on the eyes: where on the ball
+    return dict(V=V,N=N,T=T,UV=UV,C=C,O=np.c_[op,op,ab,w])
 def caller():
     """the station master's figure in Karsa's soaked khaki; where the face was, only skin"""
     F=np.load(WORK+'/figure.npz',allow_pickle=True); piv=F['HEADPIVOT']; kh=[.050,.041,.022]; col=dict(trousers=[.030,.026,.018],coat=kh,placket=kh,pockets=kh,collar=kh,belt=[.011,.009,.008],buckle=[.10,.085,.05],buttons=[.10,.085,.05],hands=[.215,.20,.175],boot=[.012,.011,.010],sole=[.012,.011,.010]); lim=dict(trousers=3200,coat=4200,hands=1500,boot=900,sole=300,buttons=420,collar=400,pockets=260,placket=180,belt=260,buckle=60); o=[]
@@ -166,11 +195,11 @@ def caller():
 def weld(V,T): _,f,i=np.unique(np.round(V*2e4).astype(int),axis=0,return_index=True,return_inverse=True); T=i.ravel()[T]; return V[f],T[(T[:,0]!=T[:,1])&(T[:,1]!=T[:,2])&(T[:,0]!=T[:,2])]
 KINDS=['peci','topi','pemuda','kerudung','sanggul','nenek','b_peci','b_kerudung','b_pemuda','masinis']
 def make(kind):
-    dr=np.load(WORK+'/orang_kain.npz'); base={'pemuda':'peci','sanggul':'kerudung','b_pemuda':'b_peci'}.get(kind,kind); b,p=body(kind,{n:(dr[f'{base}/{n}/V'],dr[f'{base}/{n}/T']) for n in('coat','trousers') if f'{base}/{n}/V' in dr.files}); B_=light(b); H_=light([(V,T,C,r,w,'kepala',n) for (V,T,C,r,w),n in zip(head(kind),(900,260,260,400))])
+    dr=np.load(WORK+'/orang_kain.npz'); base={'pemuda':'peci','sanggul':'kerudung','b_pemuda':'b_peci'}.get(kind,kind); b,p=body(kind,{n:(dr[f'{base}/{n}/V'],dr[f'{base}/{n}/T']) for n in('coat','trousers') if f'{base}/{n}/V' in dr.files}); EYES[:]=[]; B_=light(b,.5); B2=light(b,2.6,.006); hp=head(kind); sz=lambda q,many:140 if np.max(q[3])<.1 else many; H_=light([(*q[:5],'kepala',(760 if n==0 else 60 if np.max(q[3])<.1 else 240)) for n,q in enumerate(hp)]); H2=light([(*q[:5],'kepala',(3400 if n==0 else 200 if np.max(q[3])<.1 else 1500)) for n,q in enumerate(hp)],1.,.004)
     if kind in('b_pemuda','pemuda'):      # the other hand
-        for x in(B_,H_): x['V']=x['V']*[-1,1,1]; x['N']=x['N']*[-1,1,1]; x['T']=x['T'][:,::-1]
+        for x in(B_,H_,B2,H2): x['UV'][x['C'][:,3]<.10]*=[-1,1]; x['V']=x['V']*[-1,1,1]; x['N']=x['N']*[-1,1,1]; x['T']=x['T'][:,::-1]
         p=p*[-1,1,1]
-    return kind,B_,H_,p
+    return kind,B_,H_,p,B2,H2
 if __name__=='__main__':
     if 'kain' in sys.argv[1:] or not os.path.exists(WORK+'/orang_kain.npz'):
         os.environ['OMP_NUM_THREADS']='1'
@@ -178,8 +207,8 @@ if __name__=='__main__':
         with mp.Pool(4) as pool: D=dict(pool.imap_unordered(drape,todo,1))
         np.savez(WORK+'/orang_kain.npz',**{k:v for k,v in old.items() if k.split('/')[0] not in todo},**{f'{k}/{n}/{x}':a.astype(np.float32 if x=='V' else np.int32) for k,o in D.items() for n,v in o.items() for x,a in zip('VT',v)}); print('draped')
     with mp.Pool(4) as pool: L=pool.map(make,KINDS,1)
-    out={}; names=[]; b,h,p=caller(); L.append(('penelepon',b,h,p))
-    for k,b,h,p in L:
-        for n,x in(('badan',b),('kepala',h)): names.append(f'{k}/{n}'); [out.__setitem__(f'{k}/{n}/{a}',v.astype(np.int32 if a=='T' else np.float32)) for a,v in x.items()]
-        out['pivot/'+k]=np.array(p,np.float32); print('%-11s badan %5d kepala %5d  z %.3f..%.3f  leher %s'%(k,len(b['T']),len(h['T']),b['V'][:,2].min(),b['V'][:,2].max(),np.round(p,3)))
+    out={}; names=[]; EYES[:]=[]; b,h,p=caller(); L.append(('penelepon',b,h,p))
+    for k,b,h,p,*near in L:
+        for n,x in(('badan',b),('kepala',h),*zip(('badan_d','kepala_d'),near)): names.append(f'{k}/{n}'); [out.__setitem__(f'{k}/{n}/{a}',v.astype(np.int32 if a=='T' else np.float32)) for a,v in x.items()]
+        out['pivot/'+k]=np.array(p,np.float32); print('%-11s badan %5d kepala %5d dekat %s  z %.3f..%.3f  leher %s'%(k,len(b['T']),len(h['T']),[len(x['T']) for x in near],b['V'][:,2].min(),b['V'][:,2].max(),np.round(p,3)))
     np.savez(WORK+'/orang.npz',daftar=np.array(names),**out)

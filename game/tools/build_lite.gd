@@ -44,7 +44,7 @@ func _init() -> void:
 		p["wet_all"] = {"floor": 0.45 if hall else 1.0, "wall_map": 0.25 if hall or dry else 0.7, "solid_map": 0.25 if dry else 0.5}.get(m.shader, 0.6); p["relief"] = 0.8 if m.shader == "floor" and hall else 1.0
 		if m.shader in ["wall", "wall_map"]: p["band"] = Vector4(1.32, 0.095, 0.15, 0.12) if hall or dry else Vector4(1.18, 0.085, 0.165, 0.15)
 		if m.shader == "floor": p.merge({"wet_tex": tex("wet_" + z), "ripple_tex": tex("ripples"), "cube": look["cube_" + z], "cube_at": Vector3(2.4, 1.6, -7.6) if hall else Vector3(0.55, 1.55, 3.2), "cube_lo": Vector3(-1.6, 0, -14.2) if hall else Vector3(-1.9, 0, -2.15), "cube_hi": Vector3(6.6, 4.45, -2.35) if hall else Vector3(3.5, 3.7, 15.0)})
-		return mat(m.shader, p, String(m.name) if m.shader != "flat" else z + "_flat")
+		return mat(m.shader, p, String(m.look) if m.shader != "flat" else z + "_flat")
 	var person := func(m: Dictionary) -> ShaderMaterial:
 		if m.shader == "torch_glass": return mat("torch_glass", {}, "torch_glass")
 		var p := {"noise_tex": noise, "cookie": cookie, "skinned": m.group == "explorer"}; p.merge(place("peron", "hall", 0.0)); var tag := "orang_" if m.group == "explorer" else "dia_"

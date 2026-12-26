@@ -3,8 +3,10 @@ extends Node
 ## Parts can be started on their own (from the state a checkpoint would give), so they can be run at the same time: "" = everything
 var game: Node3D; const DT := 1.0 / 60.0; var bad := 0; var c; var p; var m; var s; var t := 0.0; var caught := 0; var moved_in_light := 0.0; var was := Vector3.ZERO; var seen_moving := 0.0; var worst_face := 0.0; var log_ := []; var charge_low := 1.0; var pushed := 0; var stuck := 0.0; var hint_bug := 0.0; var worst_floor := 0.0
 func check(ok: bool, what: String) -> void: print(("  ok   " if ok else "  GAGAL ") + what); bad += 0 if ok else 1
+var reads := true      # goes through the pages of the story as the player does
 func _ready() -> void: run.call_deferred()
 func step() -> void:
+	if not c.leaves.is_empty() and c.leaf_t > 1.0: c.use()
 	var before: Vector3 = m.global_position; var vis: bool = m.visible; var lit: bool = m.in_beam(p); var fell: bool = c.falling >= 0.0; game.frame(DT); game.hud.tick(DT, 0.0); t += DT
 	if c.falling >= 0.0 and not fell: print("  tertangkap di %s, dia di %s, senter %.2f, baterai %.2f, hadap %.0f, terkunci %s, detik %.0f" % [p.global_position.snapped(Vector3.ONE * 0.1), before.snapped(Vector3.ONE * 0.1), p.brightness(), p.charge, rad_to_deg(angle_difference(game.cam.yaw, atan2(-(before - p.global_position).x, -(before - p.global_position).z))), c.locked, t])
 	if vis and m.visible and lit and m.hunting and before.distance_to(m.global_position) > 0.001 and before.distance_to(m.global_position) < 1.3: moved_in_light = maxf(moved_in_light, before.distance_to(m.global_position))
@@ -62,7 +64,7 @@ func use(id: String, near := "") -> bool:
 			log_.append("%s %.0f" % [id, t]); return true
 	print("  tidak bisa memakai ", id, " dari ", p.global_position, " fokus ", c.focus); return false
 func run() -> void:
-	game.stay = true; await get_tree().physics_frame; await get_tree().physics_frame; RenderingServer.render_loop_enabled = false; c = game.chapter; p = game.player; m = game.master; s = game.station; game.begin(); seed(4)
+	game.stay = true; await get_tree().physics_frame; await get_tree().physics_frame; RenderingServer.render_loop_enabled = false; c = game.chapter; p = game.player; m = game.master; s = game.station; game.begin(); seed(4); while not c.leaves.is_empty(): step()
 	var a := OS.get_cmdline_user_args(); var part: String = a[1] if a.size() > 1 else ""
 	if part in ["", "1"]: await one()
 	if part == "2": state({"lampu": true, "masuk": true, "hilang": true, "panel": true, "pintu_hall": true, "pintu_loket": true}, "loket_m", "Cari sekring di loket")

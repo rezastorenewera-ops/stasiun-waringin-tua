@@ -29,12 +29,15 @@ func run() -> void:
 	get_tree().quit()
 func screen(q: Dictionary) -> void:      # story screens: "main" (aim, thought, prompt), "catatan", "rekaman", "tamat", "jatuh"
 	var h = game.hud; var c = game.chapter; h.visible = true; h.fade = 0.0; h.fade_to = 0.0; c.live = true; c.f = q.get("f", {}); c.kept = {"f": c.f, "at": game.player.global_position, "yaw": game.player.yaw, "charge": q.get("charge", 0.6), "goal": "", "where": "uji", "torch": q.get("torch", true)}; c.restore()
-	h.fade = 0.0; h.fade_to = 0.0
+	h.fade = 0.0; h.fade_to = 0.0; h.story(""); h.close_journal(); h.pause(false)
 	if c.reading: c.close()
 	h.touch.visible = preload("res://core/settings.gd").touch; h.fps.text = ""
 	match q.ui:
 		"catatan": c.read(q.id)
 		"rekaman", "tamat": c.ending()
+		"halaman": h.fade = 1.0; h.fade_to = 1.0; h.story(c.Told.AFTER[int(q.hal)] if q.get("akhir", false) else c.Told.BEFORE[int(q.get("bab", c.part))][int(q.hal)])
+		"buku": h.pause(true); c.aim(q.get("tuju", "")); h.journal(c.journal())
+		"tujuan": c.aim(q.tuju)
 		"jatuh": h.fade = 1.0; h.fade_to = 1.0; h.card(q.text, 4.0, true)
 	if q.get("goal", "") != "": h.goal(q.goal)
 	if q.get("tell", "") != "": h.tell(q.tell, 5.0)

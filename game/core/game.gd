@@ -29,7 +29,7 @@ func _ready() -> void:
 	Settings.buses(); sound.setup(player, station, master); Settings.place(get_window()); Settings.apply(get_window(), station); get_window().size_changed.connect(func() -> void: Settings.rescale(get_window())); cam.snap(player.global_position, player.rotation.y); pointer(true)
 	hud.began.connect(begin); hud.resumed.connect(func() -> void: pause(false)); hud.changed.connect(retune); hud.restart_wanted.connect(func() -> void: note_down(); Settings.restart(get_tree())); hud.quit_asked.connect(leave); Input.joy_connection_changed.connect(func(_d: int, on: bool) -> void: if not on and state == PLAY: pause(true))
 	if Settings.touch: hud.touch.pressed.connect(tapped)
-	if "places" in station and not station.places.is_empty(): chapter = load(TALES[part]).new(); add_child(chapter); chapter.setup(self); hud.resume_asked.connect(carry_on); hud.closed.connect(chapter.use); hud.home_asked.connect(func() -> void: home()); hud.chapter_asked.connect(func(n: int) -> void: if n == 1: begin() else: go(n, {"charge": 0.7}))
+	if "places" in station and not station.places.is_empty(): chapter = load(TALES[part]).new(); add_child(chapter); chapter.setup(self); hud.resume_asked.connect(carry_on); hud.journal_asked.connect(func() -> void: hud.journal(chapter.journal())); hud.closed.connect(chapter.use); hud.home_asked.connect(func() -> void: home()); hud.chapter_asked.connect(func(n: int) -> void: if n == 1: begin() else: go(n, {"charge": 0.7}))
 	get_tree().auto_accept_quit = false; if not arriving.is_empty(): state = COMING; hud.arrive(); pointer(false)
 	frame(0.0); var a := OS.get_cmdline_user_args()
 	if a.is_empty() and part == 1: take_up()
@@ -77,7 +77,8 @@ func carry_on() -> void:
 func pause(on: bool) -> void: state = PAUSED if on else PLAY; hud.pause(on); pointer(on); if not on: Settings.write()
 func pointer(on: bool) -> void: if not Settings.touch: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
 func back() -> void:
-	if hud.settings.visible: hud.settings.step_back()
+	if hud.notebook.visible: hud.close_journal()
+	elif hud.settings.visible: hud.settings.step_back()
 	elif hud.chooser.visible: hud.choose(false)
 	elif state in [PLAY, PAUSED]: pause(state == PLAY)
 func tapped(what: String) -> void:      # a button on the glass
@@ -91,7 +92,7 @@ func tapped(what: String) -> void:      # a button on the glass
 func _unhandled_input(e: InputEvent) -> void:
 	if auto: return
 	if e.is_action_pressed("fps"): Settings.show_fps = not Settings.show_fps
-	elif e.is_action_pressed("jeda") and state in [PLAY, PAUSED]: pause(state == PLAY)
+	elif e.is_action_pressed("jeda") and state in [PLAY, PAUSED]: back()
 	elif state == PLAY and e is InputEventMouseMotion and not Settings.touch: look += e.screen_relative * 0.0019 * Settings.mouse * Vector2(1, -1 if Settings.invert else 1)
 	elif state == PLAY and e.is_action_pressed("senter") and player.control: player.toggle_torch()
 	elif state == PLAY and e.is_action_pressed("aksi") and chapter: chapter.use()
@@ -132,10 +133,10 @@ func once(k: String) -> bool:
 func story(dt: float) -> void:
 	if state in [TITLE, COMING]: return
 	var p: Vector3 = player.global_position; var inside := p.z < -2.6
-	if station.time > 3.0 and once("jalan"): hud.say("Jempol kiri untuk berjalan, geser di kanan untuk melihat" if Settings.touch else "%s %s %s %s untuk berjalan, mouse untuk melihat" % ["maju", "kiri", "mundur", "kanan"].map(Settings.key_name), 7.0)
-	if p.z > 12.9 and cam.yaw != 0.0 and absf(cam.yaw) > 2.2 and once("gerbang"): sound.at("gate_rattle", Vector3(0.55, 1.1, 14.9), -4.0); hud.say("Gerbangnya terantai.", 4.0)
+	if station.time > 3.0 and once("jalan"): hud.say("Jempol kiri buat jalan, geser di kanan buat lihat-lihat" if Settings.touch else "%s %s %s %s buat jalan, mouse buat lihat-lihat" % ["maju", "kiri", "mundur", "kanan"].map(Settings.key_name), 7.0)
+	if p.z > 12.9 and cam.yaw != 0.0 and absf(cam.yaw) > 2.2 and once("gerbang"): sound.at("gate_rattle", Vector3(0.55, 1.1, 14.9), -4.0); hud.say("Gerbangnya dirantai.", 4.0)
 	if p.z < 0.9 and once("lampu"): station.fail_door()
-	if p.z < -0.2 and not player.torch_up and station.door_t > 6.6 and once("senter"): hud.say("Ketuk tombol senter" if Settings.touch else "%s untuk senter" % Settings.key_name("senter"), 6.0, "senter")
+	if p.z < -0.2 and not player.torch_up and station.door_t > 6.6 and once("senter"): hud.say("Ketuk tombol senter buat nyalain" if Settings.touch else "%s buat nyalain senter" % Settings.key_name("senter"), 6.0, "senter")
 	if player.torch_up: hud.unsay("senter")
 	var near: float = p.distance_to(master.global_position); var want := 0.0
 	if master.visible and inside: want = 0.45 + 0.55 * smoothstep(8.0, 4.0, near)

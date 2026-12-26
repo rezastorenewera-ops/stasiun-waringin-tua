@@ -53,7 +53,7 @@ func darken(on: bool) -> void: yard_level = 0.0 if on else 1.0; tube_level = [0.
 func signal_green(on: bool) -> void: var c := Color(0.10, 1.0, 0.45) if on else Color(1.0, 0.05, 0.03); glow.signal_lens.set_shader_parameter("colour", c); halo.Signal.set_shader_parameter("colour", Vector3(0.08, 1.0, 0.42) if on else Vector3(1.0, 0.06, 0.03))
 var flare: Array[MeshInstance3D] = []
 var morning := 0.0           # 0 night .. 1 a quarter past four, the rain over
-var guest: Array[Node3D] = []      # KA 63 at track one, seen from close by: engine and two carriages; the open door of the first one is at DOOR63
+var hull: StaticBody3D = null; var guest: Array[Node3D] = []      # KA 63 at track one, seen from close by: engine and two carriages; the open door of the first one is at DOOR63
 const DOOR63 := Vector3(-2.62, 0.0, 3.10)
 func height(p: Vector3) -> float: return lerpf(0.0, 0.35, smoothstep(-2.45, -2.75, p.x)) if not guest.is_empty() and guest[0].visible and p.x < -2.45 and absf(p.z - DOOR63.z) < 0.7 else super.height(p)      # one step up into the open carriage
 func park(on: bool, lit_ := false) -> void:
@@ -64,6 +64,10 @@ func park(on: bool, lit_ := false) -> void:
 				if not m is MeshInstance3D: continue
 				var x: ShaderMaterial = m.mesh.surface_get_material(0).duplicate(); m.material_override = x; dress(x); map_into(x)
 				for k in ["air_", "lo_", "hi_", "zone_"]: x.set_shader_parameter(k + "a", a[k + "a"]); x.set_shader_parameter(k + "b", a[k + "a"])
+	if on and hull == null:      # so big a thing is not to be walked through, and the camera stays outside
+		hull = StaticBody3D.new(); hull.collision_mask = 0; add_child(hull)
+		for q in [[-8.75, 1.95], [2.45, 13.85], [14.35, 25.75]]: var c := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = Vector3(2.76, 4.4, q[1] - q[0]); c.shape = b; c.position = Vector3(-4.35, 1.3, (q[0] + q[1]) * 0.5); hull.add_child(c)
+	if hull: hull.collision_layer = 1 if on else 0
 	for n in guest: n.visible = on; for m in n.get_children(): if String(m.name).begins_with("bola_"): m.visible = lit_; (m.material_override as ShaderMaterial).set_shader_parameter("colour", Color(1.0, 0.68, 0.36)); (m.material_override as ShaderMaterial).set_shader_parameter("energy", 0.42)
 var used_to_dark := 0.0      # eyes open up when every lamp is out
 func train_gone() -> bool: return train_on > 0.0 and train_z < -110.0

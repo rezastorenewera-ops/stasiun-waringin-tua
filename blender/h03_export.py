@@ -55,7 +55,7 @@ if 'tex' in what:
     with cf.ProcessPoolExecutor(3) as ex: list(ex.map(scan,SETS)); list(ex.map(cloth,[('jacket',2048),('pants',1024)]))
     face(); signs(); ripples(); wetmaps(); Image.open(TX+'noise.png').convert('RGB').resize((512,512),Image.LANCZOS).save(G+'textures/noise.png'); Image.open(TX+'torch_cookie.png').convert('L').resize((256,256),Image.LANCZOS).convert('RGB').save(G+'textures/torch_cookie.png'); print('textures',len(os.listdir(G+'textures')),SETS)
 if 'geo' in what:
-    from g01_clips_util import tangents
+    from g01_clips_util import tangents,potong
     RECT=json.load(open(W+'signs.json')); blob=open(W+'geo.bin','wb'); J={'meshes':[]}; pos=0
     def put(a):
         global pos; a=np.ascontiguousarray(a); b=a.tobytes(); blob.write(b); r=[pos,len(b)]; pos+=len(b); return r
@@ -63,10 +63,13 @@ if 'geo' in what:
     def mesh(group,name,shader,mat,s):
         T=s['T'][:,::-1].astype(np.int32); t=s['TAN'] if 'TAN' in s else np.c_[tangents(s['V'].astype(float),norm(s['N'].astype(float)),s['UV'].astype(float),s['T'])]; t=np.c_[g3(t[:,:3]),t[:,3]].astype(np.float32); s['UV2']=s['UV2'].copy()
         if shader.startswith('chr_') and shader!='chr_flat': s['UV2'][:,1]+=2.*(t[:,3]<0)      # the engine would drop the sign of the frame: carry it here
-        d=dict(group=group,name=name,shader=shader,mat=mat,verts=len(s['V']),tris=len(T),v=put(g3(s['V'])),n=put(g3(norm(s['N']))),t=put(t),i=put(T.ravel()),uv=put(s['UV'].astype(np.float32)),uv2=put(s['UV2'].astype(np.float32)),c0=put(s['TINT'].astype(np.float32)))
-        if 'COL' in s: d['col']=put(np.c_[s['COL']].astype(np.float32))
-        if 'BI' in s: o=np.argsort(-s['BW'],1)[:,:4]; w=np.take_along_axis(s['BW'],o,1); d['b']=put(np.take_along_axis(s['BI'],o,1).astype(np.float32)); d['w']=put((w/w.sum(1,keepdims=True)).astype(np.float32))      # the four strongest bones; the shader does the skinning
-        J['meshes'].append(d)
+        lumps=potong(s['V'],T) if group in('peron','yard','hall','wing','shed','car') and shader!='glow' else [np.arange(len(T))]
+        for k,sel in enumerate(lumps):
+            u,inv=np.unique(T[sel],return_inverse=True) if len(lumps)>1 else (slice(None),T); T_=inv.reshape(-1,3).astype(np.int32); V_=s['V'][u]
+            d=dict(group=group,name=name if len(lumps)==1 else f'{name}_{k}',look=name,shader=shader,mat=mat,verts=len(V_),tris=len(T_),v=put(g3(V_)),n=put(g3(norm(s['N'][u]))),t=put(t[u]),i=put(T_.ravel()),uv=put(s['UV'][u].astype(np.float32)),uv2=put(s['UV2'][u].astype(np.float32)),c0=put(s['TINT'][u].astype(np.float32)))
+            if 'COL' in s: d['col']=put(np.c_[s['COL'][u]].astype(np.float32))
+            if 'BI' in s: o=np.argsort(-s['BW'],1)[:,:4]; w=np.take_along_axis(s['BW'],o,1); d['b']=put(np.take_along_axis(s['BI'],o,1).astype(np.float32)); d['w']=put((w/w.sum(1,keepdims=True)).astype(np.float32))      # the four strongest bones; the shader does the skinning
+            J['meshes'].append(d)
     def cat(L): 
         o={k:np.concatenate([x[k] for x in L]) for k in L[0] if k!='T'}; n=np.cumsum([0]+[len(x['V']) for x in L[:-1]]); o['T']=np.concatenate([x['T']+a for x,a in zip(L,n)]); return o
     # ---- station: one mesh per zone and texture set. TINT = colour factor, saturation (or roughness).  UV2 = place in the light texture, or wetness + relief

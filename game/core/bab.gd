@@ -48,7 +48,21 @@ func once(k: String) -> bool:
 
 # ---- start, checkpoints. One night, one file: the chapter it was saved in comes with it
 func fresh() -> void: f = {}; kept = {}; told = {}; due.clear(); aim(""); rebuild()
-func begin() -> void: fresh(); opening()
+func begin() -> void: fresh(); pages(Told.BEFORE.get(part, []), opening)
+# ---- a few plain sentences on black: who, where, why. A tap turns the page
+const Told = preload("res://core/ingatan.gd")
+var leaves: Array = []; var leaf_t := 0.0; var leaf_then := Callable()
+func pages(list: Array, then: Callable) -> void:
+	if list.is_empty() or (game.auto and not game.auto.get("reads")): then.call(); return
+	leaves = list.duplicate(); leaf_then = then; locked = true; player.control = false; hud.touch.visible = false; hud.fade = 1.0; hud.fade_to = 1.0; hud.story(leaves[0]); leaf_t = 0.0
+func turn_leaf() -> void:
+	if leaf_t < 0.6: return
+	leaves.pop_front(); leaf_t = 0.0
+	if not leaves.is_empty(): hud.story(leaves[0]); return
+	hud.story(""); locked = false; player.control = true; hud.touch.visible = Settings.touch; var g := leaf_then; leaf_then = Callable(); g.call()
+func journal() -> String:      # "Catatan" in the pause menu
+	var o := ""; if goal != "": o = "Tujuan: %s.%s\n\n" % [goal.trim_suffix("."), ("\n" + String(Words.WHY.get(goal, "")) + ".") if Words.WHY.has(goal) else ""]
+	return (o + "Yang kutahu sejauh ini:\n" + "\n".join(Told.known(part, f).map(func(x: String) -> String: return "•  " + x))).replace("?.", "?")
 static func file(testing := false) -> String: return "user://simpan_uji.cfg" if testing else "user://simpan.cfg"
 static func saved(testing := false) -> int:      # the chapter of the unfinished night, 0: none
 	var c := ConfigFile.new(); if c.load(file(testing)) != OK: return 0
@@ -72,7 +86,7 @@ func restore() -> void:
 	else: player.torch_up = false; player.arm = 0.0; player.raise_t = -1.0; player.lit = false; player.power = 0.0
 	cam.snap(player.global_position, kept.yaw); cam.aim_w = 1.0 if player.torch_up else 0.0; follow_up(5.0); after_restore()
 func next_chapter(n: int, carry := {}) -> void: game.go(n, carry)
-func aim(s: String, show := true) -> void: goal = s; hud.goal(s, show)
+func aim(s: String, show := true) -> void: goal = s; hud.goal(s, show, Words.WHY.get(s, ""))
 func hunt(from: Array, pace: float, wait := 3.0) -> void:      # the first of these places that is far enough and out of sight
 	var best: String = from[0]; var far := -1.0
 	for n in from:
@@ -83,6 +97,9 @@ func hunt(from: Array, pace: float, wait := 3.0) -> void:      # the first of th
 
 # ---- once per frame
 func tick(dt: float) -> void:
+	if not leaves.is_empty():
+		leaf_t += dt; if leaf_t > 2.6 + leaves[0].length() * 0.062: turn_leaf()
+		return
 	clock += dt; while not due.is_empty() and due[0][0] <= clock: var d: Array = due.pop_front(); d[1].call()
 	if film >= 0.0: replay(dt); return
 	if falling >= 0.0: grip(dt); return
@@ -96,7 +113,7 @@ func holding() -> void:      # something in his left hand
 		"peluit": player.reach(player.bone_at("head") + Basis(Vector3.UP, player.yaw) * Vector3(-0.02, -0.03, -0.20), true, 3.0)
 		"papan": var up: Vector3 = player.bone_at("upperarm01.L") + Basis(Vector3.UP, player.yaw) * Vector3(-0.06, 0.62, -0.16 + 0.03 * sin(clock * 1.3)); player.reach(up, true, 1.6); station.prop("papan_tangan").global_transform = Transform3D(Basis(Vector3.UP, player.yaw), player.bone_at("wrist.L") + Vector3.UP * (0.07 + 0.22 * player.hand_w))
 func handset() -> void: station.prop("gagang").global_transform = Transform3D(Basis(Vector3.UP, player.yaw) * Basis(Vector3.FORWARD, 1.35), player.bone_at("head") + Basis(Vector3.UP, player.yaw) * Vector3(-0.13, 0.03, -0.02))
-func weak_battery() -> void: if player.draining and player.charge < 0.16 and once("baterai_lemah"): hud.say("Baterai hampir habis. Ketuk tombol kocok, atau goyang HP" if Settings.touch else "Baterai hampir habis. %s untuk mengocok senter" % Settings.key_name("kocok"), 7.0, "kocok")
+func weak_battery() -> void: if player.draining and player.charge < 0.16 and once("baterai_lemah"): hud.say("Baterainya mau habis. Ketuk tombol kocok, atau goyangin HP-mu" if Settings.touch else "Baterainya mau habis. %s buat ngocok senter" % Settings.key_name("kocok"), 7.0, "kocok")
 func seek() -> void:      # what is within reach, straight ahead
 	focus = {}; if locked or reading or not player.control or game.state != game.PLAY: hud.offer(""); return
 	var p: Vector3 = player.global_position; var best := 9.0; var ahead := Basis(Vector3.UP, cam.yaw) * Vector3.FORWARD
@@ -109,6 +126,7 @@ func seek() -> void:      # what is within reach, straight ahead
 		var s := l + side * 0.8; if s < best: best = s; focus = t; focus.word = w
 	hud.offer(focus.word if not focus.is_empty() else "")
 func use() -> void:
+	if not leaves.is_empty(): turn_leaf(); return
 	if reading: close(); return
 	if focus.is_empty() or locked: return
 	var t := focus; focus = {}; hud.offer(""); t.act.call()
@@ -131,7 +149,7 @@ func refuse(at: Vector3, s: String) -> void: work(at, 0.9, func() -> void: sound
 func open_door(d: String) -> void:
 	var at: Vector3 = find(d).at; work(at, 0.9, func() -> void: f[d] = true; station.open(d, 1.9); master.unlock(d); sound.at("pintu_%d" % (absi(d.hash()) % 3), at, -5.0, randf_range(0.92, 1.05)); opened(d))
 func opened(_d: String) -> void: pass
-func battery(i: int) -> void: var n := "baterai_%d" % i; work(station.prop(n).position + Vector3.UP * 0.03, 0.9, func() -> void: f[n] = true; station.prop(n).visible = false; player.charge = minf(player.charge + 0.55, 1.0); player.spare_light = 0.0; sound.at("baterai", player.global_position + Vector3.UP, -6.0); hud.unsay("kocok"); hud.tell("Baterai. Senter %d persen." % roundi(player.charge * 100.0), 3.0))
+func battery(i: int) -> void: var n := "baterai_%d" % i; work(station.prop(n).position + Vector3.UP * 0.03, 0.9, func() -> void: f[n] = true; station.prop(n).visible = false; player.charge = minf(player.charge + 0.55, 1.0); player.spare_light = 0.0; sound.at("baterai", player.global_position + Vector3.UP, -6.0); hud.unsay("kocok"); hud.tell("Dapat baterai. Senternya jadi %d persen." % roundi(player.charge * 100.0), 3.0))
 
 # ---- caught: a hand on the shoulder, dark, back to the last lamp
 func fall() -> void:
@@ -142,7 +160,7 @@ func grip(dt: float) -> void:
 	var was := falling; falling += dt; cam.kick = 0.014 * exp(-falling * 3.0)
 	if was < 0.75 and falling >= 0.75: hud.veil(1.0, 0.35)
 	if was < 1.7 and falling >= 1.7: hud.card(Words.CAUGHT[(int(f.jatuh) - 1) % Words.CAUGHT.size()], 2.8, true)
-	if was < 4.8 and falling >= 4.8: var n: int = f.jatuh; kept.f.jatuh = n; restore(); hud.veil(0.0, 1.8); sound.flat("breath_2", -8.0)
+	if was < 4.8 and falling >= 4.8: var n: int = f.jatuh; kept.f.jatuh = n; restore(); hud.veil(0.0, 1.8); sound.flat("breath_2", -8.0); if n == 1: after(2.6, func() -> void: hud.tell(Words.FIRST, 5.0))
 
 # ---- notes
 func read(id: String) -> void:
@@ -150,4 +168,4 @@ func read(id: String) -> void:
 	read_now(id)
 func read_now(_id: String) -> void: pass
 func close() -> void:
-	reading = false; player.control = true; sound.flat("kertas", -14.0); hud.close_note(); hud.goal(goal, true)
+	reading = false; player.control = true; sound.flat("kertas", -14.0); hud.close_note(); hud.goal(goal, true, Words.WHY.get(goal, ""))

@@ -26,3 +26,6 @@ shader_parameter/zone_b = 1
 shader_parameter/zone_k = 0.0
 shader_parameter/skinned = false
 shader_parameter/soaked = 0.25
+shader_parameter/head_of = 0.0
+shader_parameter/restless = 1.0
+shader_parameter/floor_y = 0.0

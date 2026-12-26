@@ -53,6 +53,10 @@ lights_and_shadows/positional_shadow/atlas_quadrant_3_subdiv=2
 
 [shader_globals]
 
+alive={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 scene_time={
 "type": "float",
 "value": 0.0
