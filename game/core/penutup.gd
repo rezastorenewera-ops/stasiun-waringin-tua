@@ -6,7 +6,7 @@ var prints: MultiMeshInstance3D = null; var cap: Node3D = null; var shot := -1
 func _init() -> void: Words = preload("res://core/words4.gd"); part = 4; spots = One.SPOTS
 func links() -> Array: return One.LINKS
 func layout() -> void:
-	thing("kereta", station.DOOR63 + Vector3(-0.25, 1.3, 0), func() -> String: return "Lihat ke dalam", look_in, 1.6)
+	thing("kereta", station.DOOR63 + Vector3(-0.25, 1.3, 0), func() -> String: return "Lihat ke dalam", look_in, 2.1)
 	thing("topi", Vector3(5.62, 0.86, 9.30), func() -> String: return "" if has("topi") else "Lihat topi merah", func() -> void: work(find("topi").at, 1.4, func() -> void: f.topi = true; hud.tell("Kering. Seperti baru saja dilepas.", 3.6)))
 	thing("buku", Vector3(6.12, 0.82, 9.22), func() -> String: return "" if has("tulis") else "Tulis baris terakhir" if has("buku") else "Baca buku dinas", book)
 	thing("kamera", Vector3(0.55, 1.2, 14.3), func() -> String: return "Keluarkan kamera" if has("tulis") and not has("rekam") else "", record, 2.2)

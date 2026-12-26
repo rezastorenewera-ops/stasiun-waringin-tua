@@ -7,3 +7,5 @@
 render_priority = 0
 shader = ExtResource("1_xoldb")
 shader_parameter/roof_tex = ExtResource("2_mpscp")
+shader_parameter/LO = Vector2(-18, -16)
+shader_parameter/HI = Vector2(10, 24)

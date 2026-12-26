@@ -8,7 +8,7 @@ func born() -> void:
 	night = Vector4(0.030, 0.043, 0.064, 0.0); near_lamps = ["gardu", "lentera", "sorot"]; strength = {"sorot": 3.0, "gardu": 0.55, "lentera": 0.55}; tones = {"sorot": Color(1.0, 0.93, 0.80)}; steady = {"sorot": true}; storm = true; flash_in = 6.0; seat_all()
 func seat_all() -> void:      # who sits at the windows on the side one sees
 	var rng := RandomNumberGenerator.new(); rng.seed = 63; var kinds := ["peci", "kerudung", "topi", "sanggul", "pemuda", "nenek"]; var lists := {}; var n := 0
-	for r in 11: for x in [0.98, 0.50]: var k: String = kinds[rng.randi() % kinds.size()]; lists[k] = lists.get(k, []) + [Vector3(x, 1.28, 1.45 + 0.81 * r)]; n += 1
+	for r in 11: for x in [0.98, 0.50]: var k: String = kinds[rng.randi() % kinds.size()]; lists[k] = lists.get(k, []) + [Vector3(x, 1.67, 1.45 + 0.81 * r)]; n += 1
 	for k in lists: for q in ["badan", "kepala"]:
 		var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.use_custom_data = true; m.use_colors = true; m.mesh = load(crowd["%s.%s" % [k, q]].badan); m.instance_count = lists[k].size(); var mi := MultiMeshInstance3D.new(); mi.multimesh = m; mi.name = "Orang_%s_%s" % [k, q]; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.material_override = crowd_mats["luar"]; prop("gerbong").add_child(mi); mi.visible = false
 		for i in lists[k].size(): var at: Vector3 = lists[k][i]; var c := Color.from_hsv(rng.randf(), 0.2, 0.7, 0.25 * (rng.randi() % 4)); m.set_instance_custom_data(i, c); m.set_instance_color(i, Color.WHITE); m.set_instance_transform(i, Transform3D(Basis(), at + (Vector3(necks[k][0], necks[k][2], -necks[k][1]) if q == "kepala" else Vector3.ZERO)))
@@ -30,6 +30,6 @@ func tick(dt: float, cam: Camera3D, player: Node3D) -> void:
 	if third and folk.size() > 2: breathe(folk[2], third.global_position, dt)
 	wink = maxf(wink - dt, -1.0); dim = move_toward(dim, 0.0 if wink > 0.0 else 1.0, dt / (0.05 if wink > 0.0 else 0.10)); speed = move_toward(speed, speed_to, pull * dt); if speed > 0.0: put_train(gone + speed * dt)
 	windows = move_toward(windows, windows_to, dt * 0.8); beam_k = windows; var l: Node3D = prop("loko"); var at := l.to_global(Vector3(0, 1.55, -0.12)); RenderingServer.global_shader_parameter_set("train", Vector4(at.x, at.z, l.rotation.y, beam_k)); for m in prop("gerbong").get_children(): if m is MultiMeshInstance3D: m.visible = windows > 0.01
-	lamps(dt); if glow.has("bola_jendela"): glow.bola_jendela.set_shader_parameter("energy", 2.4 * windows); glow.bola_jendela.set_shader_parameter("colour", Color(1.0, 0.66, 0.34))
+	lamps(dt); if glow.has("bola_jendela"): glow.bola_jendela.set_shader_parameter("energy", 0.62 * windows); glow.bola_jendela.set_shader_parameter("colour", Color(1.0, 0.66, 0.34))
 	if beam_k > 0.0: glow.bola_sorot.set_shader_parameter("energy", 22.0 * beam_k); glow.bola_sorot.set_shader_parameter("colour", tones.sorot); halo.L_sorot_0.set_shader_parameter("energy", 0.32 * beam_k); $Halos/L_sorot_0.global_position = at
 	light_and_shadow(player, master)

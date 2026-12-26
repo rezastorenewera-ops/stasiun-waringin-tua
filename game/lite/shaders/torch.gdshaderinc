@@ -1,8 +1,8 @@
 // The flashlight: the film's cone, fall-off and lens pattern, with its own small shadow map
+#include "res://lite/shaders/far.gdshaderinc"
 uniform sampler2D torch_map : filter_nearest, repeat_disable;       // distance along the beam / TORCH_FAR, in two bytes
 uniform sampler2D cookie : filter_linear_mipmap, repeat_disable;
-// the renderer keeps the map in ten bits a colour, so the coarse part is rounded back to the step it was written as
-float near_(vec2 p) { vec2 t = textureLod(torch_map, p, 0.0).rg; return (floor(t.r * 255.0 + 0.5) + t.g) / 255.0; }
+float near_(vec2 p) { return far_in(textureLod(torch_map, p, 0.0).rg); }
 float torch_open(vec2 uv, float d) {      // four comparisons, blended
 	vec2 n = vec2(textureSize(torch_map, 0)); vec2 p = uv * n - 0.5; vec2 f = fract(p); vec2 b = (floor(p) + 0.5) / n; vec2 s = 1.0 / n;
 	vec4 z = vec4(near_(b), near_(b + vec2(s.x, 0.0)), near_(b + vec2(0.0, s.y)), near_(b + s));

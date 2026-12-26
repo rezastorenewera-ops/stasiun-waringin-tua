@@ -2,6 +2,8 @@
 #include "res://lite/shaders/common.gdshaderinc"
 #ifndef DEPTH_ONLY
 #include "res://lite/shaders/torch.gdshaderinc"
+#else
+#include "res://lite/shaders/far.gdshaderinc"
 #endif
 #ifdef TEXTURED
 uniform sampler2D tex_a : filter_linear_mipmap, repeat_enable;
@@ -62,7 +64,7 @@ void vertex() {
 	float m = fold_c.w * smoothstep(0.10, 0.70, arm); if (m > 0.001) { fold(id, fold_c, ob, nb); oa = mix(oa, ob, m); na = mix(na, nb, m); }
 	VERTEX += TANGENT * oa.x + B * oa.y + NORMAL * oa.z; vec3 nn = normalize(TANGENT * na.x + B * na.y + NORMAL * na.z); TANGENT = normalize(TANGENT - nn * dot(nn, TANGENT)); NORMAL = nn; BINORMAL = cross(TANGENT, nn) * hand;      // these UVs run the other way up
 #endif
-	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wpos = w; depth = (dot(w - torch_at, torch_dir) + 0.15) / TORCH_FAR;      // the outline is coarser than the body it stands for, so it stays a little behind it
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wpos = w; depth = (dot(w - torch_at, torch_dir) + 0.07) / TORCH_FAR;      // the outline is coarser than the body it stands for, so it stays a little behind it
 #ifndef DEPTH_ONLY
 	vec3 p = vec3(w.x, -w.z, w.y); amb = vec3(0.0); key = vec3(0.0);
 	if (zone_k < 0.999) gather(air_a, p, lo_a, hi_a, zone_a, 1.0 - zone_k, amb, key);
@@ -70,7 +72,7 @@ void vertex() {
 #endif
 }
 #ifdef DEPTH_ONLY
-void fragment() { ALBEDO = vec3(floor(clamp(depth, 0.0, 1.0) * 255.0) / 255.0, fract(clamp(depth, 0.0, 0.9999) * 255.0), 0.0); }
+void fragment() { ALBEDO = far_out(depth); }
 #else
 void fragment() {
 	vec3 N = normalize(NORMAL); float occ = 1.0; vec3 Nn = N; float ro, soak, mt = 0.0; vec3 col;

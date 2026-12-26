@@ -714,52 +714,52 @@ light_cull_mask = 0
 omni_range = 0.85
 omni_attenuation = 1.6
 
-[node name="chr_face_face" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=1090720238]
+[node name="chr_face_face" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=976633964]
 cast_shadow = 0
 custom_aabb = AABB(-0.85, -0.15, -1.05, 1.7, 2.15, 1.6)
 mesh = ExtResource("3_768ul")
 
-[node name="chr_hair_hair" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=2097175771]
+[node name="chr_hair_hair" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=1488950377]
 cast_shadow = 0
 custom_aabb = AABB(-0.85, -0.15, -1.05, 1.7, 2.15, 1.6)
 mesh = ExtResource("4_jciog")
 
-[node name="chr_gear_fabric_leather_02" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=800092605]
+[node name="chr_gear_fabric_leather_02" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=997935866]
 cast_shadow = 0
 custom_aabb = AABB(-0.85, -0.15, -1.05, 1.7, 2.15, 1.6)
 mesh = ExtResource("5_e1muh")
 
-[node name="chr_gear_brown_leather" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=174786561]
+[node name="chr_gear_brown_leather" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=1671094602]
 cast_shadow = 0
 custom_aabb = AABB(-0.85, -0.15, -1.05, 1.7, 2.15, 1.6)
 mesh = ExtResource("6_0gy17")
 
-[node name="chr_gear_denim_fabric_04" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=2146506088]
+[node name="chr_gear_denim_fabric_04" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=1317538915]
 cast_shadow = 0
 custom_aabb = AABB(-0.85, -0.15, -1.05, 1.7, 2.15, 1.6)
 mesh = ExtResource("7_l21ee")
 
-[node name="chr_flat" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=156185520]
+[node name="chr_flat" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=1994577904]
 cast_shadow = 0
 custom_aabb = AABB(-0.85, -0.15, -1.05, 1.7, 2.15, 1.6)
 mesh = ExtResource("8_wyoj2")
 
-[node name="torch_glass" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=1392726713]
+[node name="torch_glass" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=1929315956]
 cast_shadow = 0
 custom_aabb = AABB(-0.85, -0.15, -1.05, 1.7, 2.15, 1.6)
 mesh = ExtResource("9_gwhur")
 
-[node name="chr_cloth_jacket" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=620383915]
+[node name="chr_cloth_jacket" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=488531374]
 cast_shadow = 0
 custom_aabb = AABB(-0.85, -0.15, -1.05, 1.7, 2.15, 1.6)
 mesh = ExtResource("10_7bevt")
 
-[node name="chr_cloth_pants" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=5073614]
+[node name="chr_cloth_pants" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=977044334]
 cast_shadow = 0
 custom_aabb = AABB(-0.85, -0.15, -1.05, 1.7, 2.15, 1.6)
 mesh = ExtResource("11_e4hvu")
 
-[node name="chr_strap_denim_fabric_04" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=170563255]
+[node name="chr_strap_denim_fabric_04" type="MeshInstance3D" parent="Explorer/Skeleton3D" unique_id=821960656]
 cast_shadow = 0
 custom_aabb = AABB(-0.85, -0.15, -1.05, 1.7, 2.15, 1.6)
 mesh = ExtResource("12_w33g0")

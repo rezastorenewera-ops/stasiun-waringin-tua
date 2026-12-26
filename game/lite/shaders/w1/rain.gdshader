@@ -27,7 +27,7 @@ void vertex() {
 #if WORLD == 1
 	(0.10 + 1.1 * smoothstep(5.0, 1.6, abs(p.x)) * step(-49.0, p.z) * min(1.0, 6.0 * (lamps_of(p.z > -14.5 ? 1 : p.z > -31.5 ? 2 : 3)[0].r + lamps_of(p.z > -14.5 ? 1 : p.z > -31.5 ? 2 : 3)[1].r) / 24.0) + step(p.z, -57.3) * 1.4 * min(lamps_ext[0].r, 1.0) * smoothstep(0.88, 0.98, normalize(p - vec3(0.0, 1.4, -57.2)).z * -1.0) + 0.9 * beam);
 #elif WORLD == 2
-	(0.24 + 3.2 * min(lamps_ext[0].r / 40.0, 1.0) * smoothstep(0.92, 0.99, -normalize(p - vec3(0.0, 1.55, -0.1)).z) / (1.0 + 0.004 * dot(p, p)) + 0.9 * beam);
+	(0.24 + 3.2 * min(lamps_ext[0].r / 40.0 + train.w, 1.0) * smoothstep(0.92, 0.99, dot(normalize(p - lamp_place()), lamp_way())) / (1.0 + 0.004 * dot(p - lamp_place(), p - lamp_place())) + 0.9 * beam);
 #else
 	(0.22 + 1.7 / (1.0 + 0.02 * dot(p - vec3(-9.42, 4.0, -7.02), p - vec3(-9.42, 4.0, -7.02))) + 0.9 * beam) * (1.0 - dawn.w);
 #endif

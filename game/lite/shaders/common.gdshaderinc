@@ -47,7 +47,7 @@ vec3 train_light(vec3 p, vec3 n) {
 #else
 // how much a point belongs to the inside of the building (hall, shed, offices) or of the carriage
 float indoors(vec3 p) {
-	float h = (1.0 - smoothstep(-2.6, -1.8, p.z)) * step(-1.72, p.x); float w = smoothstep(3.40, 3.62, p.x) * step(p.x, 8.4); float c = step(abs(p.x + 7.9), 1.36) * step(abs(p.z + 9.95), 8.76) * step(0.3, p.y) * step(p.y, 3.0); return max(max(h, w), c);
+	float h = (1.0 - smoothstep(-2.6, -1.8, p.z)) * step(-1.72, p.x) * step(p.x, 8.6) * step(-24.0, p.z) * step(p.y, 9.5); float w = smoothstep(3.40, 3.62, p.x) * step(p.x, 8.4) * step(p.z, 14.9) * step(-24.0, p.z) * step(p.y, 5.5); float c = step(abs(p.x + 7.9), 1.36) * step(abs(p.z + 9.95), 8.76) * step(0.3, p.y) * step(p.y, 3.0); return max(max(h, w), c);
 }
 // the last train: its headlight sweeping along the platform, then the row of lit windows going by
 vec3 train_light(vec3 p, vec3 n) {

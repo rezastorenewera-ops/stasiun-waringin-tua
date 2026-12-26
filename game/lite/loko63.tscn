@@ -5,20 +5,20 @@
 [ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_loko_prop_loko_chr_flat.res" id="3_ru2p8"]
 [ext_resource type="ArrayMesh" path="res://lite/kali/meshes/prop_loko_prop_loko_glow_bola_sorot.res" id="4_thoyr"]
 
-[node name="Loko63" type="Node3D" unique_id=63858799]
+[node name="Loko63" type="Node3D" unique_id=723021473]
 
-[node name="prop_loko_chr_gear_green_metal_rust" type="MeshInstance3D" parent="." unique_id=696473528]
+[node name="prop_loko_chr_gear_green_metal_rust" type="MeshInstance3D" parent="." unique_id=1520862371]
 cast_shadow = 0
 mesh = ExtResource("1_wl2uc")
 
-[node name="prop_loko_chr_gear_rusty_metal_02" type="MeshInstance3D" parent="." unique_id=983916236]
+[node name="prop_loko_chr_gear_rusty_metal_02" type="MeshInstance3D" parent="." unique_id=1631272872]
 cast_shadow = 0
 mesh = ExtResource("2_njbiq")
 
-[node name="prop_loko_chr_flat" type="MeshInstance3D" parent="." unique_id=1836299709]
+[node name="prop_loko_chr_flat" type="MeshInstance3D" parent="." unique_id=887267562]
 cast_shadow = 0
 mesh = ExtResource("3_ru2p8")
 
-[node name="bola_sorot" type="MeshInstance3D" parent="." unique_id=833886465]
+[node name="bola_sorot" type="MeshInstance3D" parent="." unique_id=1045012305]
 cast_shadow = 0
 mesh = ExtResource("4_thoyr")

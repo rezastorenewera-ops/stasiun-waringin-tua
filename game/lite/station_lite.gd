@@ -55,6 +55,7 @@ var flare: Array[MeshInstance3D] = []
 var morning := 0.0           # 0 night .. 1 a quarter past four, the rain over
 var guest: Array[Node3D] = []      # KA 63 at track one, seen from close by: engine and two carriages; the open door of the first one is at DOOR63
 const DOOR63 := Vector3(-2.62, 0.0, 3.10)
+func height(p: Vector3) -> float: return lerpf(0.0, 0.35, smoothstep(-2.45, -2.75, p.x)) if not guest.is_empty() and guest[0].visible and p.x < -2.45 and absf(p.z - DOOR63.z) < 0.7 else super.height(p)      # one step up into the open carriage
 func park(on: bool, lit_ := false) -> void:
 	if on and guest.is_empty():
 		for q in [["loko63", -8.55], ["gerbong63", 2.55], ["gerbong63", 14.45]]:
@@ -63,7 +64,7 @@ func park(on: bool, lit_ := false) -> void:
 				if not m is MeshInstance3D: continue
 				var x: ShaderMaterial = m.mesh.surface_get_material(0).duplicate(); m.material_override = x; dress(x); map_into(x)
 				for k in ["air_", "lo_", "hi_", "zone_"]: x.set_shader_parameter(k + "a", a[k + "a"]); x.set_shader_parameter(k + "b", a[k + "a"])
-	for n in guest: n.visible = on; for m in n.get_children(): if String(m.name).begins_with("bola_"): m.visible = lit_; (m.material_override as ShaderMaterial).set_shader_parameter("colour", Color(1.0, 0.68, 0.36)); (m.material_override as ShaderMaterial).set_shader_parameter("energy", 1.6)
+	for n in guest: n.visible = on; for m in n.get_children(): if String(m.name).begins_with("bola_"): m.visible = lit_; (m.material_override as ShaderMaterial).set_shader_parameter("colour", Color(1.0, 0.68, 0.36)); (m.material_override as ShaderMaterial).set_shader_parameter("energy", 0.42)
 var used_to_dark := 0.0      # eyes open up when every lamp is out
 func train_gone() -> bool: return train_on > 0.0 and train_z < -110.0
 func tick(dt: float, cam: Camera3D, player: Node3D) -> void:
