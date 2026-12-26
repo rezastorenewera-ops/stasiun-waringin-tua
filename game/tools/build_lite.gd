@@ -9,6 +9,10 @@ const WHERE := {"pintu_hall": ["hall", "wing"], "pintu_peron": ["peron", "wing"]
 func place(a: String, b: String, k: float) -> Dictionary: return {"air_a": look["vol_" + a], "lo_a": look["box_" + a][0], "hi_a": look["box_" + a][1], "zone_a": ZI[a], "air_b": look["vol_" + b], "lo_b": look["box_" + b][0], "hi_b": look["box_" + b][1], "zone_b": ZI[b], "zone_k": k}
 const DEPTH := 1 << 19      # layer 20: only the flashlight's shadow map sees it
 func by(r) -> PackedByteArray: return bin.slice(int(r[0]), int(r[0]) + int(r[1]))
+func far(m: Dictionary) -> Dictionary: 
+	var o := {}
+	for x in m.get("far", []): o[float(x[0])] = by(x[1]).to_int32_array()
+	return o      # lighter triangles for a distance
 func own(n: Node, p: Node, nm := "") -> Node:
 	if nm != "": n.name = nm
 	p.add_child(n); n.owner = top; return n
@@ -19,6 +23,7 @@ func mat(sh: String, p: Dictionary, nm: String) -> ShaderMaterial:
 	if mats.has(nm): return mats[nm]
 	var m := ShaderMaterial.new(); m.shader = load("res://lite/shaders/%s.gdshader" % sh)
 	for k in p: m.set_shader_parameter(k, p[k])
+	m.render_priority = 120 if sh == "sky" else -20 if nm.begins_with("orang_") else -10 if nm.begins_with("dia_") else 15 if sh == "leaf" else 10 if nm.begins_with("yard_") else 0      # solid things near him first and the sky last: what lies behind costs nothing
 	ResourceSaver.save(m, "res://lite/materials/%s.tres" % nm); m.take_over_path("res://lite/materials/%s.tres" % nm); mats[nm] = m; return m
 func v3(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
 func _init() -> void:
@@ -67,7 +72,7 @@ func _init() -> void:
 			a[Mesh.ARRAY_TEX_UV] = by(m.uv).to_vector2_array(); a[Mesh.ARRAY_TEX_UV2] = by(m.uv2).to_vector2_array(); a[Mesh.ARRAY_TANGENT] = by(m.t).to_float32_array(); a[Mesh.ARRAY_CUSTOM0] = by(m.c0).to_float32_array(); fl = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 			if m.has("col"): a[Mesh.ARRAY_COLOR] = by(m.col).to_color_array()
 		if m.has("b"): a[Mesh.ARRAY_CUSTOM1] = by(m.b).to_float32_array(); a[Mesh.ARRAY_CUSTOM2] = by(m.w).to_float32_array(); fl |= (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
-		var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, fl); var who: String = m.group
+		var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], far(m), fl); var who: String = m.group
 		am.surface_set_material(0, mat(m.shader, {}, m.shader) if depth else mat("glow", {"colour": glow.get(m.mat, [Color(1.0, 0.70, 0.38), 0.0])[0], "energy": glow.get(m.mat, [0, 0.0])[1]}, "glow_" + m.mat) if m.shader == "glow" else person.call(m) if who.begins_with("prop.") or not zone.has(who) else station.call(m))
 		keep(am, "res://lite/meshes/%s_%s.res" % [who.replace(".", "_"), String(m.name).replace("-", "m").replace(".", "_")]); var mi := MeshInstance3D.new(); mi.mesh = am; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.name = String(m.name).replace(".", "_")
 		if depth: mi.layers = DEPTH
@@ -75,7 +80,9 @@ func _init() -> void:
 			"explorer": top = player; own(mi, skel); mi.custom_aabb = AABB(Vector3(-0.85, -0.15, -1.05), Vector3(1.7, 2.15, 1.60))
 			"master": top = master; own(mi, master)
 			"master_head": top = master; own(mi, master.get_node("Head")); mi.position = -(master.get_node("Head") as Node3D).position
-			_: top = root3; own(mi, zone[who])
+			_:
+				top = root3; own(mi, zone[who])
+				if who.begins_with("prop.") and am.get_aabb().size.length() < 0.35: mi.visibility_range_end = 14.0; mi.visibility_range_end_margin = 0.5      # three pixels at most
 	# the lamps of the full picture only lend their numbers here
 	top = player
 	for n in ["TorchLight", "LensSpill"]: var l: Light3D = player.find_child(n, true, false); l.light_cull_mask = 0; l.shadow_enabled = false; if l is SpotLight3D: l.light_projector = null

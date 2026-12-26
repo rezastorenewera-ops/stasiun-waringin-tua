@@ -10,7 +10,17 @@ Versi baru dipasang menimpa versi lama; pengaturan dan simpanan tetap ada.
 
 Butuh Android 7 ke atas, prosesor 64-bit (arm64), OpenGL ES 3.0.
 
-Isi versi 0.4: cerita lengkap sampai tamat
+Baru di versi 0.5
+  - Badannya sekarang benar-benar memutar: kepala dulu, lalu dada, lalu kaki
+    melangkah. Mulai dan berhenti jalan juga pakai langkah.
+  - Gerbong kereta lebih lebar.
+  - Penumpangnya punya muka: melirik, berkedip, bernapas, ikut bergoyang.
+  - Tepi dunia yang kelihatan bolong sudah ditutup.
+  - Ceritanya dijelaskan: halaman pembuka, ringkasan tiap bab, alasan di setiap
+    tujuan, dan "Catatan" di menu jeda. Bahasanya juga jadi santai.
+  - Gambarnya lebih ringan, terutama di Bab 3.
+
+Isi: cerita lengkap sampai tamat
   Bab 1  Kereta Terakhir     stasiun
   Bab 2  Penumpang ke-63     di dalam KA 63
   Bab 3  Kali Lawang         rel, gardu, dan jembatan yang putus
@@ -30,6 +40,10 @@ Cara bertahan
   Mulai Bab 2 aturannya terbalik. Baca kertas di sakumu.
   Tempat yang lampunya menyala aman. Permainan tersimpan sendiri; pilih
   "Lanjutkan" di layar judul untuk meneruskan.
+
+Lupa ceritanya?
+  Buka Jeda, lalu Catatan. Di situ ada tujuanmu sekarang dan semua yang sudah
+  kamu tahu.
 
 Pengaturan (menu jeda)
   Mode grafis      Tinggi, Sedang, Hemat. Kalau tersendat, coba Hemat.

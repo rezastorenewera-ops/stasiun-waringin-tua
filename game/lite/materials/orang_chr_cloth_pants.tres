@@ -11,7 +11,7 @@
 [ext_resource type="Texture2D" path="res://lite/textures/pants_b.png" id="9_7mgof"]
 
 [resource]
-render_priority = 0
+render_priority = -20
 shader = ExtResource("1_5umpx")
 shader_parameter/cookie = ExtResource("4_5lria")
 shader_parameter/tex_a = ExtResource("8_lsra0")

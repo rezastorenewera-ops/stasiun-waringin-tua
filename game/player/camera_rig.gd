@@ -21,11 +21,12 @@ var rock := Vector3.ZERO                      # the floor moves: sideways lean, 
 func snap(at: Vector3, y: float) -> void: pivot = at + Vector3.UP * PIVOT; yaw = y; pitch = -0.05; room = 1.0; side = 1.0
 func turn(d: Vector2) -> void: yaw = wrapf(yaw - d.x, -PI, PI); pitch = clampf(pitch - d.y, -0.62, 0.55)
 func clear(from: Vector3, to: Vector3, r := 0.14) -> float:
-	ball.radius = r; var q := PhysicsShapeQueryParameters3D.new(); q.shape = ball; q.transform.origin = from; q.motion = to - from; q.collision_mask = 25
-	return get_world_3d().direct_space_state.cast_motion(q)[0]
+	if ball.radius != r: ball.radius = r
+	ask.shape = ball; ask.transform.origin = from; ask.motion = to - from; ask.collision_mask = 25; return space.cast_motion(ask)[0]
+var ask := PhysicsShapeQueryParameters3D.new(); var space: PhysicsDirectSpaceState3D; var chosen := 0.0; var choose_in := 0.0
 func inside_wall(p: Vector3, r := 0.08) -> bool:
-	ball.radius = r; var q := PhysicsShapeQueryParameters3D.new(); q.shape = ball; q.transform.origin = p; q.collision_mask = 25
-	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+	if ball.radius != r: ball.radius = r
+	ask.shape = ball; ask.transform.origin = p; ask.motion = Vector3.ZERO; ask.collision_mask = 25; return not space.intersect_shape(ask, 1).is_empty()
 func reach(p: Vector3, b: Basis, o: Vector3, f: float, r := 0.14) -> float:
 	# how far back the camera can stand at this shoulder: straight back from the shoulder, or anywhere the head can still be seen from (through a doorway)
 	var out := b.x * o.x * f + Vector3.UP * o.y; var sh := p + out * clear(p, p + out, r); var got := clear(sh, sh + b.z * o.z, r)
@@ -42,18 +43,21 @@ func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 	if kick > 0.0: drift += Vector2(sin(clock * 61.0), sin(clock * 47.0 + 1.0)) * kick; kick = maxf(kick - dt * 0.05, 0.0)
 	var b := Basis.from_euler(Vector3(pitch + drift.y, yaw + drift.x + rock.z * 0.35, 0.0)); var o := FREE.lerp(AIM, aim_w); o.z *= 1.0 - 0.22 * smoothstep(0.0, 0.5, pitch)
 	# choose the shoulder a moment ahead and with room to spare, so the camera is already lined up when a doorway comes
-	var best := -1.0; var pick := 0.0; var soon: Vector3 = who.velocity * 0.40
-	for i in 5:
-		var f := 1.0 - i * 0.25; var out_f := b.x * o.x * f + Vector3.UP * o.y
-		if f > 0.0 and minf(clear(pivot, pivot + out_f, 0.22), clear(pivot + soon, pivot + soon + out_f, 0.22)) < 0.98: continue      # a door post stands where the shoulder would be
-		var got := minf(reach(pivot, b, o, f, 0.24), reach(pivot + soon, b, o, f, 0.24)); var score := got * (0.60 + 0.40 * f)
+	var best := -1.0; var pick := chosen; var soon: Vector3 = who.velocity * 0.40; var going := soon.length_squared() > 0.0016; space = get_world_3d().direct_space_state; choose_in -= dt
+	if choose_in <= 0.0 or dt <= 0.0: choose_in = 0.10; pick = 0.0
+	for i in (5 if choose_in == 0.10 else 0):
+		var f := 1.0 - i * 0.25; if best + 0.02 >= 0.60 + 0.40 * f: break      # this one could not win any more
+		var out_f := b.x * o.x * f + Vector3.UP * o.y
+		if f > 0.0 and (clear(pivot, pivot + out_f, 0.22) < 0.98 or (going and clear(pivot + soon, pivot + soon + out_f, 0.22) < 0.98)): continue      # a door post stands where the shoulder would be
+		var got := reach(pivot, b, o, f, 0.24); if going: got = minf(got, reach(pivot + soon, b, o, f, 0.24))
+		var score := got * (0.60 + 0.40 * f)
 		if score > best + 0.02: best = score; pick = f
-	side = move_toward(side, lerpf(side, pick, 1.0 - exp(-dt * 7.0)), dt * 2.4) if dt > 0.0 else pick
-	var out := b.x * o.x * side + Vector3.UP * o.y; var sh := pivot + out * clear(pivot, pivot + out); var now := reach(pivot, b, o, side); var r := minf(now, minf(reach(pivot + soon, b, o, side), reach(pivot + soon * 2.0, b, o, side))); var most := dt * (6.0 if room > now and inside_wall(sh + b.z * o.z * room, 0.26) else 4.2) / o.z
+	chosen = pick; side = move_toward(side, lerpf(side, pick, 1.0 - exp(-dt * 7.0)), dt * 2.4) if dt > 0.0 else pick
+	var out := b.x * o.x * side + Vector3.UP * o.y; var sh := pivot + out * clear(pivot, pivot + out); var now := reach(pivot, b, o, side); var r := minf(now, minf(reach(pivot + soon, b, o, side), reach(pivot + soon * 2.0, b, o, side))) if going else now; var most := dt * (6.0 if room > now and inside_wall(sh + b.z * o.z * room, 0.26) else 4.2) / o.z
 	if dt <= 0.0: room = now
 	elif r >= room: room += minf((r - room) * (1.0 - exp(-dt * 3.0)), most)
 	else: room -= minf((room - r) * (1.0 - exp(-dt * 14.0)), most)
 	if room > now and inside_wall(sh + b.z * o.z * room): room = now      # only a wall in the lens is worth a sudden move
 	var p := sh + b.z * o.z * room; p.y = maxf(p.y, 0.16 + (ground.call(p) if ground.is_valid() else 0.0)); global_transform = Transform3D(b * Basis(Vector3.BACK, rock.x), p + Vector3.UP * rock.y); fov = lerpf(42.0, 40.0, aim_w)
-	var fwd := -b.z; var start := p + fwd * maxf(o.z * room + 0.35, 0.6); var q := PhysicsRayQueryParameters3D.create(start, start + fwd * 30.0, 9); var hit := get_world_3d().direct_space_state.intersect_ray(q); aim_point = hit.position if hit else start + fwd * 30.0
+	var fwd := -b.z; var start := p + fwd * maxf(o.z * room + 0.35, 0.6); var q := PhysicsRayQueryParameters3D.create(start, start + fwd * 30.0, 9); var hit := space.intersect_ray(q); aim_point = hit.position if hit else start + fwd * 30.0
 	focus = lerpf(focus, lerpf(o.z * room + 0.6, clampf(p.distance_to(aim_point), 2.5, 12.0), 0.35 + 0.65 * aim_w), 1.0 - exp(-dt * 4.0)); if attributes: var at: CameraAttributesPractical = attributes; at.dof_blur_far_distance = focus * 1.25 + 1.4; at.dof_blur_far_transition = focus * 3.4 + 2.0

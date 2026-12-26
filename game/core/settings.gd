@@ -91,7 +91,7 @@ static func place(root: Window) -> void:      # full screen or window, and the w
 		var h := height if height > 0 else auto_size().y; root.size = Vector2i(roundi(h * 16.0 / 9.0 / 2.0) * 2, h); root.move_to_center()
 static func rescale(root: Window) -> void:
 	var full := float(maxi(root.size.y, 1)); var want := float(height) if height > 0 else (float(lines()) if quality == LITE else full); var k := clampf(want / full, 0.2, 1.0)
-	if lite(): root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; root.scaling_3d_scale = maxf(k * ease, 0.2)
+	if lite(): root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; root.scaling_3d_scale = maxf(k * ease, 0.2); root.mesh_lod_threshold = 0.9 / root.scaling_3d_scale      # a lighter shape only where it is less than one drawn pixel off (the engine counts in window pixels)
 	else: root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2; root.scaling_3d_scale = clampf(k * [1.0, 0.77, 0.67, 0.50, 0.50][quality], 0.25, 1.0)
 static func apply(root: Window, station: Node3D) -> void:
 	var rs := RenderingServer; Engine.max_fps = cap if cap < 120 or not touch else 0; if not testing(): DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)

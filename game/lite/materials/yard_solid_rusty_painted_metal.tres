@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" path="res://lite/textures/rusty_painted_metal_b.png" id="5_ewl42"]
 
 [resource]
-render_priority = 0
+render_priority = 10
 shader = ExtResource("1_u35hs")
 shader_parameter/cookie = ExtResource("2_u8x28")
 shader_parameter/tex_a = ExtResource("4_otal8")

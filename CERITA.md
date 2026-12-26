@@ -23,6 +23,18 @@ Tiga bab dan satu penutup, kira-kira 30 sampai 45 menit sekali main. Dokumen ini
 
 **Pemain adalah cucu Karsa.** Mbah tidak pernah mau cerita soal stasiun itu. Setelah dia meninggal, nama stasiunnya ketemu di buku lamanya.
 
+### Bagaimana pemain diberi tahu (versi 0.5)
+
+Pemain versi 0.4 bilang ceritanya susah dipahami. Sekarang tidak ada lagi yang harus ditebak:
+
+- **Halaman pembuka.** Lima halaman pendek sebelum Bab 1: apa yang hilang, siapa yang disalahkan, siapa Mbah Karsa, kenapa pemain datang. Ketuk untuk lanjut.
+- **Ringkasan tiap bab.** Satu atau dua halaman sebelum Bab 2, Bab 3, dan penutup.
+- **Alasan di bawah tujuan.** Tujuan tetap terlihat redup di layar, dengan satu kalimat kenapa itu perlu.
+- **Catatan** di menu jeda: tujuan sekarang dan semua yang sudah diketahui, bertambah sendiri.
+- **Ucapan setelah membaca surat** merangkum isinya dalam satu kalimat ("Jadi Mbah kabur. Terus Pak Suroyo yang disalahin.").
+- **Halaman penutup** menjelaskan akhirnya: siapa yang benar, siapa yang diam, apa yang pemain bereskan.
+- **Bahasanya bahasa ngobrol.** Orang zaman 1974 di surat-surat tetap sedikit lebih rapi, tapi kalimatnya pendek.
+
 ### Kenapa aturan Bab 1 masuk akal
 
 - **Lampu stasiun tidak boleh mati** karena itu umpan. Selama stasiun terang, Penelepon menunggu di sana dan tidak naik ke kereta yang gelap. Waktu pemain menarik tuas dan semua lampu padam, dia lepas.
@@ -35,17 +47,24 @@ Tiga bab dan satu penutup, kira-kira 30 sampai 45 menit sekali main. Dokumen ini
 Sudah jadi di game. Yang berubah:
 
 - Tahunnya menjadi 1974.
-- Kalimat pembuka baru: "Mbah tidak pernah mau cerita soal tempat ini."
+- Dibuka dengan halaman cerita, lalu: "Stasiun Waringin Tua. Di sini Mbah terakhir kali lihat keretanya."
+- Catatan di loket bertanggal 14 September 1974: penjaga malam terakhir bercerita bahwa Pak Suroyo masih berdiri di peron tiap malam, dan diam kalau lampu nyala.
 - Satu ucapan saat tertangkap diganti. "Tunggu sampai keretanya berangkat" bertentangan dengan kebenarannya, jadi sekarang "Pulang, Nak. Belum waktunya."
-- Setelah lima rekaman, muncul **rekaman keenam**, pukul 23.47. Gerbangnya tidak pernah terbuka. Pemain melihat dirinya sendiri naik ke kereta. Layar gelap: "Kamu tidak pernah pulang."
+- Setelah lima rekaman, muncul **rekaman keenam**, pukul 23.47. Gerbangnya nggak pernah kebuka. Pemain melihat dirinya sendiri naik ke kereta. Layar gelap: "Kamu nggak pernah pulang. Kamu naik ke kereta itu."
 
 ## Bab 2: Penumpang ke-63
 
 **Kereta kelas tiga.** Pemain terbangun di kursi belakang. Kereta berjalan. Kursi di sekelilingnya penuh orang yang menunduk, basah, dan tidak menjawab. Di sakunya ada kertas yang bukan miliknya, tulisan Kepala Stasiun:
 
-> Nak, yang di kereta ini bukan saya. Saya diam kalau kena cahaya. Dia datang ke cahaya. Matikan sentermu dan jangan bergerak sampai dia lewat. Tarik rem di lokomotif sebelum jembatan. S.
+> Nak, yang di kereta ini bukan saya. Itu yang tadi meneleponmu. Dia mau kereta ini jatuh dari jembatan, lengkap 63 orang. Bertahun-tahun saya tahan.
+>
+> Jembatannya sudah putus. Tarik rem di lokomotif sebelum kalian sampai ke sana.
+>
+> Saya diam kalau kena cahaya. Dia kebalikannya: dia datang ke cahaya. Kalau dia dekat, matikan sentermu, jangan bergerak.
+>
+> Suroyo, kepala stasiun
 
-Pintu ke depan hanya terbuka untuk karcis yang sudah dilubangi. Di papan kondektur ada daftar penumpang: 62 nama dicentang. Nomor 63, "Karsa, kondektur", dicoret. Di bawahnya, tintanya masih basah: "digantikan cucunya". Karcisnya ada di satu-satunya kursi kosong.
+Pintu ke depan hanya terbuka untuk karcis yang sudah dilubangi. Di papan kondektur ada daftar penumpang: 62 nama dicentang. Nomor 63, "Karsa, kondektur", dicoret. Di bawahnya, tintanya masih basah: "diganti cucunya". Karcisnya ada di satu-satunya kursi kosong.
 
 Begitu karcis dilubangi, lampu mati. Waktu menyala lagi, semua penumpang sudah mengangkat kepala dan menoleh ke pemain. Dan ada yang berdiri di ujung belakang: seragam kondektur yang basah kuyup, tanpa wajah.
 
@@ -53,7 +72,13 @@ Begitu karcis dilubangi, lampu mati. Waktu menyala lagi, semua penumpang sudah m
 
 **Kereta kelas satu.** Lorong sempit dengan empat kamar. Penumpangnya berdiri menghadap kaca. Di kamar kondektur ada surat Karsa yang tidak pernah dikirim:
 
-> Saya bilang ke semua orang bahwa saya sedang turun waktu keretanya hilang. Itu benar. Yang tidak saya bilang: saya mendengar Pak Suroyo berteriak supaya saya kembali. Enam puluh dua orang. Saya hafal kursinya, tapi tidak berani menyebut namanya.
+> Saya bilang ke semua orang, waktu keretanya hilang saya lagi turun. Itu bohong. Saya kabur.
+>
+> Pak Suroyo teriak supaya saya balik. Saya pura-pura tidak dengar.
+>
+> Koran bilang beliau yang memberangkatkan kereta itu. Padahal beliau yang menahannya. Saya tahu, dan saya diam saja.
+>
+> Enam puluh dua orang. Maafkan saya.
 
 Telepon kereta berdering. Suaranya suara Mbah: "Duduk saja, Le. Sebentar lagi sampai." Pemain mengambil engkol rem, menyalakan lampu di kamar kosong, menunggu Penelepon masuk, lalu mengunci pintunya dari luar.
 
@@ -65,10 +90,13 @@ Telepon kereta berdering. Suaranya suara Mbah: "Duduk saja, Le. Sebentar lagi sa
 
 **Gardu jembatan.** Telepon menggantung dari kaitnya. Buku jaga Darmin:
 
-> 23.35 Bentang tengah jatuh. Saya telepon Waringin Tua, minta kereta ditahan. Putus di tengah kalimat.
-> 23.44 Ada yang memakai suara saya di telepon. Saya dengar sendiri dari gagang ini. Saya bilang jembatan aman.
-> 23.50 Dia datang ke lentera. Yang tidak membawa lampu dilewatinya.
-> Wesel ke jalur lama masih bisa ditarik. Kalau dibelokkan, kereta kembali ke Waringin Tua. Kuncinya saya bawa ke jembatan. Kalau saya tidak kembali, kuncinya di lentera ujung.
+> 23.35 Jembatan putus di tengah. Saya telepon Waringin Tua supaya kereta ditahan. Sambungannya mati.
+>
+> 23.44 Ada yang nelepon pakai suara saya. Dia bilang jembatan aman, kereta disuruh jalan.
+>
+> 23.50 Sekarang dia di luar. Dia datang ke lentera. Orang yang tidak bawa lampu cuma dilewati.
+>
+> Kalau tuas wesel dibelokkan, kereta balik ke Waringin Tua, tidak lewat jembatan. Kuncinya saya gantung di lentera, di ujung jembatan.
 
 **Jembatan.** Papan basah, sungai di bawah, dan di ujung yang putus lentera Darmin masih menyala. Kuncinya tergantung di situ. Begitu diambil, lampu lokomotif mati. Penelepon berjalan ke arah satu-satunya cahaya yang tersisa: lentera itu, di ujung jembatan, tempat pemain berdiri. Di sisi jembatan ada ceruk tempat pekerja menepi kalau kereta lewat. Pemain mematikan senter, berdiri di ceruk, dan membiarkan dia lewat setengah meter di depannya. Lalu kembali ke darat.
 
@@ -81,9 +109,11 @@ Telepon kereta berdering. Suaranya suara Mbah: "Duduk saja, Le. Sebentar lagi sa
 
 Peron Waringin Tua, hujan sudah berhenti, langit mulai biru. KA 63 berhenti di jalur satu, pintunya terbuka, kursinya kosong. Dari pintu kereta sampai gerbang ada jejak kaki basah, banyak sekali. Di kantor, buku dinas terbuka di halaman yang sama. Topi merah tergeletak di sampingnya. Pemain menulis baris terakhir:
 
-> 04.12 KA 63 masuk. Enam puluh dua penumpang turun. Dinas selesai.
+> 04.12. Enam puluh dua penumpang udah pulang.
 
-Di gerbang, pemain mengeluarkan kamera dari ransel untuk pertama kalinya dan merekam stasiun itu. Peronnya kosong. Tidak ada siapa pun di belakangnya.
+Di gerbang, pemain mengeluarkan kamera dari ransel untuk pertama kalinya dan merekam stasiun itu. Peronnya kosong. Tidak ada siapa pun di belakangnya. Gerbangnya baru mau dibuka setelah buku dinas selesai ditulis.
+
+Lalu empat halaman terakhir merangkum semuanya: Pak Suroyo yang menahan kereta itu tiap malam, Mbah Karsa yang tahu tapi tidak pernah bilang, dan pemain yang membereskannya.
 
 **TAMAT**
 

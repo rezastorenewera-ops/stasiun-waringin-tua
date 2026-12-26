@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" path="res://lite/textures/brown_leather_b.png" id="7_sgtfj"]
 
 [resource]
-render_priority = 0
+render_priority = -20
 shader = ExtResource("1_lef4p")
 shader_parameter/cookie = ExtResource("4_v0a3g")
 shader_parameter/tex_a = ExtResource("6_lcjla")

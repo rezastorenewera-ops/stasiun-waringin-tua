@@ -12,20 +12,20 @@ script = ExtResource("1_qsdqj")
 [node name="Head" type="Node3D" parent="." unique_id=659750446]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00020303384, 1.5288883, -0.035205737)
 
-[node name="BadanKepala" type="MeshInstance3D" parent="Head" unique_id=522909545]
+[node name="BadanKepala" type="MeshInstance3D" parent="Head" unique_id=680312306]
 cast_shadow = 0
 mesh = ExtResource("2_s57v6")
 
-[node name="BayangKepala" type="MeshInstance3D" parent="Head" unique_id=39125553]
+[node name="BayangKepala" type="MeshInstance3D" parent="Head" unique_id=1575619412]
 layers = 524288
 cast_shadow = 0
 mesh = ExtResource("3_rt1sb")
 
-[node name="BadanBadan" type="MeshInstance3D" parent="." unique_id=395944744]
+[node name="BadanBadan" type="MeshInstance3D" parent="." unique_id=1917046303]
 cast_shadow = 0
 mesh = ExtResource("4_xicm6")
 
-[node name="BayangBadan" type="MeshInstance3D" parent="." unique_id=1109017225]
+[node name="BayangBadan" type="MeshInstance3D" parent="." unique_id=831717183]
 layers = 524288
 cast_shadow = 0
 mesh = ExtResource("5_0y41h")

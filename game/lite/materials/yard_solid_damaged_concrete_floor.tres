@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" path="res://lite/textures/damaged_concrete_floor_b.png" id="5_va27x"]
 
 [resource]
-render_priority = 0
+render_priority = 10
 shader = ExtResource("1_0102u")
 shader_parameter/cookie = ExtResource("2_e32ux")
 shader_parameter/tex_a = ExtResource("4_fq4jr")

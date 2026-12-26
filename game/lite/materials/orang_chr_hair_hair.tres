@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" path="res://lite/textures/hair_a.png" id="6_d668h"]
 
 [resource]
-render_priority = 0
+render_priority = -20
 shader = ExtResource("1_k7013")
 shader_parameter/cookie = ExtResource("4_ij4fg")
 shader_parameter/tex_a = ExtResource("6_d668h")

@@ -2,7 +2,7 @@
 usage: h10_dunia.py <world> [quality 0..1 | geo]     reads work/dunia/<world>.npz/.json (g04_kereta.py, g05_kali.py), work/orang.npz;  writes work/dunia/<world>/build.json + geo.bin
 The rooms describe themselves in the .json: zona = {zone: [channel 0, 1, 2, sky]}, udara = {zone: [lo, hi, step]}, lamps = {name: [[x,y,z]..]}, sorot = {lamp: [outer, inner degrees]} for lamps that shine forwards"""
 import numpy as np, ctypes, json, os, sys, time; from scipy import ndimage as nd; from scipy.spatial import cKDTree
-H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); import h01_meshes as h1; from g01_clips_util import tangents; import meshoptimizer as mo
+H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); import h01_meshes as h1; from g01_clips_util import tangents,rapi,jauh,looks,datar; import meshoptimizer as mo
 B=H+'/..'; NAME=sys.argv[1]; O=f'{B}/work/dunia/{NAME}/'; os.makedirs(O,exist_ok=True); q_=sys.argv[2] if len(sys.argv)>2 else '1'; GEO=q_=='geo'; q=1. if GEO else float(q_)
 J=json.load(open(f'{B}/work/dunia/{NAME}.json')); M=json.load(open(B+'/shared/materials.json')); M['papan_hijau']=dict(flat=[.02,.13,.05],mean=[.02,.13,.05],rough=.55,kind='flat',wet=.2); M.update(J.get('bahan',{})); K=np.load(f'{B}/work/dunia/{NAME}.npz'); MP=json.loads(str(K['maps'])); ZONA=J['zona']; t0=time.time()
 LP=np.array([p for L in J['lamps'].values() for p in L],float); DIV=J.get('jarak',{})
@@ -91,8 +91,12 @@ def put(a):
 def mesh(group,name,shader,mat,s):
     T=s['T'][:,::-1].astype(np.int32); t=s['TAN'] if 'TAN' in s else np.c_[tangents(s['V'].astype(float),norm(s['N'].astype(float)),s['UV'].astype(float),s['T'])]; t=np.c_[g3(t[:,:3]),t[:,3]].astype(np.float32); s['UV2']=s['UV2'].copy()
     if shader.startswith('chr_') and shader not in('chr_flat','chr_crowd'): s['UV2'][:,1]+=2.*(t[:,3]<0)
+    crowd=group.startswith('orang.'); far=[]
+    if shader not in('glow','sungai','lewat_pohon','lewat_tanah'): o,T=rapi(s['V'],T,[norm(s['N']),t,s['UV'],s['UV2'],s['TINT']]+([s['COL']] if 'COL' in s else [])); t=t[o]; s={k:(v[o] if k!='T' else T) for k,v in s.items()}
+    if shader not in('glow','sungai','lewat_pohon','lewat_tanah','kaca') and not shader.startswith('depth') and not crowd: q=(norm(s['N']),looks(shader,s,slice(None))); T=datar(s['V'],T,*q); w=np.unique(T); T=np.searchsorted(w,T).astype(np.int32); t=t[w]; s={k:(v[w] if k!='T' else T) for k,v in s.items()}; far=jauh(s['V'],T,norm(s['N']),looks(shader,s,slice(None)))
     d=dict(group=group,name=name,shader=shader,mat=mat,verts=len(s['V']),tris=len(T),v=put(g3(s['V'])),n=put(g3(norm(s['N']))),t=put(t),i=put(T.ravel()),uv=put(s['UV'].astype(np.float32)),uv2=put(s['UV2'].astype(np.float32)),c0=put(s['TINT'].astype(np.float32)))
     if 'COL' in s: d['col']=put(s['COL'].astype(np.float32))
+    if far: d['far']=[[e,put(q.ravel()),len(q)] for e,q in far]
     X['meshes'].append(d)
 def cat(L): o={k:np.concatenate([x[k] for x in L]) for k in L[0] if k!='T'}; n=np.cumsum([0]+[len(x['V']) for x in L[:-1]]); o['T']=np.concatenate([x['T']+a for x,a in zip(L,n)]); return o
 bag={}; WETK=J.get('basah',1.)

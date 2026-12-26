@@ -118,4 +118,6 @@ func count(dt: float) -> void:      # real time between two pictures, before the
 		fps_in = 0.5; var s := 0.0; for x in times: s += x
 		var t := times.duplicate(); t.sort(); var slow := t[maxi(int(t.size() * 0.99) - 1, 0)]; var r := Settings.drawn(get_window()); var w := get_window().size
 		fps.text = "%s FPS   (terendah %s)   %s   3D %d × %d, layar %d × %d\n%s   %s" % [num(times.size() / s), num(1.0 / maxf(slow, 0.0001)), Settings.mode_name(), r.x, r.y, w.x, w.y, RenderingServer.get_video_adapter_name(), "OpenGL" if Settings.lite() else "Vulkan"]
+		var id := get_viewport().get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(id, Settings.show_fps); var rd := RenderingServer      # where the time goes: the game itself, handing the picture over, what is in it
+		fps.text += "\nlogika %.1f ms   kirim %.1f ms   %d ribu segitiga   %d benda" % [Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, rd.viewport_get_measured_render_time_cpu(id), rd.get_rendering_info(rd.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, rd.get_rendering_info(rd.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
 func num(x: float) -> String: return str(roundi(x)) if x >= 10.0 else "%.1f" % x

@@ -4,6 +4,10 @@ extends SceneTree
 var J: Dictionary; var bin: PackedByteArray; var top: Node; var mats := {}; var look := {}; var world := ""; var wn := 1; var D: Dictionary
 const DEPTH := 1 << 19
 func by(r) -> PackedByteArray: return bin.slice(int(r[0]), int(r[0]) + int(r[1]))
+func far(m: Dictionary) -> Dictionary: 
+	var o := {}
+	for x in m.get("far", []): o[float(x[0])] = by(x[1]).to_int32_array()
+	return o      # lighter triangles for a distance
 func own(n: Node, p: Node, nm := "") -> Node:
 	if nm != "": n.name = nm
 	p.add_child(n); n.owner = top; return n
@@ -16,6 +20,7 @@ func mat(sh: String, p: Dictionary, nm: String) -> ShaderMaterial:
 	if mats.has(nm): return mats[nm]
 	var m := ShaderMaterial.new(); m.shader = shader(sh)
 	for k in p: m.set_shader_parameter(k, p[k])
+	m.render_priority = 125 if sh == "sky" else 15 if sh in ["leaf", "sungai", "lewat_tanah"] else -10 if nm.begins_with("penelepon") else 0
 	keep(m, dir() + "materials/%s.tres" % nm); mats[nm] = m; return m
 func v3(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
 func pos(q: Array) -> Vector3: return Vector3(q[0], q[2], -q[1])
@@ -73,7 +78,7 @@ func _init() -> void:
 		if not depth:
 			ar[Mesh.ARRAY_TEX_UV] = by(m.uv).to_vector2_array(); ar[Mesh.ARRAY_TEX_UV2] = by(m.uv2).to_vector2_array(); ar[Mesh.ARRAY_TANGENT] = by(m.t).to_float32_array(); ar[Mesh.ARRAY_CUSTOM0] = by(m.c0).to_float32_array(); fl = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 			if m.has("col"): ar[Mesh.ARRAY_COLOR] = by(m.col).to_color_array()
-		var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar, [], {}, fl); var who: String = m.group; var f := dir() + "meshes/%s_%s.res" % [who.replace(".", "_"), String(m.name).replace("-", "m").replace(".", "_")]
+		var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar, [], far(m), fl); var who: String = m.group; var f := dir() + "meshes/%s_%s.res" % [who.replace(".", "_"), String(m.name).replace("-", "m").replace(".", "_")]
 		if who.begins_with("orang."):
 			if depth: am.surface_set_material(0, mat("depth_skin", {}, "depth_orang"))
 			keep(am, f); var k := who.substr(6); if not crowd.has(k): crowd[k] = {}
@@ -86,7 +91,7 @@ func _init() -> void:
 			x = mat(m.shader, p, "benda_%s_%s_%s" % [z, m.shader, m.mat])
 		else: x = station.call(m)
 		am.surface_set_material(0, x); keep(am, f); var mi := MeshInstance3D.new(); mi.mesh = am; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.name = (String(m.mat) if m.shader == "glow" else String(m.name)).replace(".", "_"); if depth: mi.layers = DEPTH
-		own(mi, zone[who])
+		own(mi, zone[who]); if who.begins_with("prop.") and am.get_aabb().size.length() < 0.35: mi.visibility_range_end = 14.0; mi.visibility_range_end_margin = 0.5      # three pixels at most
 	# ---- people who sit and stand there: every kind drawn once, body and head apart so that heads can turn
 	root3.set("crowd", crowd); var who_mat := {}; for z in D.udara: var p := {"noise_tex": noise, "cookie": cookie, "skinned": false}; p.merge(place(z, z, 0.0)); p.merge({"tex_a": tex("denim_fabric_04_a"), "tex_b": tex("denim_fabric_04_b")}); who_mat[z] = mat("chr_crowd", p, "orang_" + z)
 	root3.set("crowd_mats", who_mat); root3.set("necks", J.get("leher", {}))
@@ -109,7 +114,7 @@ func _init() -> void:
 	for x in D.get("luar", []):
 		var mi := MeshInstance3D.new(); if x.jenis == "tanah": var g := PlaneMesh.new(); g.size = Vector2(x.ukuran[0], x.ukuran[1]); mi.mesh = g; mi.material_override = mat("lewat_tanah", {"noise_tex": noise}, "lewat_tanah")
 		elif x.jenis == "sungai": var g := PlaneMesh.new(); g.size = Vector2(x.ukuran[0], x.ukuran[1]); mi.mesh = g; mi.material_override = mat("sungai", {"noise_tex": noise}, "sungai")
-		else: var g := QuadMesh.new(); g.size = Vector2(x.ukuran[0], x.ukuran[1]); mi.mesh = g; mi.rotation_degrees.y = x.get("putar", 90.0); mi.material_override = mat("lewat_pohon", {"noise_tex": noise, "tall": float(x.tinggi), "seed": float(x.benih)}, "lewat_pohon_%d" % int(x.benih * 10))
+		else: var g := QuadMesh.new(); g.size = Vector2(x.ukuran[0], x.ukuran[1]); g.subdivide_width = 35; g.subdivide_depth = 3; mi.mesh = g; mi.rotation_degrees.y = x.get("putar", 90.0); mi.material_override = mat("lewat_pohon", {"noise_tex": noise, "tall": float(x.tinggi), "seed": float(x.benih)}, "lewat_pohon_%d" % int(x.benih * 10)); mi.material_override.render_priority = clampi(20 + int(Vector2(x.di[0], minf(x.di[1], 0.0) if float(x.di[1]) < 40.0 else x.di[1] - 40.0).length()), 20, 110)      # after everything near, the closest row first
 		mi.position = pos(x.di); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; own(mi, zone[order[0]], "%s_%d" % [x.jenis, zone[order[0]].get_child_count()])
 	# ---- what the station borrows for the last scenes: the train from close by, and a cap
 	for n in ["loko", "gerbong", "topi"]:

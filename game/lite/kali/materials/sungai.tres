@@ -4,6 +4,6 @@
 [ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="2_3k26b"]
 
 [resource]
-render_priority = 0
+render_priority = 15
 shader = ExtResource("1_hw870")
 shader_parameter/noise_tex = ExtResource("2_3k26b")

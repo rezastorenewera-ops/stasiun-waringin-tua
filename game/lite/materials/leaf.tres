@@ -3,5 +3,5 @@
 [ext_resource type="Shader" path="res://lite/shaders/leaf.gdshader" id="1_txynl"]
 
 [resource]
-render_priority = 0
+render_priority = 15
 shader = ExtResource("1_txynl")

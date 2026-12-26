@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" path="res://lite/textures/denim_fabric_04_b.png" id="7_g6jlo"]
 
 [resource]
-render_priority = 0
+render_priority = -10
 shader = ExtResource("1_jgrqm")
 shader_parameter/cookie = ExtResource("4_5y0rj")
 shader_parameter/tex_a = ExtResource("6_fllc4")

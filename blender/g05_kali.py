@@ -21,6 +21,12 @@ for j in range(len(YS)-1):
         if YS[j+1]<=BR+.01 and -9.01<=XS[i] and XS[i+1]<=10.6 and YS[j]>=-12.01: continue
         bm.faces.new((g_[j][i],g_[j][i+1],g_[j+1][i+1],g_[j+1][i]))
 finish(bm,'tanah_tebing','ground',L_,smooth=80)
+# the land goes on behind and to both sides as far as the fog lets one see; coarse, it only has to be there
+bm=bmesh.new(); XF=np.array([-120,-90,-66,-44,-20,0,20,44,66,90,120.]); YF=np.array([-140,-100,-70,-45,-20,-10,0,10,20,BR,33,38,42.])
+g_=[[bm.verts.new((x,y,(-.80 if y<=BR else -.80-9.4*min((y-BR)/9.,1.))+(-.35 if abs(x)<44 and y>-20 else 0))) for x in XF] for y in YF]
+for j in range(len(YF)-1):
+    for i in range(len(XF)-1): bm.faces.new((g_[j][i],g_[j][i+1],g_[j+1][i+1],g_[j+1][i]))
+finish(bm,'tanah_jauh','ground',L_,smooth=80)
 many('pangkal',L_,'brick',[((-2.7,BR-.55,-6.),(2.7,BR+.05,-.50)),((-2.7,BR-.75,-.5),(-1.45,BR+.05,.18)),((1.45,BR-.75,-.5),(2.7,BR+.05,.18))],.01); many('pilar',L_,'brick',[((-2.3,END-15.6,-12),(2.3,END-14.4,-.62)),((-2.5,END-15.8,-.9),(2.5,END-14.2,-.55))],.02)
 for y in(BR-.75,): wall(-2.7,y,0,-1.45,BR,.9); wall(1.45,y,0,2.7,BR,.9)
 # ---- track: straight on, and the siding that leaves it
@@ -149,6 +155,6 @@ for nm,cl in(('topi_merah',.34),('topi_emas',.60),('topi_hitam',.012)):
     k=I_[np.all(np.abs(T_[I_][:,:,0]-cl)<.004,1)&np.all(V_[I_][:,:,1]>(1.70 if cl<.02 else 1.6),1)]; u_,i_=np.unique(k,return_inverse=True); RAW.append((q,nm,nm,up(V_[u_])-np.array([0,.12,1.70]),up(N_[u_]),up(V_[u_])[:,:2],i_.reshape(-1,3)[:,::-1]))
 # ---- light, air, weather
 J['lamps']['sorot']=[[0,.12,1.55]]; J['sorot']=dict(sorot=[27.,6.]); J['segala']=['lentera']; J['tanpa_halo']=[]; J['halo']=dict(sorot=2.6,gardu=1.2,lentera=1.3); J['urutan']=['luar','gardu']; J['zona']=dict(luar=[['sorot',1.],['gardu',.8],['lentera',.55],'langit'],gardu=[['gardu',.8],None,None,'langit'])
-J['udara']=dict(luar=[(-9,-7,.15),(9,58.2,3.6),.6],gardu=[(x0+.06,y0+.06,.10),(x1-.06,y1-.06,HH-.08),.27]); J['titik']=.055; J['jarak']={'*luar':1.35,'rangka_dekat':5.,'rangka_jauh':12.,'rel_dekat':2.6,'rel_jauh':12.,'rel_darat':2.0,'bantalan_jauh':9.,'bantalan_dekat':4.,'tiang_kawat':5.,'kawat':12.,'wesel_tiang':3.,'pagar_ceruk_0':3.,'pagar_ceruk_1':3.,'lentera_rangka':3.,'pilar':5.,'pangkal':2.,'tanah_tebing':4.,'bantalan_belok':3.}; J['langit']=[[-12,-14],[12,60]]; J['basah']=1.; J['basah_zona']=dict(gardu=.12); J['sosok']=['peci','topi','pemuda','kerudung','sanggul','nenek']; J['hujan']=6000
-J['luar']=[dict(jenis='sungai',ukuran=[170,110],di=[0,92,-9.0])]+[dict(jenis='pohon',ukuran=[90,14],di=[x,-2,5.5],tinggi=h,benih=b) for x,h,b in((-9.5,5.2,.3),(-14,8.5,1.1),(-21,11.,2.3),(11,5.0,.7),(16,8.5,1.7),(24,11.,2.9))]+[dict(jenis='pohon',ukuran=[190,22],di=[0,y,-1.],tinggi=h,benih=b,putar=0.) for y,h,b in((112,11.,3.1),(122,15.,3.7))]+[dict(jenis='pohon',ukuran=[120,14],di=[0,-22,5.5],tinggi=9.,benih=4.1,putar=0.)]
+J['udara']=dict(luar=[(-9,-7,.15),(9,58.2,3.6),.6],gardu=[(x0+.06,y0+.06,.10),(x1-.06,y1-.06,HH-.08),.27]); J['titik']=.055; J['jarak']={'*luar':1.35,'rangka_dekat':5.,'rangka_jauh':12.,'rel_dekat':2.6,'rel_jauh':12.,'rel_darat':2.0,'bantalan_jauh':9.,'bantalan_dekat':4.,'tiang_kawat':5.,'kawat':12.,'wesel_tiang':3.,'pagar_ceruk_0':3.,'pagar_ceruk_1':3.,'lentera_rangka':3.,'pilar':5.,'pangkal':2.,'tanah_tebing':4.,'tanah_jauh':40.,'bantalan_belok':3.}; J['langit']=[[-12,-14],[12,60]]; J['basah']=1.; J['basah_zona']=dict(gardu=.12); J['sosok']=['peci','topi','pemuda','kerudung','sanggul','nenek']; J['hujan']=6000
+J['luar']=[dict(jenis='sungai',ukuran=[300,150],di=[0,112,-9.0])]+[dict(jenis='pohon',ukuran=[90,14],di=[x,-2,5.5],tinggi=h,benih=b) for x,h,b in((-9.5,5.2,.3),(-14,8.5,1.1),(-21,11.,2.3),(11,5.0,.7),(16,8.5,1.7),(24,11.,2.9))]+[dict(jenis='pohon',ukuran=[190,22],di=[0,y,-1.],tinggi=h,benih=b,putar=0.) for y,h,b in((112,11.,3.1),(122,15.,3.7))]+[dict(jenis='pohon',ukuran=[120,14],di=[0,-22,5.5],tinggi=9.,benih=4.1,putar=0.)]
 J['tambahan']=[]; J['rumah']=dict(gagang='gardu',catatan_1='gardu',baterai_1='gardu',kunci_wesel='luar',loko='luar',gerbong='luar',tuas='luar',gembok='luar',papan_tangan='luar',topi='luar'); J['height']=[[-20,-20,20,70,0,0]]; J['bahan']=BAHAN; J['ceruk']=CER; simpan('kali')

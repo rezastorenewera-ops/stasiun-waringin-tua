@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" path="res://lite/textures/fabric_leather_02_b.png" id="7_uxv6w"]
 
 [resource]
-render_priority = 0
+render_priority = -20
 shader = ExtResource("1_i4q86")
 shader_parameter/cookie = ExtResource("4_ohfp6")
 shader_parameter/tex_a = ExtResource("6_umar0")
