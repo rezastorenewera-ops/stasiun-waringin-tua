@@ -214,449 +214,449 @@ points = PackedVector3Array(1.782, 0, 12.322, 1.782, 0.62200004, 12.322, 3.089, 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pa48u"]
 size = Vector3(60, 0.4, 90)
 
-[node name="Station" type="Node3D" unique_id=1418719122]
+[node name="Station" type="Node3D" unique_id=1743309811]
 script = ExtResource("1_qxw0b")
 
-[node name="Station" type="Node3D" parent="." unique_id=1253188433]
+[node name="Station" type="Node3D" parent="." unique_id=222724455]
 
-[node name="Peron" type="Node3D" parent="Station" unique_id=2077049428]
+[node name="Peron" type="Node3D" parent="Station" unique_id=1570319112]
 
-[node name="peron_glow_door_lamp_bulb" type="MeshInstance3D" parent="Station/Peron" unique_id=385186562]
+[node name="peron_glow_door_lamp_bulb" type="MeshInstance3D" parent="Station/Peron" unique_id=1611919852]
 cast_shadow = 0
 mesh = ExtResource("2_8yggl")
 
-[node name="peron_glow_tube_glow_0" type="MeshInstance3D" parent="Station/Peron" unique_id=1448936053]
+[node name="peron_glow_tube_glow_0" type="MeshInstance3D" parent="Station/Peron" unique_id=1983880818]
 cast_shadow = 0
 mesh = ExtResource("3_ssgth")
 
-[node name="peron_glow_tube_glow_1" type="MeshInstance3D" parent="Station/Peron" unique_id=1769623007]
+[node name="peron_glow_tube_glow_1" type="MeshInstance3D" parent="Station/Peron" unique_id=1203985793]
 cast_shadow = 0
 mesh = ExtResource("4_h5s5d")
 
-[node name="peron_floor_worn_tile_floor" type="MeshInstance3D" parent="Station/Peron" unique_id=470780612]
+[node name="peron_floor_worn_tile_floor" type="MeshInstance3D" parent="Station/Peron" unique_id=1631174926]
 cast_shadow = 0
 mesh = ExtResource("5_ppx38")
 
-[node name="peron_solid_worn_tile_floor" type="MeshInstance3D" parent="Station/Peron" unique_id=917056534]
+[node name="peron_solid_worn_tile_floor" type="MeshInstance3D" parent="Station/Peron" unique_id=713003895]
 cast_shadow = 0
 mesh = ExtResource("6_lrs6l")
 
-[node name="peron_solid_damaged_concrete_floor" type="MeshInstance3D" parent="Station/Peron" unique_id=135070142]
+[node name="peron_solid_damaged_concrete_floor" type="MeshInstance3D" parent="Station/Peron" unique_id=1049529331]
 cast_shadow = 0
 mesh = ExtResource("7_qg2km")
 
-[node name="peron_wall_map_worn_mossy_plasterwall" type="MeshInstance3D" parent="Station/Peron" unique_id=1971797742]
+[node name="peron_wall_map_worn_mossy_plasterwall" type="MeshInstance3D" parent="Station/Peron" unique_id=2045874651]
 cast_shadow = 0
 mesh = ExtResource("8_4lu4i")
 
-[node name="peron_wall_worn_mossy_plasterwall" type="MeshInstance3D" parent="Station/Peron" unique_id=2043183390]
+[node name="peron_wall_worn_mossy_plasterwall" type="MeshInstance3D" parent="Station/Peron" unique_id=1634957975]
 cast_shadow = 0
 mesh = ExtResource("9_uqlu8")
 
-[node name="peron_solid_weathered_planks" type="MeshInstance3D" parent="Station/Peron" unique_id=1470212101]
+[node name="peron_solid_weathered_planks" type="MeshInstance3D" parent="Station/Peron" unique_id=869713065]
 cast_shadow = 0
 mesh = ExtResource("10_mbqs2")
 
-[node name="peron_solid_green_metal_rust" type="MeshInstance3D" parent="Station/Peron" unique_id=469830587]
+[node name="peron_solid_green_metal_rust" type="MeshInstance3D" parent="Station/Peron" unique_id=911346768]
 cast_shadow = 0
 mesh = ExtResource("11_a2mks")
 
-[node name="peron_flat" type="MeshInstance3D" parent="Station/Peron" unique_id=1456877514]
+[node name="peron_flat" type="MeshInstance3D" parent="Station/Peron" unique_id=753702475]
 cast_shadow = 0
 mesh = ExtResource("12_toumj")
 
-[node name="peron_solid_rusty_corrugated_iron" type="MeshInstance3D" parent="Station/Peron" unique_id=1087657663]
+[node name="peron_solid_rusty_corrugated_iron" type="MeshInstance3D" parent="Station/Peron" unique_id=1234317568]
 cast_shadow = 0
 mesh = ExtResource("13_eveu0")
 
-[node name="peron_solid_rusty_metal_02" type="MeshInstance3D" parent="Station/Peron" unique_id=1114160]
+[node name="peron_solid_rusty_metal_02" type="MeshInstance3D" parent="Station/Peron" unique_id=1535502040]
 cast_shadow = 0
 mesh = ExtResource("14_bw040")
 
-[node name="peron_solid_wood_table_worn" type="MeshInstance3D" parent="Station/Peron" unique_id=1449438770]
+[node name="peron_solid_wood_table_worn" type="MeshInstance3D" parent="Station/Peron" unique_id=2107713086]
 cast_shadow = 0
 mesh = ExtResource("15_b7k5w")
 
-[node name="peron_solid_damaged_plaster" type="MeshInstance3D" parent="Station/Peron" unique_id=1297661915]
+[node name="peron_solid_damaged_plaster" type="MeshInstance3D" parent="Station/Peron" unique_id=492643761]
 cast_shadow = 0
 mesh = ExtResource("16_7dw12")
 
-[node name="peron_leaf" type="MeshInstance3D" parent="Station/Peron" unique_id=815361365]
+[node name="peron_leaf" type="MeshInstance3D" parent="Station/Peron" unique_id=1187588246]
 cast_shadow = 0
 mesh = ExtResource("17_i3ef0")
 
-[node name="peron_solid_signs" type="MeshInstance3D" parent="Station/Peron" unique_id=2096127053]
+[node name="peron_solid_signs" type="MeshInstance3D" parent="Station/Peron" unique_id=164907957]
 cast_shadow = 0
 mesh = ExtResource("18_lb1y4")
 
-[node name="Yard" type="Node3D" parent="Station" unique_id=82971001]
+[node name="Yard" type="Node3D" parent="Station" unique_id=1365673364]
 
-[node name="yard_glow_post_bulb" type="MeshInstance3D" parent="Station/Yard" unique_id=1949704008]
+[node name="yard_glow_post_bulb" type="MeshInstance3D" parent="Station/Yard" unique_id=1048026395]
 cast_shadow = 0
 mesh = ExtResource("19_txadu")
 
-[node name="yard_glow_signal_lens" type="MeshInstance3D" parent="Station/Yard" unique_id=958957175]
+[node name="yard_glow_signal_lens" type="MeshInstance3D" parent="Station/Yard" unique_id=1809263771]
 cast_shadow = 0
 mesh = ExtResource("20_6u36o")
 
-[node name="yard_leaf" type="MeshInstance3D" parent="Station/Yard" unique_id=1184485946]
+[node name="yard_leaf" type="MeshInstance3D" parent="Station/Yard" unique_id=1726854974]
 cast_shadow = 0
 mesh = ExtResource("21_agpba")
 
-[node name="yard_solid_weathered_planks" type="MeshInstance3D" parent="Station/Yard" unique_id=411392700]
+[node name="yard_solid_weathered_planks" type="MeshInstance3D" parent="Station/Yard" unique_id=160399249]
 cast_shadow = 0
 mesh = ExtResource("22_odhj4")
 
-[node name="yard_solid_damaged_concrete_floor" type="MeshInstance3D" parent="Station/Yard" unique_id=1990854476]
+[node name="yard_solid_damaged_concrete_floor" type="MeshInstance3D" parent="Station/Yard" unique_id=779898386]
 cast_shadow = 0
 mesh = ExtResource("23_p5602")
 
-[node name="yard_solid_rocky_gravel" type="MeshInstance3D" parent="Station/Yard" unique_id=1756436121]
+[node name="yard_solid_rocky_gravel" type="MeshInstance3D" parent="Station/Yard" unique_id=1544929977]
 cast_shadow = 0
 mesh = ExtResource("24_xurbs")
 
-[node name="yard_solid_rusty_metal_02" type="MeshInstance3D" parent="Station/Yard" unique_id=577276493]
+[node name="yard_solid_rusty_metal_02" type="MeshInstance3D" parent="Station/Yard" unique_id=1819178056]
 cast_shadow = 0
 mesh = ExtResource("25_rw27o")
 
-[node name="yard_solid_rusty_painted_metal" type="MeshInstance3D" parent="Station/Yard" unique_id=1240111218]
+[node name="yard_solid_rusty_painted_metal" type="MeshInstance3D" parent="Station/Yard" unique_id=1855538070]
 cast_shadow = 0
 mesh = ExtResource("26_o4vav")
 
-[node name="yard_solid_green_metal_rust" type="MeshInstance3D" parent="Station/Yard" unique_id=1954150936]
+[node name="yard_solid_green_metal_rust" type="MeshInstance3D" parent="Station/Yard" unique_id=1899652618]
 cast_shadow = 0
 mesh = ExtResource("27_th7be")
 
-[node name="yard_flat" type="MeshInstance3D" parent="Station/Yard" unique_id=52612927]
+[node name="yard_flat" type="MeshInstance3D" parent="Station/Yard" unique_id=1023234749]
 cast_shadow = 0
 mesh = ExtResource("28_gltsu")
 
-[node name="yard_solid_brown_mud_leaves_01" type="MeshInstance3D" parent="Station/Yard" unique_id=2069647901]
+[node name="yard_solid_brown_mud_leaves_01" type="MeshInstance3D" parent="Station/Yard" unique_id=1989821921]
 cast_shadow = 0
 mesh = ExtResource("29_hb022")
 
-[node name="Hall" type="Node3D" parent="Station" unique_id=399154502]
+[node name="Hall" type="Node3D" parent="Station" unique_id=1451092491]
 
-[node name="hall_floor_terracotta_floor_tiles" type="MeshInstance3D" parent="Station/Hall" unique_id=1678268804]
+[node name="hall_floor_terracotta_floor_tiles" type="MeshInstance3D" parent="Station/Hall" unique_id=2067105641]
 cast_shadow = 0
 mesh = ExtResource("30_bj0ei")
 
-[node name="hall_wall_map_worn_plaster_wall" type="MeshInstance3D" parent="Station/Hall" unique_id=538606142]
+[node name="hall_wall_map_worn_plaster_wall" type="MeshInstance3D" parent="Station/Hall" unique_id=140256376]
 cast_shadow = 0
 mesh = ExtResource("31_gayu1")
 
-[node name="hall_solid_map_distressed_painted_planks" type="MeshInstance3D" parent="Station/Hall" unique_id=500214475]
+[node name="hall_solid_map_distressed_painted_planks" type="MeshInstance3D" parent="Station/Hall" unique_id=272874036]
 cast_shadow = 0
 mesh = ExtResource("32_friyd")
 
-[node name="hall_solid_weathered_planks" type="MeshInstance3D" parent="Station/Hall" unique_id=2065849737]
+[node name="hall_solid_weathered_planks" type="MeshInstance3D" parent="Station/Hall" unique_id=149849019]
 cast_shadow = 0
 mesh = ExtResource("33_34rne")
 
-[node name="hall_wall_worn_plaster_wall" type="MeshInstance3D" parent="Station/Hall" unique_id=1425818403]
+[node name="hall_wall_worn_plaster_wall" type="MeshInstance3D" parent="Station/Hall" unique_id=599042054]
 cast_shadow = 0
 mesh = ExtResource("34_6rren")
 
-[node name="hall_solid_wood_table_worn" type="MeshInstance3D" parent="Station/Hall" unique_id=419827307]
+[node name="hall_solid_wood_table_worn" type="MeshInstance3D" parent="Station/Hall" unique_id=1562868685]
 cast_shadow = 0
 mesh = ExtResource("35_rp4kq")
 
-[node name="hall_solid_distressed_painted_planks" type="MeshInstance3D" parent="Station/Hall" unique_id=2133481453]
+[node name="hall_solid_distressed_painted_planks" type="MeshInstance3D" parent="Station/Hall" unique_id=1450020262]
 cast_shadow = 0
 mesh = ExtResource("36_e73mp")
 
-[node name="hall_solid_green_metal_rust" type="MeshInstance3D" parent="Station/Hall" unique_id=844003600]
+[node name="hall_solid_green_metal_rust" type="MeshInstance3D" parent="Station/Hall" unique_id=1008923205]
 cast_shadow = 0
 mesh = ExtResource("37_d57jl")
 
-[node name="hall_flat" type="MeshInstance3D" parent="Station/Hall" unique_id=1586650084]
+[node name="hall_flat" type="MeshInstance3D" parent="Station/Hall" unique_id=228004804]
 cast_shadow = 0
 mesh = ExtResource("38_wcjbw")
 
-[node name="hall_solid_signs" type="MeshInstance3D" parent="Station/Hall" unique_id=259888071]
+[node name="hall_solid_signs" type="MeshInstance3D" parent="Station/Hall" unique_id=1999276574]
 cast_shadow = 0
 mesh = ExtResource("39_6fp1m")
 
-[node name="hall_solid_damaged_plaster" type="MeshInstance3D" parent="Station/Hall" unique_id=1278243410]
+[node name="hall_solid_damaged_plaster" type="MeshInstance3D" parent="Station/Hall" unique_id=2048040751]
 cast_shadow = 0
 mesh = ExtResource("40_6cb3w")
 
-[node name="Depth" type="Node3D" parent="Station" unique_id=804551418]
+[node name="Depth" type="Node3D" parent="Station" unique_id=1130682067]
 
-[node name="senter_2" type="MeshInstance3D" parent="Station/Depth" unique_id=821442310]
+[node name="senter_2" type="MeshInstance3D" parent="Station/Depth" unique_id=1261182135]
 layers = 524288
 cast_shadow = 0
 mesh = ExtResource("41_opcfp")
 
-[node name="senter_1" type="MeshInstance3D" parent="Station/Depth" unique_id=1009563724]
+[node name="senter_1" type="MeshInstance3D" parent="Station/Depth" unique_id=758463792]
 layers = 524288
 cast_shadow = 0
 mesh = ExtResource("42_xq1hh")
 
-[node name="senter_0" type="MeshInstance3D" parent="Station/Depth" unique_id=1100086571]
+[node name="senter_0" type="MeshInstance3D" parent="Station/Depth" unique_id=1821327415]
 layers = 524288
 cast_shadow = 0
 mesh = ExtResource("43_irvlg")
 
-[node name="senter_3" type="MeshInstance3D" parent="Station/Depth" unique_id=42738167]
+[node name="senter_3" type="MeshInstance3D" parent="Station/Depth" unique_id=150873868]
 layers = 524288
 cast_shadow = 0
 mesh = ExtResource("44_qtucl")
 
-[node name="senter_-3" type="MeshInstance3D" parent="Station/Depth" unique_id=284598431]
+[node name="senter_-3" type="MeshInstance3D" parent="Station/Depth" unique_id=1213046373]
 layers = 524288
 cast_shadow = 0
 mesh = ExtResource("45_ggyvq")
 
-[node name="senter_-2" type="MeshInstance3D" parent="Station/Depth" unique_id=1526465728]
+[node name="senter_-2" type="MeshInstance3D" parent="Station/Depth" unique_id=1289573994]
 layers = 524288
 cast_shadow = 0
 mesh = ExtResource("46_84fp6")
 
-[node name="senter_-1" type="MeshInstance3D" parent="Station/Depth" unique_id=652591229]
+[node name="senter_-1" type="MeshInstance3D" parent="Station/Depth" unique_id=190152175]
 layers = 524288
 cast_shadow = 0
 mesh = ExtResource("47_dhxgh")
 
-[node name="Hides1" type="OccluderInstance3D" parent="Station" unique_id=1620128069]
+[node name="Hides1" type="OccluderInstance3D" parent="Station" unique_id=452777854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.01, 2.3500001, -2.275)
 occluder = SubResource("BoxOccluder3D_aclwn")
 
-[node name="Hides3" type="OccluderInstance3D" parent="Station" unique_id=622191525]
+[node name="Hides3" type="OccluderInstance3D" parent="Station" unique_id=1323406651]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.3500001, -2.275)
 occluder = SubResource("BoxOccluder3D_me74q")
 
-[node name="Hides5" type="OccluderInstance3D" parent="Station" unique_id=951472218]
+[node name="Hides5" type="OccluderInstance3D" parent="Station" unique_id=1278346425]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54999995, 4, -2.275)
 occluder = SubResource("BoxOccluder3D_ge17p")
 
-[node name="Hides7" type="OccluderInstance3D" parent="Station" unique_id=214676937]
+[node name="Hides7" type="OccluderInstance3D" parent="Station" unique_id=650439905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6600001, 2.3500001, -8.165)
 occluder = SubResource("BoxOccluder3D_00co8")
 
-[node name="Hides9" type="OccluderInstance3D" parent="Station" unique_id=555303664]
+[node name="Hides9" type="OccluderInstance3D" parent="Station" unique_id=2064223222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.51, 2.3500001, 6.4)
 occluder = SubResource("BoxOccluder3D_xs7yh")
 
-[node name="Hides12" type="OccluderInstance3D" parent="Station" unique_id=1874089716]
+[node name="Hides12" type="OccluderInstance3D" parent="Station" unique_id=1131417262]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 3.15, -15.75)
 occluder = SubResource("BoxOccluder3D_wnms3")
 
-[node name="Hides14" type="OccluderInstance3D" parent="Station" unique_id=2057248074]
+[node name="Hides14" type="OccluderInstance3D" parent="Station" unique_id=764867934]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 4.95, -9.900001)
 occluder = SubResource("BoxOccluder3D_jnkd2")
 
-[node name="Hides16" type="OccluderInstance3D" parent="Station" unique_id=1806018577]
+[node name="Hides16" type="OccluderInstance3D" parent="Station" unique_id=1887805561]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 2.4, -17.650002)
 occluder = SubResource("BoxOccluder3D_ujaqc")
 
-[node name="Sky" type="MeshInstance3D" parent="." unique_id=984208104]
+[node name="Sky" type="MeshInstance3D" parent="." unique_id=1163105403]
 material_override = ExtResource("48_l52u1")
 cast_shadow = 0
 custom_aabb = AABB(-200, -200, -200, 400, 400, 400)
 mesh = SubResource("QuadMesh_q2xbp")
 
-[node name="Halos" type="Node3D" parent="." unique_id=536885804]
+[node name="Halos" type="Node3D" parent="." unique_id=546010520]
 
-[node name="Door" type="MeshInstance3D" parent="Halos" unique_id=1158121588]
+[node name="Door" type="MeshInstance3D" parent="Halos" unique_id=703890791]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 3.55, -1.63)
 material_override = ExtResource("49_veie1")
 cast_shadow = 0
 custom_aabb = AABB(-1.2, -1.2, -1.2, 2.4, 2.4, 2.4)
 mesh = SubResource("QuadMesh_s0mgs")
 
-[node name="TubeNear" type="MeshInstance3D" parent="Halos" unique_id=1456221366]
+[node name="TubeNear" type="MeshInstance3D" parent="Halos" unique_id=1506389866]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 2.82, 3.55)
 material_override = ExtResource("50_d1amu")
 cast_shadow = 0
 custom_aabb = AABB(-1.3, -1.3, -1.3, 2.6, 2.6, 2.6)
 mesh = SubResource("QuadMesh_s0mgs")
 
-[node name="TubeFar" type="MeshInstance3D" parent="Halos" unique_id=2000164892]
+[node name="TubeFar" type="MeshInstance3D" parent="Halos" unique_id=1297438498]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 2.86, 10.5)
 material_override = ExtResource("51_xh0an")
 cast_shadow = 0
 custom_aabb = AABB(-1.3, -1.3, -1.3, 2.6, 2.6, 2.6)
 mesh = SubResource("QuadMesh_s0mgs")
 
-[node name="Post" type="MeshInstance3D" parent="Halos" unique_id=436261684]
+[node name="Post" type="MeshInstance3D" parent="Halos" unique_id=1605012326]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.42, 6.12, -7.02)
 material_override = ExtResource("52_nvx61")
 cast_shadow = 0
 custom_aabb = AABB(-3.25, -3.25, -3.25, 6.5, 6.5, 6.5)
 mesh = SubResource("QuadMesh_s0mgs")
 
-[node name="Signal" type="MeshInstance3D" parent="Halos" unique_id=959412698]
+[node name="Signal" type="MeshInstance3D" parent="Halos" unique_id=582637047]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.95, 4.35, -30.4)
 material_override = ExtResource("53_8u2s5")
 cast_shadow = 0
 custom_aabb = AABB(-1.1, -1.1, -1.1, 2.2, 2.2, 2.2)
 mesh = SubResource("QuadMesh_s0mgs")
 
-[node name="Rain" type="Node3D" parent="." unique_id=2017332917]
+[node name="Rain" type="Node3D" parent="." unique_id=825075725]
 
-[node name="Streaks" type="MultiMeshInstance3D" parent="Rain" unique_id=1114395579]
+[node name="Streaks" type="MultiMeshInstance3D" parent="Rain" unique_id=434397424]
 cast_shadow = 0
 custom_aabb = AABB(-22, -2, -22, 40, 14, 46)
 multimesh = ExtResource("54_npvx2")
 
-[node name="Splashes" type="MultiMeshInstance3D" parent="Rain" unique_id=191034902]
+[node name="Splashes" type="MultiMeshInstance3D" parent="Rain" unique_id=1987532062]
 cast_shadow = 0
 custom_aabb = AABB(-22, -2, -22, 40, 14, 46)
 multimesh = ExtResource("55_1hicx")
 
-[node name="Drips" type="MultiMeshInstance3D" parent="Rain" unique_id=1782919395]
+[node name="Drips" type="MultiMeshInstance3D" parent="Rain" unique_id=340718805]
 cast_shadow = 0
 custom_aabb = AABB(-22, -2, -22, 40, 14, 46)
 multimesh = ExtResource("56_d847y")
 
-[node name="Blob" type="MeshInstance3D" parent="." unique_id=1686690976]
+[node name="Blob" type="MeshInstance3D" parent="." unique_id=726986227]
 material_override = ExtResource("57_ryq5n")
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_vi76w")
 
-[node name="BlobMaster" type="MeshInstance3D" parent="." unique_id=918304306]
+[node name="BlobMaster" type="MeshInstance3D" parent="." unique_id=1143378670]
 material_override = ExtResource("57_ryq5n")
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_vi76w")
 
-[node name="TorchMap" type="SubViewport" parent="." unique_id=1402744608]
+[node name="TorchMap" type="SubViewport" parent="." unique_id=2140072297]
 positional_shadow_atlas_size = 0
 render_target_update_mode = 4
 
-[node name="TorchEye" type="Camera3D" parent="TorchMap" unique_id=1616618431]
+[node name="TorchEye" type="Camera3D" parent="TorchMap" unique_id=1270597952]
 cull_mask = 524288
 environment = SubResource("Environment_hqmnb")
 fov = 54.6
 near = 0.12
 far = 24.0
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=523756673]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1221299580]
 environment = SubResource("Environment_tbxm4")
 
-[node name="Collision" type="StaticBody3D" parent="." unique_id=1275958412]
+[node name="Collision" type="StaticBody3D" parent="." unique_id=691560973]
 collision_mask = 0
 
-[node name="Wall0" type="CollisionShape3D" parent="Collision" unique_id=939689559]
+[node name="Wall0" type="CollisionShape3D" parent="Collision" unique_id=961541094]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5500001, 1.5, 14.925)
 shape = SubResource("BoxShape3D_baij3")
 
-[node name="Wall1" type="CollisionShape3D" parent="Collision" unique_id=1419115870]
+[node name="Wall1" type="CollisionShape3D" parent="Collision" unique_id=277183313]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5500002, 2, 6.4)
 shape = SubResource("BoxShape3D_h0h6p")
 
-[node name="Wall2" type="CollisionShape3D" parent="Collision" unique_id=1478783963]
+[node name="Wall2" type="CollisionShape3D" parent="Collision" unique_id=1677790818]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.955, 2, -2.285)
 shape = SubResource("BoxShape3D_705db")
 
-[node name="Wall3" type="CollisionShape3D" parent="Collision" unique_id=1123285518]
+[node name="Wall3" type="CollisionShape3D" parent="Collision" unique_id=1764614776]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.47, 2, -2.285)
 shape = SubResource("BoxShape3D_0cokr")
 
-[node name="Wall4" type="CollisionShape3D" parent="Collision" unique_id=1362971844]
+[node name="Wall4" type="CollisionShape3D" parent="Collision" unique_id=1709578238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4650002, 1.5, 6.2)
 shape = SubResource("BoxShape3D_emwxl")
 
-[node name="Wall5" type="CollisionShape3D" parent="Collision" unique_id=1636402467]
+[node name="Wall5" type="CollisionShape3D" parent="Collision" unique_id=950824320]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.5, -2.36)
 shape = SubResource("BoxShape3D_44je6")
 
-[node name="Wall6" type="CollisionShape3D" parent="Collision" unique_id=460929625]
+[node name="Wall6" type="CollisionShape3D" parent="Collision" unique_id=735138215]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 2, -8.35)
 shape = SubResource("BoxShape3D_hibt0")
 
-[node name="Wall7" type="CollisionShape3D" parent="Collision" unique_id=2038881048]
+[node name="Wall7" type="CollisionShape3D" parent="Collision" unique_id=849820310]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.74, 2, -8.35)
 shape = SubResource("BoxShape3D_vjthj")
 
-[node name="Wall8" type="CollisionShape3D" parent="Collision" unique_id=531081864]
+[node name="Wall8" type="CollisionShape3D" parent="Collision" unique_id=1114536043]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6000001, 2, -14.34)
 shape = SubResource("BoxShape3D_6ce6f")
 
-[node name="hall_column_0_c" type="CollisionShape3D" parent="Collision" unique_id=1026245923]
+[node name="hall_column_0_c" type="CollisionShape3D" parent="Collision" unique_id=1086896156]
 shape = SubResource("ConvexPolygonShape3D_c6jbr")
 
-[node name="hall_column_1_c" type="CollisionShape3D" parent="Collision" unique_id=2046728637]
+[node name="hall_column_1_c" type="CollisionShape3D" parent="Collision" unique_id=1133365478]
 shape = SubResource("ConvexPolygonShape3D_i33hj")
 
-[node name="hall_column_2_c" type="CollisionShape3D" parent="Collision" unique_id=1328168978]
+[node name="hall_column_2_c" type="CollisionShape3D" parent="Collision" unique_id=1899633411]
 shape = SubResource("ConvexPolygonShape3D_w4gms")
 
-[node name="hall_column_3_c" type="CollisionShape3D" parent="Collision" unique_id=1524139851]
+[node name="hall_column_3_c" type="CollisionShape3D" parent="Collision" unique_id=110385472]
 shape = SubResource("ConvexPolygonShape3D_w5bqq")
 
-[node name="hall_column_4_c" type="CollisionShape3D" parent="Collision" unique_id=1823154716]
+[node name="hall_column_4_c" type="CollisionShape3D" parent="Collision" unique_id=2065725654]
 shape = SubResource("ConvexPolygonShape3D_geybi")
 
-[node name="bench_h1_c" type="CollisionShape3D" parent="Collision" unique_id=830892387]
+[node name="bench_h1_c" type="CollisionShape3D" parent="Collision" unique_id=1715159949]
 shape = SubResource("ConvexPolygonShape3D_y80nt")
 
-[node name="bench_h2_c" type="CollisionShape3D" parent="Collision" unique_id=78159337]
+[node name="bench_h2_c" type="CollisionShape3D" parent="Collision" unique_id=1917094798]
 shape = SubResource("ConvexPolygonShape3D_trqtt")
 
-[node name="bench_h3_c" type="CollisionShape3D" parent="Collision" unique_id=583692134]
+[node name="bench_h3_c" type="CollisionShape3D" parent="Collision" unique_id=935931861]
 shape = SubResource("ConvexPolygonShape3D_su3of")
 
-[node name="bench_h4_c" type="CollisionShape3D" parent="Collision" unique_id=1020946727]
+[node name="bench_h4_c" type="CollisionShape3D" parent="Collision" unique_id=1858980378]
 shape = SubResource("ConvexPolygonShape3D_pgqko")
 
-[node name="bench_h5_c" type="CollisionShape3D" parent="Collision" unique_id=2086061932]
+[node name="bench_h5_c" type="CollisionShape3D" parent="Collision" unique_id=175488167]
 shape = SubResource("ConvexPolygonShape3D_qpa1e")
 
-[node name="bench_h6_c" type="CollisionShape3D" parent="Collision" unique_id=6188522]
+[node name="bench_h6_c" type="CollisionShape3D" parent="Collision" unique_id=854255797]
 shape = SubResource("ConvexPolygonShape3D_3il26")
 
-[node name="counter_c" type="CollisionShape3D" parent="Collision" unique_id=1697702296]
+[node name="counter_c" type="CollisionShape3D" parent="Collision" unique_id=1077415318]
 shape = SubResource("ConvexPolygonShape3D_f3bb3")
 
-[node name="hall_back_leaf_c" type="CollisionShape3D" parent="Collision" unique_id=65113249]
+[node name="hall_back_leaf_c" type="CollisionShape3D" parent="Collision" unique_id=1530741059]
 shape = SubResource("ConvexPolygonShape3D_hjyon")
 
-[node name="door_leaf_L_c" type="CollisionShape3D" parent="Collision" unique_id=1347053033]
+[node name="door_leaf_L_c" type="CollisionShape3D" parent="Collision" unique_id=278085251]
 shape = SubResource("ConvexPolygonShape3D_1w6x8")
 
-[node name="door_leaf_R_c" type="CollisionShape3D" parent="Collision" unique_id=2056047326]
+[node name="door_leaf_R_c" type="CollisionShape3D" parent="Collision" unique_id=1889235323]
 shape = SubResource("ConvexPolygonShape3D_e6r8q")
 
-[node name="column_0_c" type="CollisionShape3D" parent="Collision" unique_id=916649918]
+[node name="column_0_c" type="CollisionShape3D" parent="Collision" unique_id=1012806629]
 shape = SubResource("ConvexPolygonShape3D_8tftw")
 
-[node name="column_1_c" type="CollisionShape3D" parent="Collision" unique_id=1679272017]
+[node name="column_1_c" type="CollisionShape3D" parent="Collision" unique_id=1130862648]
 shape = SubResource("ConvexPolygonShape3D_yq57u")
 
-[node name="column_2_c" type="CollisionShape3D" parent="Collision" unique_id=98696627]
+[node name="column_2_c" type="CollisionShape3D" parent="Collision" unique_id=1009326663]
 shape = SubResource("ConvexPolygonShape3D_72nsv")
 
-[node name="column_3_c" type="CollisionShape3D" parent="Collision" unique_id=1548758677]
+[node name="column_3_c" type="CollisionShape3D" parent="Collision" unique_id=1159333611]
 shape = SubResource("ConvexPolygonShape3D_wbosq")
 
-[node name="fallen_sheet_1_c" type="CollisionShape3D" parent="Collision" unique_id=1806142341]
+[node name="fallen_sheet_1_c" type="CollisionShape3D" parent="Collision" unique_id=997312952]
 shape = SubResource("ConvexPolygonShape3D_j3fmb")
 
-[node name="fallen_sheet_3_c" type="CollisionShape3D" parent="Collision" unique_id=249202858]
+[node name="fallen_sheet_3_c" type="CollisionShape3D" parent="Collision" unique_id=813919331]
 shape = SubResource("ConvexPolygonShape3D_ijwae")
 
-[node name="bench_p1_c" type="CollisionShape3D" parent="Collision" unique_id=945102980]
+[node name="bench_p1_c" type="CollisionShape3D" parent="Collision" unique_id=1464696357]
 shape = SubResource("ConvexPolygonShape3D_oi46u")
 
-[node name="bench_p2_c" type="CollisionShape3D" parent="Collision" unique_id=2005866099]
+[node name="bench_p2_c" type="CollisionShape3D" parent="Collision" unique_id=331838971]
 shape = SubResource("ConvexPolygonShape3D_4dpbe")
 
-[node name="crate_0_c" type="CollisionShape3D" parent="Collision" unique_id=1618077029]
+[node name="crate_0_c" type="CollisionShape3D" parent="Collision" unique_id=1929928505]
 shape = SubResource("ConvexPolygonShape3D_5bv4l")
 
-[node name="crate_1_c" type="CollisionShape3D" parent="Collision" unique_id=886830473]
+[node name="crate_1_c" type="CollisionShape3D" parent="Collision" unique_id=1809275398]
 shape = SubResource("ConvexPolygonShape3D_n24xn")
 
-[node name="crate_2_c" type="CollisionShape3D" parent="Collision" unique_id=1630759150]
+[node name="crate_2_c" type="CollisionShape3D" parent="Collision" unique_id=1769829278]
 shape = SubResource("ConvexPolygonShape3D_n7uh4")
 
-[node name="trolley_wood_c" type="CollisionShape3D" parent="Collision" unique_id=2053398095]
+[node name="trolley_wood_c" type="CollisionShape3D" parent="Collision" unique_id=1909163463]
 shape = SubResource("ConvexPolygonShape3D_f1bi7")
 
-[node name="trolley_iron_c" type="CollisionShape3D" parent="Collision" unique_id=162236309]
+[node name="trolley_iron_c" type="CollisionShape3D" parent="Collision" unique_id=1894410052]
 shape = SubResource("ConvexPolygonShape3D_4ptfk")
 
-[node name="Ground" type="CollisionShape3D" parent="Collision" unique_id=513921949]
+[node name="Ground" type="CollisionShape3D" parent="Collision" unique_id=1552642789]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -4)
 shape = SubResource("BoxShape3D_pa48u")

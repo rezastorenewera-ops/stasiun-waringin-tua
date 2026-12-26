@@ -1,0 +1,12 @@
+  0.1 s largest change of shape 10.9 mm
+  0.1 s eyes [([0.0314, 0.1263, 1.655], np.float64(0.01659)), ([-0.0314, 0.1263, 1.655], np.float64(0.01659))]
+  0.6 s head 17313 points 34528 triangles
+  2.5 s openness [0.01 0.51 0.93 1.  ]
+  5.7 s texels 7616280 of 16777216
+  6.5 s nose tip [0.     0.168  1.6128] mouth [2.0000e-04 1.5060e-01 1.5758e+00] half width 0.0241
+135.7 s skin painted
+136.1 s face 17730 points 34528 triangles
+136.1 s eyes 784 points 1456 triangles
+136.1 s brows 8256 points 5672 triangles
+136.1 s hair 6020 points 5160 triangles
+136.1 s done

@@ -16,10 +16,15 @@ func run() -> void:
 			game.hud.tick(0.0, 0.0); await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; shot(a[1], n)
 			if n == "atur_tanya": game.hud.settings.drop()
 			game.hud.pause(false); game.hud.visible = false; continue
-		var s: Array = AT[n]; var p = game.player; p.global_position = s[0]; p.yaw = s[1]; p.wish = Vector2.ZERO; p.torch_up = s[3]; p.lit = s[3]; p.arm = 1.0 if s[3] else 0.0; p.settle = 1.0; p.raise_t = -1.0; p.power = 1.0 if s[3] else 0.0; p.phase = p.START_PHASE; p.cell = 1.0; p.walk = 0.0; game.station.door_level = s[5]; game.station.door_t = -1.0; game.told = {"lampu": 1, "senter": 1, "jalan": 1, "gerbang": 1}; game.lost = -1.0; game.master.visible = n != "balik"; game.master.seen = 0.0; game.master.turn_t = -1.0; game.cam.snap(s[0], s[1]); game.cam.pitch = s[2]; game.cam.aim_w = 1.0 if s[3] else 0.0
+		var close: bool = n in ["muka", "muka_dekat", "muka_jauh"]; var lens := {"muka": [1.15, 38.0], "muka_dekat": [0.62, 34.0], "muka_jauh": [2.6, 38.0]}
+		var s: Array = [Vector3(0.25, 0, -0.35), PI - 0.35, -0.02, false, -1.0, 1.0] if close else AT[n]; var p = game.player; p.global_position = s[0]; p.yaw = s[1]; p.wish = Vector2.ZERO; p.torch_up = s[3]; p.lit = s[3]; p.arm = 1.0 if s[3] else 0.0; p.settle = 1.0; p.raise_t = -1.0; p.power = 1.0 if s[3] else 0.0; p.phase = p.START_PHASE; p.cell = 1.0; p.walk = 0.0; game.station.door_level = s[5]; game.station.door_t = -1.0; game.told = {"lampu": 1, "senter": 1, "jalan": 1, "gerbang": 1}; game.lost = -1.0; game.master.visible = n != "balik"; game.master.seen = 0.0; game.master.turn_t = -1.0; game.cam.snap(s[0], s[1]); game.cam.pitch = s[2]; game.cam.aim_w = 1.0 if s[3] else 0.0
 		if s[4] >= 0.0: p.walk = 1.0; p.phase = s[4]; p.wish = Vector2(0, 1)
 		for i in 90: game.frame(1.0 / 240.0) if s[4] < 0.0 else hold(p, s)
 		for i in warm: (game.frame(1.0 / 400.0) if s[4] < 0.0 else hold(p, s)); await RenderingServer.frame_post_draw
+		if close:      # his face, seen from in front of him and a little to one side
+			var c := Camera3D.new(); add_child(c); var h: Vector3 = (p.skel.global_transform * p.skel.get_bone_global_pose(p.skel.find_bone("head"))).origin + Vector3(0, 0.055, 0); var f := Vector3(-sin(s[1]), 0, -cos(s[1])).rotated(Vector3.UP, 0.42); c.fov = lens[n][1]; c.near = 0.03; c.cull_mask = game.cam.cull_mask; c.environment = game.cam.environment; c.attributes = game.cam.attributes; c.global_position = h + f * lens[n][0]; c.look_at(h + Vector3(0, -0.01, 0)); c.make_current()
+			for i in warm: await RenderingServer.frame_post_draw
+			shot(a[1], n); c.queue_free(); game.cam.make_current(); print("gambar ", n); continue
 		shot(a[1], n); print("gambar ", n, "  ", Time.get_ticks_msec() / 1000.0, " dtk")
 	get_tree().quit()
 func hold(p, s: Array) -> void: p.wish = Vector2.ZERO; game.frame(1.0 / 400.0); p.global_position = s[0]; p.walk = 1.0; p.phase = s[4]; p.pose(); game.cam.tick(1.0 / 400.0, p, p.torch_up, 0.0)

@@ -81,14 +81,30 @@ if __name__=='__main__':
     print('station %d -> %d tris'%tuple(tot)); [print(' ',a,sum(x for x,_ in v),sorted(v,reverse=True)[:7]) for a,v in z.items()]
 
     # ---- characters
-    C=np.load(W+'/char.npz',allow_pickle=True); KC=np.load(GM+'/clips.npz'); R=dict(jacket=.30,pants=.26,strap=.42,boot=.20,sole=.13,head=.36,glove=.58,torch_body=.20,torch_button=.4,torch_reflector=.3,pack_main=.30,pack_pocket=.34,pack_lid=.26,pack_web=.6,pack_sideR=.4,pack_sideL=.4,pack_buckle=.5); out={}; parts=[]; a=b_=0
+    sys.path.insert(0,B+'/blender'); from explorer import load; C=load(); KC=np.load(GM+'/clips.npz'); R=dict(jacket=.30,pants=.26,strap=.42,boot=.20,sole=.13,face=.17,eyes=.42,glove=.58,torch_body=.20,torch_button=.4,torch_reflector=.3,pack_main=.30,pack_pocket=.34,pack_lid=.26,pack_web=.6,pack_sideR=.4,pack_sideL=.4,pack_buckle=.5); out={}; parts=[]; a=b_=0
     for n,m in C['parts']:
-        n,m=str(n),str(m); K=['V','N','UV','BI','BW']+[x for x in('SIM','REST') if n+'/'+x in C.files]; D={x:C[n+'/'+x] for x in K}; T=C[n+'/T']; r=R.get(n,1)
+        n,m=str(n),str(m)
+        if n=='brows': continue      # painted ones are enough at this size
+        K=['V','N','UV','BI','BW']+[x for x in('SIM','REST') if n+'/'+x in C.files]; D={x:C[n+'/'+x] for x in K}; T=C[n+'/T']; r=R.get(n,1)
         if n in('jacket','pants'):
             t=KC[n+'/TAN']; Nn=D['N']/np.linalg.norm(D['N'],axis=1,keepdims=True); bt=np.cross(Nn,t[:,:3])*t[:,3:]; F_=np.stack([t[:,:3],bt,Nn],1); I=KC[n+'/ID'].astype(int); at=[np.einsum('nk,nkj->nj',KC['vat'][q][I][:,c:c+3].astype(float),F_) for q in(0,8,16,33,36) for c in(0,3)]
             t=simplify(D['V'],T,r,.02,(np.concatenate(at+[D['UV']],1),([1.]*3+[.02]*3)*5+[.02]*2))
         else: t=simplify(D['V'],T,r,.0025 if n in('jacket','pants') else .0016,(np.c_[D['N'],D['UV']],[.05,.05,.05,.1,.1])) if r<1 else T
         w=compact(t,*D.values()); out[n+'/SEL']=np.unique(t); out[n+'/T']=w[0]; [out.__setitem__(n+'/'+x,y) for x,y in zip(K,w[1:])]; parts.append((n,m)); a+=len(T); b_+=len(t); print('   %-16s %6d -> %5d'%(n,len(T),len(t)),end='' if len(parts)%3 else '\n')
+    # how open each point is to the air around it, front and back: the baked light knows nothing of the hood, the pack or the arms
+    import bpy; from mathutils.bvhtree import BVHTree; from mathutils import Vector
+    solid=[n for n,_ in parts if not n.startswith('torch') and n!='hair']; q=np.cumsum([0]+[len(out[n+'/V']) for n in solid]); tree=BVHTree.FromPolygons(np.concatenate([out[n+'/V'] for n in solid]).tolist(),np.concatenate([out[n+'/T']+o for n,o in zip(solid,q)]).tolist()); k=np.arange(24)+.5; ph=np.arccos(1-k/24); th=2.399963*k; ray=np.c_[np.sin(ph)*np.cos(th),np.sin(ph)*np.sin(th),np.cos(ph)]
+    def opening(P,N,far=.30):
+        o=np.ones(len(P)); up=np.where(abs(N[:,2:])<.9,[[0,0,1.]],[[1.,0,0]]); a=np.cross(N,up); a/=np.linalg.norm(a,axis=1,keepdims=True); b=np.cross(N,a)
+        for i in range(len(P)):
+            s=Vector((P[i]+N[i]*.004).tolist()); w=0.
+            for d,z in zip((ray@np.array([a[i],b[i],N[i]])).tolist(),ray[:,2].tolist()): h=tree.ray_cast(s,d,far)[3]; w+=z*(1. if h is None else (h/far)**.8)
+            o[i]=w
+        return (o/ray[:,2].sum()).astype(np.float32)
+    cone=np.array([[np.sin(a)*np.cos(t),np.sin(a)*np.sin(t),np.cos(a)] for a,m in((.0,1),(.35,6),(.75,9)) for t in np.arange(m)*2*np.pi/m+a]).tolist()
+    def above(P,N): return np.array([sum(tree.ray_cast(Vector(p),d,.7)[0] is None for d in cone) for p in (P+N*.005).tolist()],np.float32)/len(cone)      # lamps hang overhead: how much of them the hood, the head and the pack leave
+    for n,_ in parts:
+        N=out[n+'/N']/np.linalg.norm(out[n+'/N'],axis=1,keepdims=True); f=np.ones(len(N)) if n.startswith('torch') else opening(out[n+'/V'],N); out[n+'/OPEN']=np.c_[f,opening(out[n+'/V'],-N) if n in('jacket','pants','hair','strap') else f,above(out[n+'/V'],N) if not n.startswith('torch') else f]
     F=np.load(W+'/figure.npz',allow_pickle=True); fig=[]; fa=fb=0; big=dict(boot=.12,sole=.12,disc_face=.3,disc_ring=.3)
     for n,m in F['parts']:
         n,m=str(n),str(m); T=F[n+'/T']; V,N=F[n+'/V'],F[n+'/N']; r=big.get(n,.18 if len(T)>4000 else .30 if len(T)>800 else .55); t=simplify(V,T,r,.0022,(N,[.03]*3)); t,V,N=compact(t,V,N); q='fig_'+n; out[q+'/T'],out[q+'/V'],out[q+'/N']=t,V,N; fig.append((n,m)); fa+=len(T); fb+=len(t)

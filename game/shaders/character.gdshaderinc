@@ -49,7 +49,16 @@ void vertex() {
 void fragment() {
 	if (CAMERA_POSITION_WORLD.y < 0.0 && wpos.y < -0.02) discard;
 	vec3 N = normalize(NORMAL); vec3 col; float ro; float occ = 1.0; float soak = wet; vec3 Nn; float bd = 0.0;
-#ifdef UVMAP
+#ifdef FACE
+	vec4 ct = texture(tex_col, UV); col = ct.rgb; soak = 0.0; vec3 tn = vec3(0.0, 0.0, 1.0);
+	#ifdef HAIR
+	if (ct.a < 0.34) discard;
+	ro = 0.38; if (!FRONT_FACING) N = -N;
+	Nn = N;
+	#else
+	vec3 orm = texture(tex_orm, UV).rgb; occ = orm.r; ro = orm.g; tn = unpack_n(texture(tex_nrm, UV), 1.0); Nn = perturb(N, VERTEX, UV, tn); BACKLIGHT = col * vec3(0.10, 0.030, 0.018);
+	#endif
+#elif defined(UVMAP)
 	col = texture(tex_col, UV).rgb * tint; vec3 orm = texture(tex_orm, UV).rgb; occ = orm.r; ro = orm.g; soak = clamp(orm.b * 1.1, 0.0, 1.0) * wet;
 	vec3 tn = unpack_n(texture(tex_nrm, UV), 1.0); vec3 wv = unpack_n(texture(weave_nrm, UV * weave_tile), weave_k); float dry = smoothstep(0.15, 0.5, ro);
 	tn = normalize(vec3(tn.xy + wv.xy * dry, tn.z * wv.z)); Nn = perturb(N, VERTEX, UV, tn);
@@ -68,7 +77,7 @@ void fragment() {
 	tn = normalize(vec3(tn.xy * (1.0 - bd) + bn * bd, tn.z)); Nn = perturb(N, VERTEX, uv, tn);
 #endif
 	float mt = metal;
-#ifndef UVMAP
+#if !defined(UVMAP) && !defined(FACE)
 	if (belt > 0.5) { float q = smoothstep(0.027, 0.024, abs(rest.y - belt)); col = mix(col, vec3(0.010, 0.009, 0.009), q); ro = mix(ro, 0.32, q); Nn = normalize(mix(Nn, N, q)); }
 	if (enamel > 0.5) {      // rest.y runs from the tail switch to the lens
 		float a = rest.y; vec3 pn = texture(noise_tex, vec2(atan(rest.x, rest.z) * 0.35, a * 5.0)).rgb; vec3 pf = texture(noise_tex, vec2(atan(rest.x, rest.z) * 1.6, a * 23.0)).rgb;
@@ -77,7 +86,9 @@ void fragment() {
 		col = mix(col, vec3(0.022), rubber); ro = mix(ro, 0.6, rubber); mt *= 1.0 - rubber; soak *= 0.35; col *= 1.0 - 0.45 * smoothstep(0.55, 0.75, pn.b);
 	}
 #endif
+#ifndef HAIR
 	if (!FRONT_FACING) { Nn = -Nn; occ *= 0.35; }
+#endif
 	NORMAL = Nn; col *= mix(1.0, 0.52, soak * (1.0 - bd * 0.5)); ro = mix(ro, wet_rough, soak * 0.8); ro = mix(ro, 0.10, bd);
 	ALBEDO = col; ROUGHNESS = clamp(ro, 0.06, 1.0); SPECULAR = 0.42; METALLIC = mt; AO = occ; AO_LIGHT_AFFECT = 0.55;
 	vec3 Wn = normalize((INV_VIEW_MATRIX * vec4(Nn, 0.0)).xyz), V = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);

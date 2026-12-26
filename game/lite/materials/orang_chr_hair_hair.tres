@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/chr_hair.gdshader" id="1_k7013"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_peron.res" id="2_0rmon"]
+[ext_resource type="ImageTexture3D" path="res://lite/data/air_hall.res" id="3_4uhns"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="4_ij4fg"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="5_1bw33"]
+[ext_resource type="Texture2D" path="res://lite/textures/hair_a.png" id="6_d668h"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_k7013")
+shader_parameter/cookie = ExtResource("4_ij4fg")
+shader_parameter/tex_a = ExtResource("6_d668h")
+shader_parameter/weave_k = 0.8
+shader_parameter/noise_tex = ExtResource("5_1bw33")
+shader_parameter/air_ext = ExtResource("2_0rmon")
+shader_parameter/air_int = ExtResource("3_4uhns")
+shader_parameter/skinned = true

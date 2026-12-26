@@ -52,7 +52,7 @@ def mesh(group,name,surfs):
     e={'group':group,'name':name,'surfaces':[]}
     for s in surfs:
         T=s['T'][:,::-1].astype(np.int32); V=g3(s['V']); n=len(V); d=dict(material=s['mat'],verts=n,v=put(V),n=put(g3(s['N'])),i=put(T.ravel()),uv=put(np.stack([s['UV'][:,0],1-s['UV'][:,1]],1).astype(np.float32)))
-        people=group in('character','figure','figure_head'); L=[] if group in('foliage','dynamic') or name.split('~')[0] in('wet_leaves','weeds') else lods(V,g3(s['N']),s['UV'],T.ravel(),.012 if people else .05,(.012 if name in('jacket','pants') else 0) if people else .10,name.startswith('ballast_stones'),s.get('folds')); d['lods']=[[e,put(x),len(x)//3] for e,x in L]
+        people=group in('character','figure','figure_head'); L=[] if group in('foliage','dynamic') or name.split('~')[0] in('wet_leaves','weeds','brows','hair') else lods(V,g3(s['N']),s['UV'],T.ravel(),.012 if people else .05,(.012 if name in('jacket','pants','face','eyes') else 0) if people else .10,name.startswith('ballast_stones'),s.get('folds')); d['lods']=[[e,put(x),len(x)//3] for e,x in L]
         if 'UV2' in s: d['uv2']=put(s['UV2'].astype(np.float32))
         if 'TAN' in s: d['t']=put(np.c_[g3(s['TAN'][:,:3]),s['TAN'][:,3]].astype(np.float32))
         if 'REST' in s: d['c0']=put(np.c_[g3(s['REST']),np.zeros(n)].astype(np.float32))
@@ -66,7 +66,7 @@ for (c,n),s in obj.items():
     if c in('static','interior') and n not in LONG[:1]: s=[base(x) for x in s]
     if n in LONG: [mesh(c,'%s~%d'%(n,j),[x]) for j,x in enumerate(ruas(s[0]))]
     else: mesh(c,n,s)
-C=np.load(W+'/char.npz',allow_pickle=True); K=np.load(O+'/clips.npz')
+import sys; sys.path.insert(0,B+'/blender'); from explorer import load; C=load(); K=np.load(O+'/clips.npz')
 for n,m in C['parts']:
     n=str(n); s=dict(V=C[n+'/V'],N=C[n+'/N'],UV=C[n+'/UV'],T=C[n+'/T'],mat='chr_'+str(m),BI=C[n+'/BI'],BW=C[n+'/BW'],REST=C[n+'/REST'] if n+'/REST' in C.files else C[n+'/V'])
     if n+'/ID' in K.files:
@@ -96,7 +96,7 @@ for (c,n),s in obj.items():
 def caster(n,s,cloth): s=dict(s,mat='shadow_cloth' if cloth else 'shadow_skin' if 'BI' in s else 'shadow'); s['UV']=np.zeros((len(s['V']),2)); mesh('shadow',n,[s]); print('  bayangan %-16s %6d segitiga'%(n,len(s['T'])))
 caster('lampu',join([{k:x[k] for k in('V','N','T')} for x in lamp],.003),0)
 for k,v in beam.items(): caster('senter_%d'%k,join([{q:x[q] for q in('V','N','T')} for x in v],.001),0)
-P={str(n):{k:C[str(n)+'/'+k] for k in('V','N','T','BI','BW')} for n,_ in C['parts'] if str(n) not in('torch_lens','torch_led')}
+P={str(n):{k:C[str(n)+'/'+k] for k in('V','N','T','BI','BW')} for n,_ in C['parts'] if str(n) not in('torch_lens','torch_led','eyes','brows','hair')}
 for n in P:
     if n+'/ID' in K.files: P[n]['UV2']=np.c_[K[n+'/ID'],K[n+'/ARM']]; P[n]['TAN']=K[n+'/TAN']
 caster('orang_kain',join([v for v in P.values() if 'TAN' in v],.0012),1); caster('orang_badan',join([v for v in P.values() if 'TAN' not in v],.0012),0)

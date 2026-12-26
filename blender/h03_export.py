@@ -10,6 +10,8 @@ def scan(n):      # colour + roughness, normal xy + height + cavity
 def cloth(a):
     n,z=a; c,nr,o=[rs(TX+n+x,z) for x in('_col.png','_nrm.png','_orm.png')]; Image.fromarray(np.dstack([c,o[...,1]])).save(G+f'textures/{n}_a.png'); Image.fromarray(np.dstack([nr[...,:2],o[...,0],o[...,2]])).save(G+f'textures/{n}_b.png'); return n
 RECT={}
+def face():      # the head of f01_face.py
+    F=B+'/work/face/'; c,nr,o=[rs(F+'face'+x,1024) for x in('_col.png','_nrm.png','_orm.png')]; Image.fromarray(np.dstack([c,o[...,1]])).save(G+'textures/face_a.png'); Image.fromarray(np.dstack([nr[...,:2],o[...,0],np.zeros((1024,1024),np.uint8)])).save(G+'textures/face_b.png'); Image.open(F+'hair.png').resize((512,512),Image.LANCZOS).save(G+'textures/hair_a.png')
 def signs():      # every sign and poster on one sheet
     SZ=dict(sign_nama=(1500,592),sign_ruang=(1500,311),sign_larang=(520,None),sign_loket=(760,None),sign_jalur=(420,None),sign_jadwal=(640,None),poster_a=(460,None),poster_b=(460,None),clock_face=(440,440)); A=np.zeros((2048,2048,4),np.uint8); Bb=np.zeros((2048,2048,4),np.uint8); Bb[...,:2]=128; shelf=[]; size=lambda n:(SZ[n][0],SZ[n][1] or round(SZ[n][0]*np.divide(*Image.open(TX+n+'_col.png').size[::-1])))
     for n in sorted(SIGNS,key=lambda n:-size(n)[1]):      # tallest first, on the first shelf with room
@@ -42,7 +44,7 @@ def wetmaps():      # how much water stands where: the film's own formula, worke
 if 'tex' in what:
     os.makedirs(G+'textures',exist_ok=True); RC={k[5:]:v for k,v in np.load(W+'light.npz').items() if k.startswith('rect_')}
     with cf.ProcessPoolExecutor(3) as ex: list(ex.map(scan,SETS)); list(ex.map(cloth,[('jacket',2048),('pants',1024)]))
-    signs(); ripples(); wetmaps(); Image.open(TX+'noise.png').convert('RGB').resize((512,512),Image.LANCZOS).save(G+'textures/noise.png'); Image.open(TX+'torch_cookie.png').convert('L').resize((256,256),Image.LANCZOS).convert('RGB').save(G+'textures/torch_cookie.png'); print('textures',len(os.listdir(G+'textures')),SETS)
+    face(); signs(); ripples(); wetmaps(); Image.open(TX+'noise.png').convert('RGB').resize((512,512),Image.LANCZOS).save(G+'textures/noise.png'); Image.open(TX+'torch_cookie.png').convert('L').resize((256,256),Image.LANCZOS).convert('RGB').save(G+'textures/torch_cookie.png'); print('textures',len(os.listdir(G+'textures')),SETS)
 if 'geo' in what:
     from g01_clips_util import tangents
     RECT=json.load(open(W+'signs.json')); blob=open(W+'geo.bin','wb'); J={'meshes':[]}; pos=0
@@ -73,7 +75,7 @@ if 'geo' in what:
     for (z,kind,tx_),L in bag.items(): mesh(z,f'{z}_{kind}_{tx_}'.rstrip('_'),kind,tx_,cat(L))
     # ---- explorer
     C=np.load(W+'chars.npz'); K=np.load(GM+'clips.npz'); MAT=dict(canvas=('chr_gear','denim_fabric_04',(.110,.112,.068),3.6,.55),canvas_lid=('chr_gear','denim_fabric_04',(.092,.094,.056),3.6,.8),webbing=('chr_gear','denim_fabric_04',(.035,.033,.028),6.,.6),webbing_pad=('chr_strap','denim_fabric_04',(.040,.038,.034),5.,.6),glove=('chr_gear','fabric_leather_02',(.21,.14,.08),8.,.4),boot=('chr_gear','brown_leather',(.09,.056,.034),4.,.9),sole=('chr_gear','brown_leather',(.022,.021,.02),5.,1.),
-        plastic=('chr_flat','',(.018,.018,.019),.42,.3),skin=('chr_flat','',(.30,.17,.11),.5,.3),torch_body=('chr_flat','',(.62,.36,.03),.34,.1),torch_button=('chr_flat','',(.30,.075,.02),.55,.3),torch_reflector=('chr_flat','',(.7,.7,.7),.12,0),torch_led=('torch_glass','',(1,1,1),90.,0),torch_lens=('torch_glass','',(1,1,1),7.,0),jacket=('chr_cloth','jacket',(1,1,1),9.,.9),pants=('chr_cloth','pants',(1,1,1),9.,.9),
+        face=('chr_face','face',(1,1,1),0,0),hair=('chr_hair','hair',(1,1,1),0,0),plastic=('chr_flat','',(.018,.018,.019),.42,.3),skin=('chr_flat','',(.30,.17,.11),.5,.3),torch_body=('chr_flat','',(.62,.36,.03),.34,.1),torch_button=('chr_flat','',(.30,.075,.02),.55,.3),torch_reflector=('chr_flat','',(.7,.7,.7),.12,0),torch_led=('torch_glass','',(1,1,1),90.,0),torch_lens=('torch_glass','',(1,1,1),7.,0),jacket=('chr_cloth','jacket',(1,1,1),9.,.9),pants=('chr_cloth','pants',(1,1,1),9.,.9),
         fig_coat=('chr_gear','denim_fabric_04',(.013,.016,.029),4.,.25),fig_trousers=('chr_gear','denim_fabric_04',(.017,.018,.024),4.,.35),fig_skin=('chr_flat','',(.12,.074,.05),.55,.2),fig_hair=('chr_flat','',(.016,.014,.013),.6,0),fig_shoe=('chr_flat','',(.02,.018,.017),.35,.3),fig_black=('chr_flat','',(.012,.012,.013),.3,0),fig_red=('chr_flat','',(.34,.018,.014),.7,0),fig_gold=('chr_flat','',(.60,.40,.13),.36,0),fig_wood=('chr_flat','',(.14,.085,.045),.6,0),fig_green=('chr_flat','',(.02,.13,.05),.55,0),fig_white=('chr_flat','',(.52,.50,.42),.6,0))
     def boxuv(s,rest,scale):      # planar projection by the main axis of each triangle; splits vertices where the axis changes
         T=s['T']; fn=np.cross(rest[T[:,1]]-rest[T[:,0]],rest[T[:,2]]-rest[T[:,0]]); a=np.argmax(abs(fn),1); key=T*3+a[:,None]; u,i=np.unique(key,return_inverse=True); v,ax=u//3,u%3; o={k:x[v] for k,x in s.items() if k!='T'}; o['T']=i.reshape(-1,3).astype(np.int32); r=rest[v]; o['UV']=np.stack([np.where(ax==0,r[:,1],r[:,0]),np.where(ax==2,r[:,1],r[:,2])],1)*scale; return o
@@ -81,8 +83,10 @@ if 'geo' in what:
     bag={}
     for n,m in C['parts']:
         sh,tx_,t,k,wt=MAT[str(m)]; nv=len(C[n+'/V']); s=dict(V=C[n+'/V'],N=C[n+'/N'],T=C[n+'/T'],UV=C[n+'/UV'].astype(np.float32),BI=C[n+'/BI'],BW=C[n+'/BW'],TINT=np.tile([*t,wt if sh in('chr_gear','chr_strap','chr_cloth') else k],(nv,1)).astype(float),UV2=np.zeros((nv,2)))
+        s['COL']=np.c_[C[n+'/OPEN'].clip(.04,1),np.ones(nv)]
         if sh=='torch_glass': s['UV2'][:,0]=k
         if n=='torch_body': y=C[n+'/REST'][:,2] if n+'/REST' in C else C[n+'/V'][:,2]; r=np.linalg.norm(C[n+'/V'][:,:2],axis=1); s['TINT'][y<.0322]=[.022,.022,.022,.6]
+        if sh in('chr_face','chr_hair'): s['UV']=np.c_[s['UV'][:,0],1-s['UV'][:,1]]
         if sh=='chr_cloth': s['UV']=np.c_[s['UV'][:,0],1-s['UV'][:,1]]; s['TAN']=K[n+'/TAN'][C[n+'/SEL']]
         if sh in('chr_cloth','chr_strap'): s['UV2']=np.c_[newid(K[n+'/ID'][C[n+'/SEL']]),K[n+'/ARM'][C[n+'/SEL']]]
         if sh=='chr_gear': s=boxuv(s,C[n+'/REST'] if n+'/REST' in C else C[n+'/V'],k)

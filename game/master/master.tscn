@@ -29,149 +29,149 @@
 [ext_resource type="ArrayMesh" path="res://meshes/figure_nameplate.res" id="27_un4sn"]
 [ext_resource type="ArrayMesh" path="res://meshes/shadow_dia_badan.res" id="28_lmop0"]
 
-[node name="StationMaster" type="Node3D" unique_id=539475230]
+[node name="StationMaster" type="Node3D" unique_id=1405039124]
 script = ExtResource("1_yg8uk")
 
-[node name="Head" type="Node3D" parent="." unique_id=16359965]
+[node name="Head" type="Node3D" parent="." unique_id=659750446]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00020303384, 1.5288883, -0.035205737)
 
-[node name="head_skin" type="MeshInstance3D" parent="Head" unique_id=98972235]
+[node name="head_skin" type="MeshInstance3D" parent="Head" unique_id=1396807622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("2_haadr")
 
-[node name="head_hair" type="MeshInstance3D" parent="Head" unique_id=334816066]
+[node name="head_hair" type="MeshInstance3D" parent="Head" unique_id=1982269306]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("3_f8iuj")
 
-[node name="head_capband" type="MeshInstance3D" parent="Head" unique_id=1178027599]
+[node name="head_capband" type="MeshInstance3D" parent="Head" unique_id=1362087474]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("4_ydb0w")
 
-[node name="head_capcrown" type="MeshInstance3D" parent="Head" unique_id=942521358]
+[node name="head_capcrown" type="MeshInstance3D" parent="Head" unique_id=573714764]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("5_gkgft")
 
-[node name="head_captrim" type="MeshInstance3D" parent="Head" unique_id=794251703]
+[node name="head_captrim" type="MeshInstance3D" parent="Head" unique_id=905760504]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("6_7q8p7")
 
-[node name="head_capvisor" type="MeshInstance3D" parent="Head" unique_id=912397401]
+[node name="head_capvisor" type="MeshInstance3D" parent="Head" unique_id=1202639155]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("7_mm1yd")
 
-[node name="dia_kepala" type="MeshInstance3D" parent="Head" unique_id=805331618]
+[node name="dia_kepala" type="MeshInstance3D" parent="Head" unique_id=1902334717]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
 layers = 2112
 cast_shadow = 3
 mesh = ExtResource("8_1i1i3")
 
-[node name="trousers" type="MeshInstance3D" parent="." unique_id=982777672]
+[node name="trousers" type="MeshInstance3D" parent="." unique_id=1723877350]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("9_hti25")
 
-[node name="coat" type="MeshInstance3D" parent="." unique_id=403529441]
+[node name="coat" type="MeshInstance3D" parent="." unique_id=1519623438]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("10_d4hxl")
 
-[node name="hands" type="MeshInstance3D" parent="." unique_id=88445562]
+[node name="hands" type="MeshInstance3D" parent="." unique_id=130936752]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("11_1jyvv")
 
-[node name="boot" type="MeshInstance3D" parent="." unique_id=1126667752]
+[node name="boot" type="MeshInstance3D" parent="." unique_id=729692397]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("12_n37am")
 
-[node name="sole" type="MeshInstance3D" parent="." unique_id=806388249]
+[node name="sole" type="MeshInstance3D" parent="." unique_id=902519429]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("13_82rmi")
 
-[node name="disc_handle" type="MeshInstance3D" parent="." unique_id=1656549439]
+[node name="disc_handle" type="MeshInstance3D" parent="." unique_id=286482170]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("14_1q1t8")
 
-[node name="disc_ring" type="MeshInstance3D" parent="." unique_id=1488957076]
+[node name="disc_ring" type="MeshInstance3D" parent="." unique_id=1819951834]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("15_tms6c")
 
-[node name="disc_face" type="MeshInstance3D" parent="." unique_id=1023101841]
+[node name="disc_face" type="MeshInstance3D" parent="." unique_id=1011999293]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("16_owqqi")
 
-[node name="placket" type="MeshInstance3D" parent="." unique_id=513202878]
+[node name="placket" type="MeshInstance3D" parent="." unique_id=1430193988]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("17_6x3ec")
 
-[node name="pockets" type="MeshInstance3D" parent="." unique_id=1394925084]
+[node name="pockets" type="MeshInstance3D" parent="." unique_id=1795246934]
 cast_shadow = 0
 mesh = ExtResource("18_3w5vq")
 
-[node name="collar" type="MeshInstance3D" parent="." unique_id=51570602]
+[node name="collar" type="MeshInstance3D" parent="." unique_id=952706860]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("19_6wy4e")
 
-[node name="collar_tabs" type="MeshInstance3D" parent="." unique_id=322989364]
+[node name="collar_tabs" type="MeshInstance3D" parent="." unique_id=392546807]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("20_5km6h")
 
-[node name="belt" type="MeshInstance3D" parent="." unique_id=1665825817]
+[node name="belt" type="MeshInstance3D" parent="." unique_id=1859168336]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("21_vbjis")
 
-[node name="buckle" type="MeshInstance3D" parent="." unique_id=301958641]
+[node name="buckle" type="MeshInstance3D" parent="." unique_id=1565910516]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("22_xlqj0")
 
-[node name="cuff_braid" type="MeshInstance3D" parent="." unique_id=1421459451]
+[node name="cuff_braid" type="MeshInstance3D" parent="." unique_id=249880804]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("23_pcouu")
 
-[node name="shoulder_boards" type="MeshInstance3D" parent="." unique_id=538901206]
+[node name="shoulder_boards" type="MeshInstance3D" parent="." unique_id=2006261893]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("24_3kc2g")
 
-[node name="shoulder_bars" type="MeshInstance3D" parent="." unique_id=1825550013]
+[node name="shoulder_bars" type="MeshInstance3D" parent="." unique_id=835155559]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("25_ggrn6")
 
-[node name="buttons" type="MeshInstance3D" parent="." unique_id=2077958670]
+[node name="buttons" type="MeshInstance3D" parent="." unique_id=1069717108]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("26_rm1le")
 
-[node name="nameplate" type="MeshInstance3D" parent="." unique_id=1692823905]
+[node name="nameplate" type="MeshInstance3D" parent="." unique_id=102348164]
 layers = 2049
 cast_shadow = 0
 mesh = ExtResource("27_un4sn")
 
-[node name="dia_badan" type="MeshInstance3D" parent="." unique_id=1555719228]
+[node name="dia_badan" type="MeshInstance3D" parent="." unique_id=262932779]
 layers = 2112
 cast_shadow = 3
 mesh = ExtResource("28_lmop0")

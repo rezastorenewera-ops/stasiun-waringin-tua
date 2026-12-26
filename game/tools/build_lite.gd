@@ -43,7 +43,8 @@ func _init() -> void:
 	var person := func(m: Dictionary) -> ShaderMaterial:
 		if m.shader == "torch_glass": return mat("torch_glass", {}, "torch_glass")
 		var p := {"noise_tex": noise, "cookie": cookie, "air_ext": look.vol_peron, "air_int": look.vol_hall, "skinned": m.group == "explorer"}
-		if m.mat != "": p.merge({"tex_a": tex(m.mat + "_a"), "tex_b": tex(m.mat + "_b")})
+		if m.mat != "": p["tex_a"] = tex(m.mat + "_a")
+		if m.mat != "" and m.shader != "chr_hair": p["tex_b"] = tex(m.mat + "_b")
 		if m.shader in ["chr_cloth", "chr_strap"]: p.merge({"fold_off": look.fold_off, "fold_nrm": look.fold_nrm, "fold_dim": Vector2i(int(V.width), int(V.rows))})
 		return mat(m.shader, p, ("orang_" if m.group == "explorer" else "dia_") + String(m.name))
 	var glow := {"door_lamp_bulb": [Color(1.0, 0.72, 0.40), 30.0], "post_bulb": [Color(0.78, 0.90, 1.0), 60.0], "tube_glow_0": [Color(0.86, 1.0, 0.90), 9.0], "tube_glow_1": [Color(0.86, 1.0, 0.90), 6.0], "signal_lens": [Color(1.0, 0.05, 0.03), 14.0]}

@@ -4,8 +4,8 @@ penjelajah.blend  bisa diedit penuh (dibuat dengan Blender 5.3). Tekstur ada di 
 penjelajah.glb    satu berkas utuh untuk Godot, Unreal, Unity (perlu paket glTFast), atau Blender versi lama.
 
 ISI
-  19 bagian terpisah: kepala, jaket, celana, sarung tangan, sepatu, sol, ransel (7 bagian), tali bahu, senter (5 bagian)
-  157.124 segitiga, 79 tulang (jari lengkap), tinggi badan 1,74 m tanpa sepatu. Ini versi detail penuh dari video.
+  22 bagian terpisah: kepala, mata, alis dan bulu mata, rambut, jaket, celana, sarung tangan, sepatu, sol, ransel (7 bagian), tali bahu, senter (5 bagian)
+  195.308 segitiga, 79 tulang (jari lengkap), tinggi badan 1,74 m tanpa sepatu. Ini versi detail penuh dari video.
 
 GERAKAN (30 fps)
   jalan           0-35     berputar mulus, di tempat. Kecepatan aslinya sekitar 1,0 m/detik
@@ -17,6 +17,10 @@ GERAKAN (30 fps)
 GANTI GERAKAN DI BLENDER
   Pilih "Rig", buka Action Editor, pilih gerakannya, lalu sesuaikan akhir timeline.
   Untuk gerakan yang berputar, pakai akhir timeline = angka terakhir dikurangi 1 (jalan: 0-34).
+
+MUKA
+  Tekstur kulit, mata, dan bibir ada di textures/muka_* (4096 x 4096). Rambut berupa helai tembus pandang (rambut_col.png).
+  Ganti gaya rambut atau alis cukup dengan menyembunyikan bagiannya. Rambut hanya dibuat untuk yang terlihat dari bukaan tudung.
 
 LIPATAN KAIN
   Di .blend, lipatan jaket, celana, dan tali bahu dari simulasi kain ikut otomatis pada empat gerakan game.
