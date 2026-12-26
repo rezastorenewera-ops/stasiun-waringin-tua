@@ -13,26 +13,26 @@ script = ExtResource("1_5aemc")
 [node name="Head" type="Node3D" parent="." unique_id=659750446]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00020303384, 1.5288883, -0.035205737)
 
-[node name="dia_kepala" type="MeshInstance3D" parent="Head" unique_id=642698286]
+[node name="dia_kepala" type="MeshInstance3D" parent="Head" unique_id=1618840384]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
 layers = 524288
 cast_shadow = 0
 mesh = ExtResource("2_ce244")
 
-[node name="chr_flat" type="MeshInstance3D" parent="Head" unique_id=1854079224]
+[node name="chr_flat" type="MeshInstance3D" parent="Head" unique_id=887986986]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020303384, -1.5288883, 0.035205737)
 cast_shadow = 0
 mesh = ExtResource("3_b0rh0")
 
-[node name="dia_badan" type="MeshInstance3D" parent="." unique_id=1375936525]
+[node name="dia_badan" type="MeshInstance3D" parent="." unique_id=661885802]
 layers = 524288
 cast_shadow = 0
 mesh = ExtResource("4_sxmut")
 
-[node name="chr_gear_denim_fabric_04" type="MeshInstance3D" parent="." unique_id=1222504491]
+[node name="chr_gear_denim_fabric_04" type="MeshInstance3D" parent="." unique_id=1137183776]
 cast_shadow = 0
 mesh = ExtResource("5_bk2vn")
 
-[node name="chr_flat" type="MeshInstance3D" parent="." unique_id=254932139]
+[node name="chr_flat" type="MeshInstance3D" parent="." unique_id=998206090]
 cast_shadow = 0
 mesh = ExtResource("6_xus8j")

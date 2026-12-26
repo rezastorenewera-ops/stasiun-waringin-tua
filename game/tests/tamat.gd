@@ -72,6 +72,7 @@ func run() -> void:
 	if part in ["", "4"]: await four()
 	if part == "tangkap": state({"lampu": true, "masuk": true, "hilang": true, "panel": true, "pintu_hall": true, "pintu_loket": true, "sekring": true}, "lorong", "Pasang sekring"); await grabbed()
 	check(moved_in_light < 0.001, "dia tidak pernah bergerak saat disorot (%.4f m)" % moved_in_light); check(worst_face < 100.0, "wajah tidak pernah menghadap kamera (paling jauh menoleh %.0f derajat dari belakang)" % worst_face); check(hint_bug < 0.1, "petunjuk senter hilang begitu senter menyala"); check(stuck == 0.0, "tidak ada tempat macet (%d)" % stuck); check(worst_floor < 0.03, "kaki tetap di lantai (%.3f m)" % worst_floor)
+	if part in ["", "tangkap"]: await go_on()
 	print("  waktu main %.0f detik, tertangkap %d, baterai terendah %.2f, menyorot dia %.0f detik" % [t, caught, charge_low, pushed * DT]); print("  ", ", ".join(log_)); print("SELESAI, gagal: ", bad); c.forget(); get_tree().quit(1 if bad else 0)
 func state(marks: Dictionary, at: String, goal: String) -> void: var q: Vector3 = m.spot(at); c.kept = {"f": marks, "at": q, "yaw": 0.0, "charge": 0.8, "goal": goal, "where": "uji", "torch": true}; c.restore()
 func one() -> void:
@@ -96,6 +97,10 @@ func four() -> void:
 		if c.film < 0.0: await walk_to(Vector3(0.6, 0, 16.4), 0.3, 3.0)
 	check(c.film >= 0.0, "keluar lewat gerbang"); var clips := {}; for i in 60 * 48: step(); if c.reel >= 0 and c.reel < 9: clips[c.reel] = true
 	check(clips.size() == 5, "lima rekaman diputar (%d)" % clips.size()); check(game.hud.last.visible, "TAMAT")
+func go_on() -> void:      # closed at the worst moment, opened again from the title page: nothing may be lost for good
+	state({"lampu": true, "masuk": true, "hilang": true, "panel": true, "pintu_hall": true, "pintu_loket": true, "sekring": true, "terpasang": true, "engkol": 4}, "gudang", "Engkol gensetnya, empat kali"); c.power_on(); await wait(5.0); check(c.has("listrik") and not c.has("berdering"), "tersimpan sebelum telepon berdering"); var at: Vector3 = p.global_position
+	c.f = {}; c.kept = {}; c.due.clear(); c.rebuild(); p.global_position = Vector3(0.6, 0, 9); check(c.resume(), "simpanan terbaca"); check(p.global_position.distance_to(at) < 0.1 and c.has("terpasang"), "lanjut di tempat yang sama"); await wait(8.0); check(c.has("berdering"), "telepon tetap berdering setelah dilanjutkan"); check(s.lit("hall"), "lampu gedung tetap menyala")
+	c.forget(); check(not c.saved(true), "simpanan hilang setelah tamat")
 func grabbed() -> void:
 	var q: Vector3 = p.global_position; p.toggle_torch(); await wait(0.5); m.hunt_from("lorong_u", p, 1.4, 0.0); var k := 0
 	while c.falling < 0.0 and k < 3000: p.wish = Vector2.ZERO; step(); k += 1

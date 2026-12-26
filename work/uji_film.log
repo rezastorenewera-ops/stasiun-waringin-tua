@@ -1,0 +1,87 @@
+  ok   kecepatan jalan 0.996 m/s
+  ok   langkah dalam 6 dtk: 10
+  ok   maju ke utara
+  ok   telapak yang menapak bergeser 2.8 mm per langkah (terburuk 1.5 mm/frame, 271 sampel)
+  ok   sampai di ambang pintu  (0.548953, 0.0, -0.316974)
+  ok   lampu pintu mulai mati
+  ok   senter menyala
+  ok   sorot tepat ke titik pandang (0.36 derajat)
+  ok   sorot ikut pandangan ke segala arah (terburuk 0.41 derajat)
+  ok   dia berdiri di ruang tunggu
+  ok   dia hilang saat senter mati, jarak 2.56 m
+  ok   gelap saat dia hilang
+  ok   senter hidup lagi
+  ok   tidak menembus dinding  (2.453999, 0.0, -5.770233)
+  ok   senter mati, lengan turun
+SELESAI, gagal: 0
+  ok   kamera tidak meloncat (terbesar 79 mm per frame, di (0.431805, 0.0, -4.372154))
+  ok   kamera tidak masuk dinding (0 dari 5760 frame)
+  ok   kepala tidak menutupi layar (terdekat 0.92 m, 0 frame)
+SELESAI, gagal: 0
+  ok   (640, 360): Pengaturan terbuka
+  ok   (640, 360): jendelanya muat di layar
+  ok   (640, 360): tab suara
+  ok   (640, 360): tab kontrol
+  ok   (640, 360): tab grafis
+  ok   (640, 360): VSync berubah
+  ok   (640, 360): VSync kembali
+  ok   (640, 360): penggeser Efek ke 0.25
+  ok   (640, 360): kembali ke bawaan
+  ok   (640, 360): Kembali ke menu jeda
+  ok   (640, 360): Lanjutkan
+  ok   (1366, 768): Pengaturan terbuka
+  ok   (1366, 768): jendelanya muat di layar
+  ok   (1366, 768): tab suara
+  ok   (1366, 768): tab kontrol
+  ok   (1366, 768): tab grafis
+  ok   (1366, 768): VSync berubah
+  ok   (1366, 768): VSync kembali
+  ok   (1366, 768): penggeser Efek ke 0.20
+  ok   (1366, 768): kembali ke bawaan
+  ok   (1366, 768): Kembali ke menu jeda
+  ok   (1366, 768): Lanjutkan
+  ok   (1920, 1080): Pengaturan terbuka
+  ok   (1920, 1080): jendelanya muat di layar
+  ok   (1920, 1080): tab suara
+  ok   (1920, 1080): tab kontrol
+  ok   (1920, 1080): tab grafis
+  ok   (1920, 1080): VSync berubah
+  ok   (1920, 1080): VSync kembali
+  ok   (1920, 1080): penggeser Efek ke 0.25
+  ok   (1920, 1080): kembali ke bawaan
+  ok   (1920, 1080): Kembali ke menu jeda
+  ok   (1920, 1080): Lanjutkan
+  ok   (1920, 1200): Pengaturan terbuka
+  ok   (1920, 1200): jendelanya muat di layar
+  ok   (1920, 1200): tab suara
+  ok   (1920, 1200): tab kontrol
+  ok   (1920, 1200): tab grafis
+  ok   (1920, 1200): VSync berubah
+  ok   (1920, 1200): VSync kembali
+  ok   (1920, 1200): penggeser Efek ke 0.25
+  ok   (1920, 1200): kembali ke bawaan
+  ok   (1920, 1200): Kembali ke menu jeda
+  ok   (1920, 1200): Lanjutkan
+  ok   (2560, 1080): Pengaturan terbuka
+  ok   (2560, 1080): jendelanya muat di layar
+  ok   (2560, 1080): tab suara
+  ok   (2560, 1080): tab kontrol
+  ok   (2560, 1080): tab grafis
+  ok   (2560, 1080): VSync berubah
+  ok   (2560, 1080): VSync kembali
+  ok   (2560, 1080): penggeser Efek ke 0.25
+  ok   (2560, 1080): kembali ke bawaan
+  ok   (2560, 1080): Kembali ke menu jeda
+  ok   (2560, 1080): Lanjutkan
+  ok   mode Sinematik langsung dipakai
+  ok   mode Tinggi langsung dipakai
+  ok   mode Sedang langsung dipakai
+  ok   mode Rendah langsung dipakai
+  ok   mode Sangat Rendah minta buka ulang
+  ok   pilihan resolusi: Sesuai layar (1920 × 1080), 1920 × 1080, 1866 × 1050, 1600 × 900, 1422 × 800, 1366 × 768, 1280 × 720, 1066 × 600, 960 × 540, 854 × 480
+  ok   resolusi 540 baris, skala 3D 0.50
+  ok   senter pindah ke G
+  ok   tombol yang sama bertukar
+  ok   tombol kembali ke bawaan
+  ok   Esc menutup Pengaturan, bukan jedanya
+SELESAI, gagal: 0

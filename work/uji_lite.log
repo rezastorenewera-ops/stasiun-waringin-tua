@@ -1,0 +1,182 @@
+  ok   kecepatan jalan 0.996 m/s
+  ok   langkah dalam 6 dtk: 10
+  ok   maju ke utara
+  ok   telapak yang menapak bergeser 2.8 mm per langkah (terburuk 1.5 mm/frame, 271 sampel)
+  ok   sampai di ambang pintu  (0.548953, 0.0, -0.316974)
+  ok   lampu pintu mulai mati
+  ok   senter menyala
+  ok   sorot tepat ke titik pandang (0.36 derajat)
+  ok   sorot ikut pandangan ke segala arah (terburuk 0.41 derajat)
+  ok   dia berdiri di ruang tunggu
+  ok   dia hilang saat senter mati, jarak 2.56 m
+  ok   gelap saat dia hilang
+  ok   senter hidup lagi
+  ok   tidak menembus dinding  (-1.229063, 0.0, -5.591282)
+  ok   senter mati, lengan turun
+SELESAI, gagal: 0
+  ok   kamera tidak meloncat (terbesar 79 mm per frame, di (0.431805, 0.0, -4.372154))
+  ok   kamera tidak masuk dinding (0 dari 5760 frame)
+  ok   kepala tidak menutupi layar (terdekat 0.92 m, 0 frame)
+SELESAI, gagal: 0
+  ok   (640, 360): Pengaturan terbuka
+  ok   (640, 360): jendelanya muat di layar
+  ok   (640, 360): tab suara
+  ok   (640, 360): tab kontrol
+  ok   (640, 360): tab grafis
+  ok   (640, 360): VSync berubah
+  ok   (640, 360): VSync kembali
+  ok   (640, 360): penggeser Efek ke 0.25
+  ok   (640, 360): kembali ke bawaan
+  ok   (640, 360): Kembali ke menu jeda
+  ok   (640, 360): Lanjutkan
+  ok   (1366, 768): Pengaturan terbuka
+  ok   (1366, 768): jendelanya muat di layar
+  ok   (1366, 768): tab suara
+  ok   (1366, 768): tab kontrol
+  ok   (1366, 768): tab grafis
+  ok   (1366, 768): VSync berubah
+  ok   (1366, 768): VSync kembali
+  ok   (1366, 768): penggeser Efek ke 0.20
+  ok   (1366, 768): kembali ke bawaan
+  ok   (1366, 768): Kembali ke menu jeda
+  ok   (1366, 768): Lanjutkan
+  ok   (1920, 1080): Pengaturan terbuka
+  ok   (1920, 1080): jendelanya muat di layar
+  ok   (1920, 1080): tab suara
+  ok   (1920, 1080): tab kontrol
+  ok   (1920, 1080): tab grafis
+  ok   (1920, 1080): VSync berubah
+  ok   (1920, 1080): VSync kembali
+  ok   (1920, 1080): penggeser Efek ke 0.25
+  ok   (1920, 1080): kembali ke bawaan
+  ok   (1920, 1080): Kembali ke menu jeda
+  ok   (1920, 1080): Lanjutkan
+  ok   (1920, 1200): Pengaturan terbuka
+  ok   (1920, 1200): jendelanya muat di layar
+  ok   (1920, 1200): tab suara
+  ok   (1920, 1200): tab kontrol
+  ok   (1920, 1200): tab grafis
+  ok   (1920, 1200): VSync berubah
+  ok   (1920, 1200): VSync kembali
+  ok   (1920, 1200): penggeser Efek ke 0.25
+  ok   (1920, 1200): kembali ke bawaan
+  ok   (1920, 1200): Kembali ke menu jeda
+  ok   (1920, 1200): Lanjutkan
+  ok   (2560, 1080): Pengaturan terbuka
+  ok   (2560, 1080): jendelanya muat di layar
+  ok   (2560, 1080): tab suara
+  ok   (2560, 1080): tab kontrol
+  ok   (2560, 1080): tab grafis
+  ok   (2560, 1080): VSync berubah
+  ok   (2560, 1080): VSync kembali
+  ok   (2560, 1080): penggeser Efek ke 0.25
+  ok   (2560, 1080): kembali ke bawaan
+  ok   (2560, 1080): Kembali ke menu jeda
+  ok   (2560, 1080): Lanjutkan
+  ok   mode Sinematik minta buka ulang
+  ok   mode Tinggi minta buka ulang
+  ok   mode Sedang minta buka ulang
+  ok   mode Rendah minta buka ulang
+  ok   mode Sangat Rendah langsung dipakai
+  ok   pilihan resolusi: Otomatis (1280 × 720), 1920 × 1080, 1866 × 1050, 1600 × 900, 1422 × 800, 1366 × 768, 1280 × 720, 1066 × 600, 960 × 540, 854 × 480
+  ok   resolusi 540 baris, skala 3D 0.50
+  ok   senter pindah ke G
+  ok   tombol yang sama bertukar
+  ok   tombol kembali ke bawaan
+  ok   Esc menutup Pengaturan, bukan jedanya
+SELESAI, gagal: 0
+  ok   mode sentuh aktif
+  ok   (1600, 720): tombol senter di dalam layar
+  ok   (1600, 720): tombol kocok di dalam layar
+  ok   (1600, 720): tombol aksi di dalam layar
+  ok   (1600, 720): tombol jeda di dalam layar
+  ok   (1600, 720): kocok tidak menimpa senter
+  ok   (1600, 720): aksi tidak menimpa senter
+  ok   (1600, 720): aksi tidak menimpa kocok
+  ok   (1600, 720): aksi tidak menimpa jeda
+  ok   (1600, 720): jeda tidak menimpa senter
+  ok   (1600, 720): jeda tidak menimpa kocok
+  ok   (1600, 720): stik maju (0.0, 1.0)
+  ok   (1600, 720): dorong penuh = jalan cepat
+  ok   (1600, 720): melihat sambil berjalan
+  ok   (1600, 720): tombol senter
+  ok   (1600, 720): lepas = berhenti
+  ok   (1600, 720): tombol jeda
+  ok   (1600, 720): Pengaturan terbuka
+  ok   (1600, 720): jendelanya muat
+  ok   (1600, 720): Tinggi, 3D (1600, 720)
+  ok   (1600, 720): Hemat, 3D (1333, 600)
+  ok   (1600, 720): isi Pengaturan versi HP
+  ok   (1600, 720): tombol Kembali Android menutup Pengaturan
+  ok   (1600, 720): lalu melanjutkan game
+  ok   (2400, 1080): tombol senter di dalam layar
+  ok   (2400, 1080): tombol kocok di dalam layar
+  ok   (2400, 1080): tombol aksi di dalam layar
+  ok   (2400, 1080): tombol jeda di dalam layar
+  ok   (2400, 1080): kocok tidak menimpa senter
+  ok   (2400, 1080): aksi tidak menimpa senter
+  ok   (2400, 1080): aksi tidak menimpa kocok
+  ok   (2400, 1080): aksi tidak menimpa jeda
+  ok   (2400, 1080): jeda tidak menimpa senter
+  ok   (2400, 1080): jeda tidak menimpa kocok
+  ok   (2400, 1080): stik maju (0.0, 1.0)
+  ok   (2400, 1080): dorong penuh = jalan cepat
+  ok   (2400, 1080): melihat sambil berjalan
+  ok   (2400, 1080): tombol senter
+  ok   (2400, 1080): lepas = berhenti
+  ok   (2400, 1080): tombol jeda
+  ok   (2400, 1080): Pengaturan terbuka
+  ok   (2400, 1080): jendelanya muat
+  ok   (2400, 1080): Tinggi, 3D (2400, 1080)
+  ok   (2400, 1080): Hemat, 3D (1333, 600)
+  ok   (2400, 1080): isi Pengaturan versi HP
+  ok   (2400, 1080): tombol Kembali Android menutup Pengaturan
+  ok   (2400, 1080): lalu melanjutkan game
+  ok   (1280, 720): tombol senter di dalam layar
+  ok   (1280, 720): tombol kocok di dalam layar
+  ok   (1280, 720): tombol aksi di dalam layar
+  ok   (1280, 720): tombol jeda di dalam layar
+  ok   (1280, 720): kocok tidak menimpa senter
+  ok   (1280, 720): aksi tidak menimpa senter
+  ok   (1280, 720): aksi tidak menimpa kocok
+  ok   (1280, 720): aksi tidak menimpa jeda
+  ok   (1280, 720): jeda tidak menimpa senter
+  ok   (1280, 720): jeda tidak menimpa kocok
+  ok   (1280, 720): stik maju (0.0, 1.0)
+  ok   (1280, 720): dorong penuh = jalan cepat
+  ok   (1280, 720): melihat sambil berjalan
+  ok   (1280, 720): tombol senter
+  ok   (1280, 720): lepas = berhenti
+  ok   (1280, 720): tombol jeda
+  ok   (1280, 720): Pengaturan terbuka
+  ok   (1280, 720): jendelanya muat
+  ok   (1280, 720): Tinggi, 3D (1280, 720)
+  ok   (1280, 720): Hemat, 3D (1066, 600)
+  ok   (1280, 720): isi Pengaturan versi HP
+  ok   (1280, 720): tombol Kembali Android menutup Pengaturan
+  ok   (1280, 720): lalu melanjutkan game
+  ok   (2048, 1536): tombol senter di dalam layar
+  ok   (2048, 1536): tombol kocok di dalam layar
+  ok   (2048, 1536): tombol aksi di dalam layar
+  ok   (2048, 1536): tombol jeda di dalam layar
+  ok   (2048, 1536): kocok tidak menimpa senter
+  ok   (2048, 1536): aksi tidak menimpa senter
+  ok   (2048, 1536): aksi tidak menimpa kocok
+  ok   (2048, 1536): aksi tidak menimpa jeda
+  ok   (2048, 1536): jeda tidak menimpa senter
+  ok   (2048, 1536): jeda tidak menimpa kocok
+  ok   (2048, 1536): stik maju (0.0, 1.0)
+  ok   (2048, 1536): dorong penuh = jalan cepat
+  ok   (2048, 1536): melihat sambil berjalan
+  ok   (2048, 1536): tombol senter
+  ok   (2048, 1536): lepas = berhenti
+  ok   (2048, 1536): tombol jeda
+  ok   (2048, 1536): Pengaturan terbuka
+  ok   (2048, 1536): jendelanya muat
+  ok   (2048, 1536): Tinggi, 3D (1440, 1080)
+  ok   (2048, 1536): Hemat, 3D (800, 600)
+  ok   (2048, 1536): isi Pengaturan versi HP
+  ok   (2048, 1536): tombol Kembali Android menutup Pengaturan
+  ok   (2048, 1536): lalu melanjutkan game
+SELESAI, gagal: 0
+rc 0

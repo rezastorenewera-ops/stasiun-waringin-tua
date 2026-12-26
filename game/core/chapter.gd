@@ -81,6 +81,7 @@ func restore() -> void:
 	player.global_position = kept.at; player.yaw = kept.yaw; player.rotation.y = kept.yaw; player.charge = kept.charge; player.spare_light = 0.0; player.cell = 1.0; player.cell_curve = []; player.walk = 0.0; player.draining = has("sekring"); player.control = true; player.shake_t = -1.0
 	if kept.torch: player.torch_up = true; player.arm = 1.0; player.settle = 1.0; player.raise_t = -1.0; player.lit = true; player.power = 1.0
 	cam.snap(player.global_position, kept.yaw); cam.aim_w = 1.0 if player.torch_up else 0.0; follow_up(5.0)
+	if has("listrik") and not has("berdering"): ring(3.0)      # closed the game in the quiet before the telephone
 func rebuild() -> void:      # the station as the marks say it is
 	for d in ["pintu_hall", "pintu_loket", "pintu_kantor", "pintu_peron", "pintu_gerbong"]: station.set_open(d, 1.0 if has(d) and not (d == "pintu_gerbong" and has("terkurung")) else 0.0); master.unlock(d, has(d) and not (d == "pintu_gerbong" and has("terkurung")))
 	station.set_open("palang", 1.0 if has("palang") else 0.0); master.unlock("palang", has("palang")); station.set_open("gerbang", 1.0 if has("kirim") else 0.0)
@@ -189,7 +190,7 @@ func open_door(d: String) -> void:
 # ---- 3: ticket office
 func panel() -> void:
 	if has("sekring"): work(Vector3(4.83, 1.47, -16.05), 1.5, func() -> void: f.terpasang = true; station.prop("sekring_pasang").visible = true; sound.at("sekring_masuk", Vector3(4.8, 1.47, -16.05), -3.0); aim("Engkol gensetnya, empat kali"); hunt(["hall_n", "hall_u", "hall_m"], 0.62, 2.0)); return
-	work(Vector3(4.80, 1.47, -16.05), 1.1, func() -> void: f.panel = true; sound.at("terkunci", Vector3(4.8, 1.47, -16.05), -14.0, 1.6); hud.tell("Satu sekringnya dicabut. Di dudukannya ada cap: LOKET.", 5.5); aim("Cari sekring di loket"))
+	work(Vector3(4.80, 1.47, -16.05), 1.1, func() -> void: f.panel = true; sound.at("terkunci", Vector3(4.8, 1.47, -16.05), -14.0, 1.6); hud.tell("Satu sekringnya dicabut. Di dudukannya ada cap: LOKET.", 5.5); aim("Cari sekring di loket"); keep("Ruang genset"))
 func fuse() -> void: work(Vector3(4.045, 1.10, 4.32), 1.1, func() -> void: f.sekring = true; station.prop("sekring").visible = false; sound.at("ambil", player.global_position + Vector3.UP, -6.0); player.draining = true; aim("Pasang sekring di ruang genset"); hud.tell("Ini sekringnya.", 2.5); keep("Loket"); after(3.2, func() -> void: sound.at("his_step_1", Vector3(7.4, 0.1, -2.4), 4.0, 0.92, 5.0)); after(4.4, func() -> void: sound.at("dia_kunci_1", Vector3(7.4, 1.0, -2.0), -2.0); hud.tell("Ada langkah di lorong.", 3.5)); follow_up(6.0))
 func battery(i: int) -> void: var n := "baterai_%d" % i; work(station.prop(n).position + Vector3.UP * 0.03, 0.9, func() -> void: f[n] = true; station.prop(n).visible = false; player.charge = minf(player.charge + 0.55, 1.0); player.spare_light = 0.0; sound.at("baterai", player.global_position + Vector3.UP, -6.0); hud.unsay("kocok"); hud.tell("Baterai. Senter %d persen." % roundi(player.charge * 100.0), 3.0))
 
@@ -213,7 +214,10 @@ func power_on() -> void:
 	after(1.0, func() -> void: station.lamp("gudang", true); sound.at("saklar", Vector3(4.8, 1.5, -16.0), -3.0); master.hunting = false)
 	after(1.7, func() -> void: station.lamp("hall", true)); after(2.5, func() -> void: station.lamp("lorong", true)); after(3.1, func() -> void: station.lamp("kantor", true)); after(2.4, func() -> void: master.call_off())
 	after(4.2, func() -> void: hud.tell("Hidup.", 2.5); keep("Ruang genset"))
-	after(7.5, func() -> void: f.berdering = true; sound.loop("telepon", Vector3(5.62, 0.9, 9.0), true, 5.0, -2.0)); after(11.0, func() -> void: hud.tell("Telepon? Di stasiun yang sudah tutup sejak 1987?", 5.0); aim("Jawab telepon di kantor Kepala Stasiun"); keep("Ruang genset"))
+	ring(7.5)
+func ring(t: float) -> void:
+	after(t, func() -> void: f.berdering = true; sound.loop("telepon", Vector3(5.62, 0.9, 9.0), true, 5.0, -2.0))
+	after(t + 3.5, func() -> void: hud.tell("Telepon? Di stasiun yang sudah tutup sejak 1987?", 5.0); aim("Jawab telepon di kantor Kepala Stasiun"); keep("Ruang genset"))
 
 # ---- 5: the office
 func phone() -> void:

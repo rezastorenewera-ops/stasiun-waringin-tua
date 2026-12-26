@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://lite/shaders/wall.gdshader" id="1_fdvxe"]
+[ext_resource type="Texture2D" path="res://lite/textures/torch_cookie.png" id="2_20xci"]
+[ext_resource type="Texture2D" path="res://lite/textures/noise.png" id="3_fgway"]
+[ext_resource type="Texture2D" path="res://lite/textures/worn_mossy_plasterwall_a.png" id="4_slq0c"]
+[ext_resource type="Texture2D" path="res://lite/textures/worn_mossy_plasterwall_b.png" id="5_u3fqv"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_fdvxe")
+shader_parameter/cookie = ExtResource("2_20xci")
+shader_parameter/tex_a = ExtResource("4_slq0c")
+shader_parameter/tex_b = ExtResource("5_u3fqv")
+shader_parameter/noise_tex = ExtResource("3_fgway")
+shader_parameter/zone = 0
+shader_parameter/wet_all = 0.6
+shader_parameter/relief = 1.0
+shader_parameter/band = Vector4(1.18, 0.085, 0.165, 0.15)
