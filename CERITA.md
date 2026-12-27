@@ -21,7 +21,11 @@ Tiga bab dan satu penutup, kira-kira 30 sampai 45 menit sekali main. Dokumen ini
 
 **Penelepon.** Sesuatu di Kali Lawang yang lapar cahaya. Dia ingin kereta itu, lengkap 63 orang. Kereta hanya berangkat dengan tiga tanda: sinyal hijau, peluit, papan hijau. Dia tidak bisa memberi tanda sendiri, jadi dia menelepon orang yang bisa.
 
-**Pemain adalah cucu Karsa.** Mbah tidak pernah mau cerita soal stasiun itu. Setelah dia meninggal, nama stasiunnya ketemu di buku lamanya.
+**Pemain adalah cucu Karsa.** Mbah tidak pernah mau cerita soal stasiun itu. Setelah dia meninggal, cucunya menemukan karcis lama KA 63 terselip di buku sakunya.
+
+### Tiga ketukan
+
+Dulu, setiap pulang kerja, Mbah mengetuk pintu dua kali cepat, lalu sekali pelan. Cucunya mendengar ketukan itu di jendela ruang tunggu, lalu di gagang telepon. Seseorang di ujung sambungan tahu cara Mbah minta dibukakan pintu.
 
 ### Bagaimana pemain diberi tahu (versi 0.5)
 
@@ -66,7 +70,7 @@ Sudah jadi di game. Yang berubah:
 
 Pintu ke depan hanya terbuka untuk karcis yang sudah dilubangi. Di papan kondektur ada daftar penumpang: 62 nama dicentang. Nomor 63, "Karsa, kondektur", dicoret. Di bawahnya, tintanya masih basah: "diganti cucunya". Karcisnya ada di satu-satunya kursi kosong.
 
-Begitu karcis dilubangi, lampu mati. Waktu menyala lagi, semua penumpang sudah mengangkat kepala dan menoleh ke pemain. Dan ada yang berdiri di ujung belakang: seragam kondektur yang basah kuyup, tanpa wajah.
+Begitu karcis dilubangi, lampu mati. Waktu menyala lagi, semua penumpang sudah mengangkat kepala dan menoleh ke pemain. Ketukan itu terdengar lagi. Pemain melepas tang dan berbalik. Sesaat, wajah kosong kondektur memenuhi layar. Saat kamera kembali ke bahu pemain, ia masih berdiri di ujung gerbong, di belakang semua penumpang.
 
 **Kereta makan.** Penelepon berdiri di depan pintu, di bawah satu-satunya lampu. Ada saklar untuk lampu depan dan lampu dapur. Matikan yang depan, nyalakan yang dapur, dan dia pindah. Pemain lewat di sisi lain meja bar dalam gelap. Kunci gerbong tergantung di dapur, jadi pemain harus masuk ke sana dulu sebelum menyalakan lampunya.
 
@@ -74,9 +78,9 @@ Begitu karcis dilubangi, lampu mati. Waktu menyala lagi, semua penumpang sudah m
 
 > Saya bilang ke semua orang, waktu keretanya hilang saya lagi turun. Itu bohong. Saya kabur.
 >
-> Pak Suroyo teriak supaya saya balik. Saya pura-pura tidak dengar.
+> Dari gagang telepon itu terdengar ketukan saya. Dua cepat, satu pelan. Padahal peluit masih saya genggam. Saya belum mengetuk apa-apa.
 >
-> Koran bilang beliau yang memberangkatkan kereta itu. Padahal beliau yang menahannya. Saya tahu, dan saya diam saja.
+> Koran bilang Pak Suroyo yang memberangkatkan kereta itu. Padahal beliau yang menahannya. Saya tahu, dan saya diam saja.
 >
 > Enam puluh dua orang. Maafkan saya.
 
@@ -113,7 +117,7 @@ Peron Waringin Tua, hujan sudah berhenti, langit mulai biru. KA 63 berhenti di j
 
 Di gerbang, pemain mengeluarkan kamera dari ransel untuk pertama kalinya dan merekam stasiun itu. Peronnya kosong. Tidak ada siapa pun di belakangnya. Gerbangnya baru mau dibuka setelah buku dinas selesai ditulis.
 
-Lalu empat halaman terakhir merangkum semuanya: Pak Suroyo yang menahan kereta itu tiap malam, Mbah Karsa yang tahu tapi tidak pernah bilang, dan pemain yang membereskannya.
+Di balik karcis Mbah, cucunya menulis, “Pak Suroyo menahan KA 63.” Besok dia akan membawa karcis itu ke kantor koran yang dulu menyalahkan Pak Suroyo.
 
 **TAMAT**
 

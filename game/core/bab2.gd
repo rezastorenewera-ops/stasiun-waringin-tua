@@ -8,6 +8,7 @@ const SPOTS := {
 const LINKS := [["t0", "t1"], ["t1", "t2"], ["t2", "t3"], ["t3", "t4"], ["t4", "t5"], ["t5", "g1", "pintu_tiga"], ["g1", "m0"], ["m0", "m1"], ["m1", "m2"], ["m2", "l1"], ["m2", "r1"], ["l1", "l2"], ["l2", "l3"], ["r1", "r2"], ["r2", "l3"], ["r2", "r3"], ["l3", "d0"], ["d0", "d1"], ["d1", "d2"], ["r3", "m9"], ["m9", "g2", "pintu_makan"],
 	["g2", "s0"], ["s0", "s1"], ["s1", "s2"], ["s2", "s3"], ["s3", "s4"], ["s4", "s5"], ["s5", "s6"], ["s6", "s7"], ["s2", "k1"], ["k1", "k1m"], ["s3", "k2"], ["s4", "k3"], ["s5", "k4", "pintu_kamar_4"], ["k4", "k4m"], ["s7", "g3", "pintu_satu"], ["g3", "e0"], ["e0", "e1"], ["e1", "e2"]]
 const UNDER := {"tiga1": "t1", "tiga2": "t4", "depan": "m9", "dapur": "d1", "kondektur": "k1m", "kamar4": "k4m"}      # where he stands when a lamp has drawn him
+var reveal_time := -1.0
 var turn := -1.0; var rounds := 0.0; var brake := Transform3D(); var time_left := -1.0
 func _init() -> void: Words = preload("res://core/words2.gd"); part = 2; spots = SPOTS
 func links() -> Array: return LINKS
@@ -61,7 +62,12 @@ const COLLIDE := 5
 func carriage(p: Vector3) -> String: return station.place_of(p)
 func events(dt: float) -> void:
 	var p: Vector3 = player.global_position; find("surat").at = p + Basis(Vector3.UP, cam.yaw) * Vector3(0, 1.0, -0.35); cam.rock = station.sway
-	if has("berdering") and not has("telepon") and p.z > -31.0: pass
+	if reveal_time >= 0.0:
+		reveal_time += dt
+		var u := smoothstep(0.0, 0.48, reveal_time)
+		var target: Vector3 = master.head.global_position + Vector3.UP * 0.10
+		var eye := target + Vector3(0.06 * (1.0 - u), 0.02 + 0.04 * u, -0.49 - 0.40 * u)
+		cam.post = [eye, target, lerpf(45.0, 52.0, u)]
 	if has("pintu_tiga") and not has("makan") and p.z < -15.35: f.makan = true; shut("pintu_tiga"); master.call_off(); follow_up(1.2); aim("Cari jalan ke gerbong depan"); keep("Gerbong makan"); after(1.6, func() -> void: hud.tell("Itu dia. Pas di bawah lampu.", 4.0)); after(6.4, func() -> void: hud.tell("Dia kan datang ke cahaya. Berarti lampunya bisa kupakai buat mancing.", 4.4))
 	if has("pintu_makan") and not has("satu") and p.z < -32.35: f.satu = true; shut("pintu_makan"); master.call_off(); aim("Cari jalan ke lokomotif"); keep("Kelas satu"); after(1.4, func() -> void: hud.tell("Mereka semua ngadep kaca.", 3.6))
 	if has("pintu_satu") and not has("loko") and p.z < -49.6: f.loko = true; shut("pintu_satu"); aim("Pasang engkol di rem tangan"); keep("Lokomotif"); cab()
@@ -115,10 +121,36 @@ func punch() -> void:
 	locked = true; player.control = false; player.face_to = clamp_yaw(0.35); player.reach(find("tang").at, true, 3.6)
 	after(0.9, func() -> void: f.lubang = true; sound.at("lubang", find("tang").at, 0.0); sound.at("baterai", find("tang").at, -14.0))
 	after(1.5, func() -> void: station.dark(2.7); sound.flat("padam", -5.0); if player.torch_up: player.fail([[0.0, 1.0], [0.05, 0.1], [0.08, 0.0], [2.6, 0.0], [2.7, 0.6], [2.8, 0.2], [2.95, 1.0]]))
+	after(2.0, func() -> void:
+		player.reach(Vector3.ZERO, false, 3.0)
+		player.face_to = NAN
+		sound.at("ketuk", Vector3(-1.26, 1.42, -12.6), -5.0, 1.0, 5.0))
 	after(2.7, func() -> void: station.turn_heads(player.global_position, 1.0, "tiga"); sound.at("creak_1", Vector3(0.88, 1.0, -9.0), -8.0, 0.8); sound.at("dia_basah_0", Vector3(0, 0.1, -0.8), 2.0))
-	after(3.6, func() -> void: sound.at("dia_basah_1", Vector3(0, 0.1, -0.8), 3.0)); after(4.15, func() -> void: station.lamp("tiga1", true, true); station.house.tiga1[2] = 1.4; station.house.tiga2[2] = 0.9; look_to = PI * 0.985; sound.flat("breath_4", -9.0); follow_up(0.0); master.deaf = true)
-	after(6.6, func() -> void: hud.tell("Mereka semua ngelihatin aku. Dan ada yang berdiri di belakang.", 4.0)); after(7.4, func() -> void: look_to = NAN; free_hands(); master.deaf = false; aim("Buka pintu depan"); master.wink_in = 1.0)
+	after(3.6, func() -> void: look_to = PI * 0.985; sound.at("dia_basah_1", Vector3(0, 0.1, -0.8), 3.0)); after(4.15, func() -> void: station.lamp("tiga1", true, true); station.house.tiga1[2] = 1.4; station.house.tiga2[2] = 0.9; sound.flat("breath_4", -9.0); follow_up(0.0); master.deaf = true)
+	# Cut to the other end of the aisle. He never moves while lit, and
+	# cannot hunt until the over-the-shoulder camera is back in place.
+	after(5.24, func() -> void:
+		reveal_time = 0.0
+		sound.flat("gebrak", -6.0)
+		Settings.hum(100, 0.45))
+	after(5.90, func() -> void:
+		end_reveal()
+		player.flinch()
+		cam.kick = 0.015)
+	after(6.6, func() -> void: hud.tell("Itu ketukan Mbah lagi. Kok dia tahu?", 4.0))
+	after(7.4, func() -> void:
+		look_to = NAN
+		free_hands()
+		master.deaf = false
+		aim("Buka pintu depan")
+		master.wink_in = 1.0)
+
+func end_reveal() -> void:
+	reveal_time = -1.0
+	cam.post = []
+
 func after_restore() -> void:
+	end_reveal()
 	player.collision_mask = COLLIDE; cam.rock = Vector3.ZERO; master.deaf = false
 	if not has("bangun"): begin()      # closed the game before he had stood up
 	if has("karsa") and not has("berdering"): after(2.0, func() -> void: f.berdering = true; sound.loop("telepon", Vector3(-0.78, 1.4, -36.2), true, 4.0, -5.0))

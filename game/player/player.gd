@@ -114,8 +114,35 @@ var pace := 0.0                          # how fast he means to go; walk is what
 var free := 1.0                          # the share of the way that nothing stands in
 var path := 0.0                          # the direction his way takes: it bends after the stick, it does not jump
 var itch := 0.0                          # standing: the longer and the further the camera has turned away, the sooner the feet follow
+# A checkpoint is a hard cut. No momentum or queued turn survives the cut.
+func reset_motion() -> void:
+	wish = Vector2.ZERO
+	velocity = Vector3.ZERO
+	walk = 0.0
+	pace = 0.0
+	spin = 0.0
+	lean = 0.0
+	dodge = 0.0
+	free = 1.0
+	itch = 0.0
+	turning = false
+	backwards = false
+	strides = false
+	feet.fresh = true
+	phase = START_PHASE
+	flinch_time = 0.0
+	brisk_weight = 0.0
+
+var brisk_weight := 0.0
+var flinch_time := 0.0
+func flinch() -> void:
+	flinch_time = 0.58
+
 func tick(dt: float) -> void:
-	clock += dt; var push := Vector2(0, 0.95) if stroll else wish.limit_length(1.0) if control else Vector2.ZERO; var going := push.length() > 0.05; var rate := 1.28 if brisk else 1.0; var want := 0.0; var face := yaw
+	clock += dt; var push := Vector2(0, 0.95) if stroll else wish.limit_length(1.0) if control else Vector2.ZERO; var going := push.length() > 0.05
+	brisk_weight = move_toward(brisk_weight, 1.0 if going and brisk else 0.0, dt * 5.0)
+	var rate := lerpf(1.0, 1.28, ease_w(brisk_weight))
+	var want := 0.0; var face := yaw
 	var off := angle_difference(yaw, cam_yaw); var late := smoothstep(0.85, 1.35, absf(off)); var hurry := 0.0
 	if going:
 		var go_yaw := cam_yaw + atan2(-push.x, push.y); if walk < 0.06: path = go_yaw
@@ -149,7 +176,7 @@ func tick(dt: float) -> void:
 	strides = going; if ease_w(walk) > 0.35:
 		for s in STRIKE:
 			var a := fposmod(s[0] - old, 1.0); var b := fposmod(phase - old, 1.0)
-			if (not backwards and a > 0.0 and a <= b) or (backwards and fposmod(old - s[0], 1.0) <= fposmod(old - phase, 1.0) and old != phase): stepped.emit(s[1], ease_w(walk) * (1.12 if brisk else 1.0))
+			if (not backwards and a > 0.0 and a <= b) or (backwards and fposmod(old - s[0], 1.0) <= fposmod(old - phase, 1.0) and old != phase): stepped.emit(s[1], ease_w(walk) * lerpf(1.0, 1.12, brisk_weight))
 	# arm
 	if torch_soon > 0.0:
 		torch_soon -= dt; if arm < 0.25 and not torch_up and control: toggle_torch()
@@ -215,6 +242,12 @@ func pose(dt := 0.0) -> void:
 		skel.set_bone_pose_rotation(i, r); skel.set_bone_pose_position(i, p)
 	if sit > 0.001: seated(ease_w(sit)); feet.fresh = true
 	else: stand(dt, ws)
+	# Short recoil through the upper body. Feet and collision stay planted.
+	if flinch_time > 0.0:
+		flinch_time = maxf(0.0, flinch_time - dt)
+		var weight := smoothstep(0.0, 0.48, flinch_time) * smoothstep(0.0, 0.10, 0.58 - flinch_time)
+		for b in b_spine: turn_bone(b, Quaternion(Vector3.RIGHT, 0.027 * weight))
+		for b in b_neck: turn_bone(b, Quaternion(Vector3.RIGHT, -0.045 * weight))
 	point(dt, a * smoothstep(0.55, 1.0, tr / c_raise.length) if raise_t >= 0.0 else a); drape(ws, a, s, tr, tw)
 	free_hand(dt); var from := beam_from(); var q := PhysicsRayQueryParameters3D.create(from, from + beam_dir() * 16.0, 9); var hit := get_world_3d().direct_space_state.intersect_ray(q); beam_hit = hit.position + hit.normal * 0.30 if hit else from + beam_dir() * 9.0
 

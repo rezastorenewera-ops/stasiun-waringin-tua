@@ -1,5 +1,5 @@
 extends Node
-## Plays a scene that runs by itself and photographs it at the given seconds.   -- putar <folder> <scene> <seconds,seconds,...>     scene: "" the opening, "akhir" the recordings, "kirim" the train leaving in chapter three, "rekam" the last film
+## Plays a scene that runs by itself and photographs it at the given seconds.   -- putar <folder> <scene> <seconds,seconds,...>     scene: "karcis" the ticket punch in bab2, "" the opening, "akhir" the recordings, "kirim" the train leaving in chapter three, "rekam" the last film
 var game: Node3D
 func _ready() -> void: run.call_deferred()
 func run() -> void:
@@ -8,6 +8,9 @@ func run() -> void:
 	else: game.arriving = {"carry": {}}; game.warm = 99; game.hud.arrive(); game.arrive()
 	var c = game.chapter; var t := 0.0
 	match a[2]:
+		"karcis":
+			start({"bangun": true, "surat": true, "daftar": true, "karcis": true}, Vector3(0, 0, -13.35))
+			c.punch()
 		"akhir": start({"kirim": true}, Vector3(0.6, 0, 13.6)); c.ending()
 		"kirim": start({"sorot": true, "gardu": true, "log": true, "kunci": true, "gembok": true, "belok": true}, Vector3(2.9, 0, -9.0)); c.send()
 		"rekam": start({"buku": true, "tulis": true}, Vector3(0.6, 0, 13.4)); c.record()

@@ -3,7 +3,7 @@ extends CanvasLayer
 signal resume_asked; signal closed; signal home_asked; signal began; signal resumed; signal changed(what: String); signal quit_asked; signal restart_wanted
 const Settings = preload("res://core/settings.gd"); const Look = preload("res://ui/look.gd"); const SettingsWindow = preload("res://ui/settings_window.gd"); const Touch = preload("res://ui/touch.gd")
 var body: Font = load("res://ui/fonts/Inter-Regular.otf"); var strong: Font = load("res://ui/fonts/Inter-Medium.otf"); var thin: Font = load("res://ui/fonts/InterDisplay-Light.otf")
-var black := ColorRect.new(); var title := VBoxContainer.new(); var hint := Label.new(); var fps := Label.new(); var menu := ColorRect.new(); var dot := ColorRect.new(); var settings := SettingsWindow.new(); var touch := Touch.new(); var buttons := {}
+var black := ColorRect.new(); var title := VBoxContainer.new(); var hint: Label; var fps: Label; var menu := ColorRect.new(); var dot := ColorRect.new(); var settings := SettingsWindow.new(); var touch := Touch.new(); var buttons := {}
 var page := Control.new(); var hint_t := 0.0; var hint_key := ""; var times := PackedFloat32Array(); var fps_in := 0.0; var fade := 1.0; var fade_to := 1.0; var fade_rate := 1.0
 func text(s: String, size: int, f: Font, a := 1.0) -> Label: var l := Label.new(); l.text = s; l.add_theme_font_override("font", f); l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", Color(0.90, 0.92, 0.93, a)); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; return l
 func full(c: Control) -> void: c.set_anchors_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -58,8 +58,8 @@ var finished_once := false      # the end was reached before: every chapter can 
 signal chapter_asked(n: int)
 var chooser := VBoxContainer.new()
 func choose(on: bool) -> void: chooser.visible = on; title.visible = not on; buttons["bab/Kereta Terakhir" if on else "judul/Pilih bab"].grab_focus()
-var line := Label.new(); var line_t := 0.0; var aim_box := VBoxContainer.new(); var aim_text := Label.new(); var aim_t := 0.0; var middle := Label.new(); var middle_t := 0.0; var middle_over := false; var prompt := Label.new(); var kept := Label.new(); var kept_t := 0.0; var cell := Control.new(); var charge := 1.0; var cell_a := 0.0
-var sheet := ColorRect.new(); var sheet_head := Label.new(); var sheet_body := Label.new(); var film := Control.new(); var film_dot := ColorRect.new(); var film_time := Label.new(); var film_base := 0.0; var last := VBoxContainer.new()
+var line: Label; var line_t := 0.0; var aim_box := VBoxContainer.new(); var aim_text: Label; var aim_t := 0.0; var middle: Label; var middle_t := 0.0; var middle_over := false; var prompt: Label; var kept: Label; var kept_t := 0.0; var cell := Control.new(); var charge := 1.0; var cell_a := 0.0
+var sheet := ColorRect.new(); var sheet_head: Label; var sheet_body: Label; var film := Control.new(); var film_dot := ColorRect.new(); var film_time: Label; var film_base := 0.0; var last := VBoxContainer.new()
 func shadowed(l: Label) -> Label: l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85)); l.add_theme_constant_override("shadow_outline_size", 8); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; return l
 func story_page() -> void:
 	var t: bool = Settings.touch; var at := black.get_index()
@@ -81,7 +81,7 @@ func story_page() -> void:
 	full(last); last.alignment = BoxContainer.ALIGNMENT_CENTER; last.add_theme_constant_override("separation", 8); last.visible = false; page.add_child(last); at += 0
 func tell(s: String, seconds := 4.0, _voice := false) -> void: line.text = s; line_t = seconds; line.add_theme_color_override("font_color", Color(1.0, 0.90, 0.72) if _voice else Color(0.92, 0.94, 0.95))
 func goal(s: String, show := true, why := "") -> void: aim_on = s != ""; aim_t = (9.0 if why != "" else 6.5) if show and s != "" else 0.0; if s != "": aim_text.text = s; aim_why.text = why
-var aim_on := false; var aim_why := Label.new(); var more := Label.new(); var tapper := Control.new(); var notebook := ColorRect.new(); var notebook_text := Label.new()
+var aim_on := false; var aim_why: Label; var more: Label; var tapper := Control.new(); var notebook := ColorRect.new(); var notebook_text: Label
 func story(s: String) -> void:      # a page of the story on black; "" when it is over
 	tapper.visible = s != ""; middle.modulate.a = 0.0; middle.text = s; middle_t = 999.0 if s != "" else 0.0; middle_over = true; more.modulate.a = 0.0
 signal journal_asked

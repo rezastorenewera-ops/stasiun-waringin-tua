@@ -1,5 +1,7 @@
 # Stasiun Waringin Tua
 
+**[Unduh v0.7.0 · Tiga Ketukan](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.7.0)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL memuat ketiga bab dan dua akhir cerita. APK `-uji` bisa dipasang di samping 0.6.0 dan memakai simpanan sendiri. Ada jumpscare dan suara keras. Lihat [panduan Android](android/BACA_DULU.txt).
+
 > **Status:** the project is being turned into a horror game, in `game/` (see [The game](#the-game)). One source, three builds:
 > [`android/`](android), [`linux/`](linux) and [`windows/`](windows) each hold that platform's build script and player notes.
 > The rest of this page describes the film it started from.
@@ -46,7 +48,17 @@ Both use the film's meshes, textures, cloth and walk. Open `game/` in Godot 4.8 
     tools/tamat.sh                                                     # a bot plays chapter one, its parts at the same time
     SCENE=bab2 BOT=tamat2 tools/tamat.sh; SCENE=bab3 BOT=tamat3 tools/tamat.sh; SCENE=penutup BOT=tamat4 PARTS=1 tools/tamat.sh; SCENE=buruk BOT=tamat4 PARTS=1 tools/tamat.sh
     LITE=1 tools/test_game.sh                                          # the light picture (OpenGL), used on Android and old GPUs, with touch controls
-    linux/buat.sh    windows/buat.sh    android/buat.sh                # packages, in <platform>/hasil (the APK needs a signing key)
+    python3 blender/g11_ketuk.py                                       # window knocks and carriage door impact
+    godot --headless --path game --rendering-method gl_compatibility res://lite/main.tscn -- ruang
+    linux/buat.sh && windows/buat.sh                                  # both renderers, in <platform>/hasil
+    RINGAN=1 linux/buat.sh && RINGAN=1 windows/buat.sh                 # OpenGL story packages only
+    UJI_APK=1 android/buat.sh                                         # separate Android installation. See android/BACA_DULU.txt for signing
+
+For a visual check, run the following in a graphical session. The two wall shots face the window next to the notice. The ticket sequence includes a jumpscare.
+
+    mkdir -p work/stills
+    godot --path game --rendering-method gl_compatibility res://lite/main.tscn -- shots "$PWD/work/stills" tembok tembok2
+    godot --path game --rendering-method gl_compatibility --fixed-fps 60 res://lite/bab2.tscn -- putar "$PWD/work/stills" karcis 4.8,5.3,5.7,6.1
 
 The only frame rate measured on a real device so far: version 0.2.0 on a phone with a Mali-G57 MC2, mode "Sedang", 45 frames a second, lowest 40.
 

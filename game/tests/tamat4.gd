@@ -5,7 +5,7 @@ func run() -> void:
 	await ready_()
 	if game.part == 4: await home_()
 	else: await seat()
-	check(worst_face < 100.0, "wajah tidak pernah menghadap kamera (%.0f derajat dari belakang)" % worst_face); check(stuck == 0.0, "tidak ada tempat macet (%d)" % stuck); print("  waktu main %.0f detik" % t); print("  ", ", ".join(log_)); print("SELESAI, gagal: ", bad); c.forget(); get_tree().quit(1 if bad else 0)
+	check(worst_face < 100.0, "wajah tidak pernah menghadap kamera (%.0f derajat dari belakang)" % worst_face); check(stuck == 0.0, "tidak ada tempat macet (%d)" % stuck); print("  waktu main %.0f detik" % t); print("  ", ", ".join(log_)); c.forget(); await preload("res://tests/selesai.gd").finish(game, bad)
 func home_() -> void:
 	var done := [false]; c.finished.connect(func() -> void: done[0] = true)
 	await wait(20.0); check(p.control and game.hud.fade < 0.05, "berdiri di peron pagi"); check(s.guest.size() == 3 and s.guest[0].visible, "KA 63 di jalur satu"); check(c.prints.multimesh.instance_count > 300, "jejak kaki: %d" % c.prints.multimesh.instance_count); check(await use("kereta", "tanda"), "melihat ke dalam kereta"); await go("luar_k"); check(await use("topi", "kantor_p"), "topi merah"); check(await use("buku", "kantor_m"), "buku dinas dibaca"); check(c.has("buku") and not c.has("tulis"), "baris terakhir kosong"); check(await use("buku", "kantor_m"), "baris terakhir ditulis"); check(c.has("tulis"), "dinas selesai"); await wait(6.0); check(not s.lit("kantor"), "lampu kantor padam"); var n: int = c.saved(true); check(n == 4, "tersimpan sebagai bab %d" % n)

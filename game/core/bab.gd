@@ -81,7 +81,7 @@ func resume() -> bool:      # from the title page
 func forget() -> void: if FileAccess.file_exists(place()): DirAccess.remove_absolute(ProjectSettings.globalize_path(place()))
 func restore() -> void:
 	due.clear(); f = (kept.f as Dictionary).duplicate(true); told = {}; locked = false; look_to = NAN; hold = ""; falling = -1.0; master.call_off(); rebuild(); aim(kept.goal, false); player.reach(Vector3.ZERO, false); player.face_to = NAN; player.sit = 0.0; player.head_turn = player.head_turn * 0.0; player.spine_turn = player.spine_turn * 0.0; cam.post = []
-	player.global_position = kept.at; player.yaw = kept.yaw; player.rotation.y = kept.yaw; player.charge = kept.charge; player.spare_light = 0.0; player.cell = 1.0; player.cell_curve = []; player.walk = 0.0; player.draining = kept.get("drain", part > 1 or kept.f.has("sekring")); player.control = true; player.shake_t = -1.0; player.torch_soon = 0.0; player.feet.fresh = true; reading = false; leaves.clear()
+	player.global_position = kept.at; player.yaw = kept.yaw; player.rotation.y = kept.yaw; player.charge = kept.charge; player.spare_light = 0.0; player.cell = 1.0; player.cell_curve = []; player.reset_motion(); player.draining = kept.get("drain", part > 1 or kept.f.has("sekring")); player.control = true; player.shake_t = -1.0; player.torch_soon = 0.0; reading = false; leaves.clear()
 	if kept.torch: player.torch_up = true; player.arm = 1.0; player.settle = 1.0; player.raise_t = -1.0; player.lit = true; player.power = 1.0
 	else: player.torch_up = false; player.arm = 0.0; player.raise_t = -1.0; player.lit = false; player.power = 0.0
 	cam.snap(player.global_position, kept.yaw); cam.aim_w = 1.0 if player.torch_up else 0.0; follow_up(5.0); after_restore()

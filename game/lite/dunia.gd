@@ -62,7 +62,14 @@ func open(n: String, seconds := 1.6, wanted := 1.0) -> void:
 func set_open(n: String, k := 1.0) -> void:
 	open(n, 0.0001, k); for d in swing: if swing[d][1] != swing[d][0]: swing[d][0] = swing[d][1]; turn_door(d)
 func is_open(n: String) -> bool: return swing.keys().any(func(k: String) -> bool: return k.begins_with(n) and swing[k][1] > 0.5)
-func turn_door(n: String) -> void: var a: Vector2 = doors[n]; prop(n).rotation_degrees.y = lerpf(a.x, a.y, Curves.smooth(swing[n][0]))
+func turn_door(n: String) -> void:
+	var a: Vector2 = doors[n]
+	var door := prop(n)
+	door.rotation_degrees.y = lerpf(a.x, a.y, Curves.smooth(swing[n][0]))
+	# Movement can query the doorway again before the next physics frame.
+	# Keep its StaticBody3D at the same angle as the visible leaf.
+	var leaf := door.get_node_or_null("Leaf") as StaticBody3D
+	if leaf: leaf.force_update_transform()
 func dress(x: ShaderMaterial) -> void:      # the same people walk through every world: give them the shaders of this one
 	var f: String = x.shader.resource_path.get_file(); var want: String = WORLD_DIR + ("w%d/" % world if world > 0 else "") + f; if x.shader.resource_path != want and ResourceLoader.exists(want): x.shader = load(want)
 func walk_in(dt: float, player: Node3D, master: Node3D) -> void:

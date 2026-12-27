@@ -48,6 +48,10 @@ for n,c,m in S['parts']:
     for k,cuts in CUT.items():
         if b==k or b.startswith(k+'_') and k=='coping':
             for lo,hi in cuts: a=carve(*a,lo,hi)
+    if b=='wall_front_side':
+        # hall_left already supplies the inner finish at x=-1.51. Recess the
+        # backing, keeping the separate jambs and sills flush with the plaster.
+        a[0][np.isclose(a[0][:,0], -1.51) & (a[1][:,0] > .99), 0] = -1.54
     if b=='hall_front_in': a[1]=-a[1]; a[3]=a[3][:,::-1].copy()      # this wall was built with its back to the hall
     if b.startswith('trolley'): a[0]=a[0]-np.float32([0,TROLLEY,0])      # out of the way of the office's own door
     if not len(a[3]): continue

@@ -16,7 +16,7 @@ func run() -> void:
 	if part == "4": await four()
 	if part == "tangkap": state(with(["jembatan", "kunci"]), "ujung", "uji"); await grabbed()
 	check(lit_moves == 0.0, "tidak pernah terlihat berpindah"); check(worst_face < 100.0, "wajah tidak pernah menghadap kamera (%.0f derajat dari belakang)" % worst_face); check(stuck == 0.0, "tidak ada tempat macet (%d)" % stuck); check(worst_floor < 0.03, "kaki tetap di lantai (%.3f m)" % worst_floor)
-	print("  waktu main %.0f detik, tertangkap %d, baterai terendah %.2f" % [t, caught, charge_low]); print("  ", ", ".join(log_)); print("SELESAI, gagal: ", bad); c.forget(); get_tree().quit(1 if bad else 0)
+	print("  waktu main %.0f detik, tertangkap %d, baterai terendah %.2f" % [t, caught, charge_low]); print("  ", ", ".join(log_)); c.forget(); await preload("res://tests/selesai.gd").finish(game, bad)
 func one() -> void:
 	await wait(24.0); check(p.control and c.has("sorot"), "lampu lokomotif hidup sendiri"); check(m.visible and m.deaf, "dia berdiri menatap lampu"); check(c.him.visible, "Kepala Stasiun menunggu di sisi rel"); var first: Vector3 = c.him.global_position
 	await walk_to(Vector3(2.4, 0, -6.5)); check(await use("wesel", "wesel"), "tuas wesel dicoba"); check(not c.has("gembok"), "masih digembok"); await go("h0"); await wait(1.0); check(c.him.global_position.distance_to(first) > 1.0, "dia pindah lebih jauh saat tidak dilihat (%s)" % c.him.global_position); await go("h2"); await wait(1.0); check(c.has("gardu"), "masuk gardu"); check(await use("catatan_1", "h2"), "buku jaga"); check(await use("baterai_1", "h2"), "baterai"); check(await use("telepon", "h2"), "telepon diperiksa")

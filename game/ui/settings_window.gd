@@ -3,7 +3,7 @@ extends ColorRect
 signal closed; signal changed(what: String); signal restart_wanted
 const Settings = preload("res://core/settings.gd"); const Look = preload("res://ui/look.gd"); const Switch = preload("res://ui/switch_button.gd")
 const TABS := [["grafis", "Grafis"], ["suara", "Suara"], ["kontrol", "Kontrol"]]
-var frame := PanelContainer.new(); var tabs := {}; var pages := {}; var about := Label.new(); var at := "grafis"; var fields := {}; var asking: Control = null; var listening := ""; var key_buttons := {}; var filling := false
+var frame := PanelContainer.new(); var tabs := {}; var pages := {}; var about: Label; var at := "grafis"; var fields := {}; var asking: Control = null; var listening := ""; var key_buttons := {}; var filling := false
 func text(s: String, size := 22, c := Look.TEXT) -> Label: var l := Label.new(); l.text = s; l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", c); return l
 func _init() -> void: visible = false; color = Color(0, 0.004, 0.008, 0.62); theme = Look.theme(); mouse_filter = Control.MOUSE_FILTER_STOP
 func _ready() -> void:
@@ -32,6 +32,8 @@ func _ready() -> void:
 	var h := text("Tombol", 18, Look.DIM); h.custom_minimum_size.y = 46; h.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM; pages.kontrol.add_child(h)
 	for a in Settings.KEYS: var b := Button.new(); b.custom_minimum_size = Vector2(220, 0); b.pressed.connect(func() -> void: listen(a)); row("kontrol", Settings.KEYS[a][1], "Klik, lalu tekan tombol baru. Kalau tombolnya sudah dipakai, keduanya bertukar.", b); key_buttons[a] = b
 	for k in fields: if k in (["full", "vsync", "mouse", "stick"] if Settings.touch else ["swipe", "thumb", "shake", "buzz"]): line(k).visible = false
+	if not Settings.touch and not ResourceLoader.exists("res://core/main.tscn"):
+		line("mode").visible = false
 	if Settings.touch:
 		h.visible = false; for b in key_buttons.values(): b.get_parent().get_parent().visible = false
 		for c in find_children("*", "Control", true, false): if c is PanelContainer and c != frame or c is OptionButton or c is Button: c.mouse_filter = MOUSE_FILTER_PASS      # so that a thumb on a row can scroll the page

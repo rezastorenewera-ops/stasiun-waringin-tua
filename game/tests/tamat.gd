@@ -15,7 +15,9 @@ func step() -> void:
 	if p.lit and game.hud.hint_t > 0.0 and game.hud.hint_key == "senter": hint_bug += DT
 func face_shown() -> float:      # degrees between where his nose points and the direction to the camera, taken from 180: 180 would be full face
 	if game.hud.black.color.a > 0.97: return 0.0      # nothing is on the screen
-	var h: Vector3 = p.bone_at("head"); var nose := Vector3(-sin(p.yaw + p.head_turn.x + p.spine_turn.x), 0, -cos(p.yaw + p.head_turn.x + p.spine_turn.x)); var to: Vector3 = game.cam.global_position - h; to.y = 0.0; return 180.0 - rad_to_deg(nose.angle_to(to))
+	var h: Vector3 = p.bone_at("head")
+	if game.cam.is_position_behind(h): return 0.0      # reverse shot looking away from the player
+	var nose := Vector3(-sin(p.yaw + p.head_turn.x + p.spine_turn.x), 0, -cos(p.yaw + p.head_turn.x + p.spine_turn.x)); var to: Vector3 = game.cam.global_position - h; to.y = 0.0; return 180.0 - rad_to_deg(nose.angle_to(to))
 func wait(sec: float) -> void:
 	for i in int(sec / DT): p.wish = Vector2.ZERO; step(); if i % 240 == 0: await get_tree().physics_frame
 func turn_to(q: Vector3, k := 6.0) -> float: var d: Vector3 = q - p.global_position; var off := angle_difference(game.cam.yaw, atan2(-d.x, -d.z)); game.look.x = -clampf(off * k * DT, -0.09, 0.09); return off
@@ -76,7 +78,7 @@ func run() -> void:
 	if part == "tangkap": state({"lampu": true, "masuk": true, "hilang": true, "panel": true, "pintu_hall": true, "pintu_loket": true, "sekring": true}, "lorong", "Pasang sekring"); await grabbed()
 	check(moved_in_light < 0.001, "dia tidak pernah bergerak saat disorot (%.4f m)" % moved_in_light); check(worst_face < 100.0, "wajah tidak pernah menghadap kamera (paling jauh menoleh %.0f derajat dari belakang)" % worst_face); check(hint_bug < 0.1, "petunjuk senter hilang begitu senter menyala"); check(stuck == 0.0, "tidak ada tempat macet (%d)" % stuck); check(worst_floor < 0.03, "kaki tetap di lantai (%.3f m)" % worst_floor)
 	if part in ["", "tangkap"]: await go_on()
-	print("  waktu main %.0f detik, tertangkap %d, baterai terendah %.2f, menyorot dia %.0f detik" % [t, caught, charge_low, pushed * DT]); print("  ", ", ".join(log_)); print("SELESAI, gagal: ", bad); c.forget(); get_tree().quit(1 if bad else 0)
+	print("  waktu main %.0f detik, tertangkap %d, baterai terendah %.2f, menyorot dia %.0f detik" % [t, caught, charge_low, pushed * DT]); print("  ", ", ".join(log_)); c.forget(); await preload("res://tests/selesai.gd").finish(game, bad)
 func state(marks: Dictionary, at: String, goal: String) -> void: var q: Vector3 = m.spot(at); c.kept = {"f": marks, "at": q, "yaw": 0.0, "charge": 0.8, "goal": goal, "where": "uji", "torch": true}; c.restore()
 func one() -> void:
 	await wait(3.0); check(await use("gerbang", "gerbang"), "gerbang diperiksa"); check(await go("ambang"), "sampai di pintu"); await wait(1.0); check(c.has("lampu"), "lampu pintu mati"); p.toggle_torch(); await wait(2.5); check(p.brightness() > 0.9, "senter menyala")

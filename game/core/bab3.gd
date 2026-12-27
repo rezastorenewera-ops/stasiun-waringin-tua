@@ -76,7 +76,7 @@ func follow_up(wait := 3.0) -> void:
 func read_now(id: String) -> void: if id == "catatan_1" and not has("log"): f.log = true; step = maxi(step, 1); aim("Ambil kunci wesel di ujung jembatan", false)
 func close() -> void:
 	super.close(); if has("log") and not has("kunci"): keep("Gardu", true)
-	if has("log") and not has("kunci") and once("jelas_log"): after(0.6, func() -> void: hud.tell("Oh, jadi gitu. Dia nipu mereka pakai suara orang lain.", 4.8))
+	if has("log") and not has("kunci") and once("jelas_log"): after(0.6, func() -> void: hud.tell("Suara Darmin. Ketukan Mbah. Dia bisa niru siapa aja.", 4.8))
 func key() -> void:
 	work(find("kunci").at, 1.2, func() -> void: f.log = true; f.jembatan = true; f.kunci = true; station.prop("kunci_wesel").visible = false; sound.at("dia_kunci_1", player.global_position + Vector3.UP, -6.0); him.visible = false; aim("Balik ke darat"))
 	after(2.4, func() -> void: station.lamp("sorot", false); station.lamp("gardu", false); sound.flat("padam", -3.0); if player.torch_up: player.fail([[0.0, 1.0], [0.05, 0.2], [0.10, 0.9], [0.2, 0.3], [0.45, 1.0]]))

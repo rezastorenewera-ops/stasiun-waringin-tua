@@ -113,7 +113,15 @@ static func watch(dt: float, root: Window) -> void:
 	var fps := frames / seen; seen = 0.0; frames = 0; wait -= 1.5; if wait > 0.0: return
 	var top := 60.0 if cap == 0 else minf(cap, 60.0); var goal := top * 0.80
 	if before > 0.0:      # a step down was just tried: if it bought nothing, the processor is the limit and the sharper picture comes back
-		if fps < before * 1.03: ease = minf(ease + 0.12, 1.0); rescale(root); wait = 60.0; before = 0.0; return
+		# A single slow sample during a room transition used to lock phones
+		# at high resolution for a minute. Allow a second step at very low FPS.
+		var struggling := touch and fps < minf(24.0, goal)
+		if fps < before * 1.03 and (not struggling or ease < 0.77):
+			ease = minf(ease + 0.12, 1.0)
+			rescale(root)
+			wait = 6.0 if struggling else 60.0
+			before = 0.0
+			return
 		before = 0.0
 	if fps < goal and ease > 0.60: before = fps; ease = maxf(ease - 0.12, 0.60); rescale(root); wait = 1.5; calm = 0.0
 	elif fps > top * 0.97 and ease < 1.0:
@@ -152,7 +160,7 @@ static func set_value(k: String, v: Variant) -> void:
 		"cap": cap = v
 		"bright": bright = v
 		"show_fps": show_fps = v
-		"steady": steady = v; ease = 1.0; before = 0.0; calm = 0.0
+		"steady": steady = v; ease = 1.0; before = 0.0; calm = 0.0; wait = 3.0; seen = 0.0; frames = 0
 		"smooth": smooth = v
 		"master": master = v
 		"ambience": ambience = v

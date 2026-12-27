@@ -2,13 +2,22 @@ STASIUN WARINGIN TUA  -  versi uji untuk Android
 
 Pasang
 1. Kirim StasiunWaringinTua-<versi>.apk ke HP (Drive, WhatsApp sebagai dokumen, atau kabel).
-2. Ketuk berkasnya. Android akan minta izin "Instal aplikasi tidak dikenal" untuk
+2. Cocokkan SHA-256 dengan halaman rilis. Batalkan jika berbeda.
+3. Ketuk berkasnya. Android akan minta izin "Instal aplikasi tidak dikenal" untuk
    aplikasi yang dipakai membukanya: izinkan, lalu ketuk Instal.
-3. Kalau Play Protect bertanya, pilih "Tetap instal". Peringatan itu muncul karena
-   game ini tidak lewat Play Store.
-Versi baru dipasang menimpa versi lama; pengaturan dan simpanan tetap ada.
+
+APK dengan akhiran -uji memakai ID aplikasi sendiri. Versi 0.6.0 bisa tetap
+terpasang. Simpanan dan pengaturannya tidak ikut disalin ke aplikasi Uji.
 
 Butuh Android 7 ke atas, prosesor 64-bit (arm64), OpenGL ES 3.0.
+
+Baru di versi 0.7
+  - Tembok berjendela di ruang tunggu tidak lagi bergaris saat kamera bergerak.
+  - Kamera lebih stabil saat melewati kusen pintu.
+  - Pintu gerbong yang terbuka tidak lagi menghalangi jalan di tangga.
+  - Langkah beralih lebih halus ke jalan cepat dan berhenti saat memuat ulang.
+  - Ada petunjuk baru tentang Karsa, suara ketukan, dan kejutan di KA 63.
+  - Jaga kelancaran mencoba menurunkan resolusi lagi saat FPS sangat rendah.
 
 Baru di versi 0.6
   - Tidak nyangkut lagi di lembar seng dekat awal, atau di benda pendek lain.
@@ -57,5 +66,6 @@ Pengaturan (menu jeda)
 
 Merakit sendiri (Linux, Godot 4.8 + template Android)
   KUNCI=<keystore> KUNCI_NAMA=<alias> KUNCI_SANDI=<sandi> android/buat.sh
+  Tambahkan UJI_APK=1 untuk ID id.waringintua.stasiun.uji.
   Kunci tanda tangan tidak ada di repo. Tanpa kunci yang sama, versi baru tidak
   bisa menimpa versi yang sudah terpasang.

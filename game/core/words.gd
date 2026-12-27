@@ -8,7 +8,7 @@ const FILM_OUT := "Gerbangnya nggak pernah kebuka."
 const FILM_LAST := "Kamu nggak pernah pulang.\nKamu naik ke kereta itu."
 const WHY := {
 	"Masuk ke stasiun": "Cari tahu KA 63 sebenarnya kenapa",
-	"Intip ruang tunggu": "Kayaknya ada orang di dalam",
+	"Intip ruang tunggu": "Dekati orang berseragam di antara bangku",
 	"Nyalain listrik di ruang genset": "Orang itu cuma diam kalau ada cahaya",
 	"Cek panel listrik": "Gensetnya nggak mau nyala",
 	"Cari sekring di loket": "Tanpa sekring, gensetnya nggak bisa nyala",

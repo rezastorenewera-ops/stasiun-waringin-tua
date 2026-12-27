@@ -37,7 +37,7 @@ func read_now(id: String) -> void:
 	if id == "buku": f.buku = true; aim("Tulis baris terakhir di buku dinas", false)
 func close() -> void:
 	super.close(); if not has("tulis") or not once("selesai"): return
-	after(0.8, func() -> void: station.lamp("kantor", false); sound.at("saklar", Vector3(5.6, 2.2, 9.0), -10.0)); after(1.6, func() -> void: station.darken(true); sound.at("saklar", Vector3(0.6, 2.8, 8.0), -8.0)); after(2.4, func() -> void: hud.tell("Udah selesai, Pak.", 3.2)); after(3.0, func() -> void: aim("Pulang lewat gerbang"); keep("Kantor", true))
+	after(0.8, func() -> void: station.lamp("kantor", false); sound.at("saklar", Vector3(5.6, 2.2, 9.0), -10.0)); after(1.6, func() -> void: station.darken(true); sound.at("saklar", Vector3(0.6, 2.8, 8.0), -8.0)); after(2.4, func() -> void: hud.tell("Udah selesai, Pak. Besok aku ceritain semuanya.", 4.5)); after(3.0, func() -> void: aim("Pulang lewat gerbang"); keep("Kantor", true))
 
 # ---- the only film he takes himself
 const SHOTS := [[Vector3(0.55, 1.62, 14.3), Vector3(0.1, 1.15, 2.0), 58.0, 7.0], [Vector3(0.55, 1.62, 13.9), Vector3(-3.6, 1.2, 4.0), 52.0, 5.5], [Vector3(0.55, 1.62, 12.6), Vector3(0.55, 1.35, 20.0), 56.0, 5.0]]
@@ -49,7 +49,9 @@ func replay(dt: float) -> void:
 	if i < SHOTS.size():
 		var q: Array = SHOTS[i]
 		if i != shot: shot = i; player.visible = false; station.blobs[0].visible = false; hud.veil(0.0, 0.01); hud.fade = 0.0; if i == 0: hud.rec(true, "04:26:10"); sound.flat("rec", -8.0); sound.loop("pita", null, true, 1.0, -18.0)
-		var w := Vector3(sin(film * 1.1) * 0.012, sin(film * 1.7) * 0.009, 0.0); cam.post = [q[0] + w, q[1] + w * 4.0 + Vector3(0.0, 0.0, 0.0), q[2]]; hud.rec_time("04:26:10", film)
+		var w := Vector3(sin(film * 1.1) * 0.012, sin(film * 1.7) * 0.009, 0.0); var push := smoothstep(0.0, q[3], t)
+		var dolly: Vector3 = (q[1] - q[0]).normalized() * (0.35 if i == 1 else 0.55) * push
+		cam.post = [q[0] + w + dolly, q[1] + w * 4.0, q[2] - 2.0 * push]; hud.rec_time("04:26:10", film)
 	elif shot < 99:
 		shot = 99; hud.rec(false, ""); hud.fade = 1.0; hud.veil(1.0, 0.01); sound.loop("pita", null, false); sound.flat("padam", -12.0); after(1.8, func() -> void: hud.card("Peronnya kosong.\nKali ini nggak ada siapa-siapa di belakangmu.", 5.0, true)); after(8.0, func() -> void: pages(Told.AFTER, the_end))
 func the_end() -> void:

@@ -18,9 +18,9 @@ var yaw_was := 0.0; var flat_y := [0.1, 0.1, 0.1, 0.1]; var flat_frames := 0
 func run() -> void:
 	await get_tree().physics_frame; await get_tree().physics_frame
 	var p = game.player; p.stepped.connect(func(_f: int, _k: float) -> void: strikes += 1); game.begin()
-	if OS.get_cmdline_user_args().has("menu"): await menu(); print("SELESAI, gagal: ", bad); get_tree().quit(1 if bad else 0); return
-	if OS.get_cmdline_user_args().has("sentuh"): await thumbs(p); print("SELESAI, gagal: ", bad); get_tree().quit(1 if bad else 0); return
-	if OS.get_cmdline_user_args().has("kamera"): cameras(p); print("SELESAI, gagal: ", bad); get_tree().quit(1 if bad else 0); return
+	if OS.get_cmdline_user_args().has("menu"): await menu(); await preload("res://tests/selesai.gd").finish(game, bad); return
+	if OS.get_cmdline_user_args().has("sentuh"): await thumbs(p); await preload("res://tests/selesai.gd").finish(game, bad); return
+	if OS.get_cmdline_user_args().has("kamera"): cameras(p); await preload("res://tests/selesai.gd").finish(game, bad); return
 	for i in 4:
 		var m := 9.0
 		for f in 60: m = minf(m, foot_height(i, f / 60.0))
@@ -42,7 +42,7 @@ func run() -> void:
 	check(not game.master.visible, "dia hilang saat senter mati, jarak %.2f m" % p.global_position.distance_to(far0)); check(p.brightness() < 0.05, "gelap saat dia hilang"); go(2.5, Vector2.ZERO); check(p.brightness() > 0.9, "senter hidup lagi")
 	for d in [Vector2(1, 0), Vector2(0, -1), Vector2(-1, 0), Vector2(0, 1), Vector2(0.7, 0.7), Vector2(-0.7, -0.7)]: go(5.0, d)      # into the walls
 	var q: Vector3 = p.global_position; check(q.x > -1.5 and q.x < 6.6 and q.z < 2.6 and q.z > -14.2, "tidak menembus dinding  %s" % q)
-	p.toggle_torch(); go(1.5, Vector2.ZERO); check(p.brightness() < 0.01 and p.arm < 0.01, "senter mati, lengan turun"); print("SELESAI, gagal: ", bad); get_tree().quit(1 if bad else 0)
+	p.toggle_torch(); go(1.5, Vector2.ZERO); check(p.brightness() < 0.01 and p.arm < 0.01, "senter mati, lengan turun"); await preload("res://tests/selesai.gd").finish(game, bad)
 func foot_height(i: int, ph: float) -> float: var p = game.player; var a: float = p.phase; var w: float = p.walk; p.phase = ph; p.walk = 1.0; p.feet.fresh = true; p.pose(); var y: float = (p.skel.global_transform * p.skel.get_bone_global_pose(p.b_foot[i])).origin.y; p.phase = a; p.walk = w; p.feet.fresh = true; p.pose(); return y
 
 # through the doorway and along the walls: the picture must never jump

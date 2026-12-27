@@ -38,7 +38,7 @@ func opening() -> void:      # a new night
 	hud.veil(0.0, 2.6); after(1.2, func() -> void: hud.card("Bab 1: Kereta Terakhir", 4.2)); after(6.4, func() -> void: hud.tell("Stasiun Waringin Tua. Di sini Mbah terakhir kali lihat keretanya.", 5.0)); after(13.0, func() -> void: hud.tell("Kameranya nanti aja, masih di ransel.", 4.0)); after(21.0, func() -> void: hud.say("Lupa ceritanya? Buka Jeda, terus Catatan", 6.0))
 	after(3.0, func() -> void: hud.say("Jempol kiri buat jalan, geser di kanan buat lihat-lihat" if Settings.touch else "%s %s %s %s buat jalan, mouse buat lihat-lihat" % ["maju", "kiri", "mundur", "kanan"].map(Settings.key_name), 7.0))
 func after_restore() -> void:
-	crank = -1.0; if has("listrik") and not has("berdering"): ring(3.0)      # closed the game in the quiet before the telephone
+	lost = -1.0; crank = -1.0; if has("listrik") and not has("berdering"): ring(3.0)      # closed the game in the quiet before the telephone
 func rebuild() -> void:      # the station as the marks say it is
 	for d in ["pintu_hall", "pintu_loket", "pintu_kantor", "pintu_peron", "pintu_gerbong"]: station.set_open(d, 1.0 if has(d) and not (d == "pintu_gerbong" and has("terkurung")) else 0.0); master.unlock(d, has(d) and not (d == "pintu_gerbong" and has("terkurung")))
 	station.set_open("palang", 1.0 if has("palang") else 0.0); master.unlock("palang", has("palang")); station.set_open("gerbang", 1.0 if has("kirim") else 0.0)
@@ -77,12 +77,30 @@ func first_steps(dt: float) -> void:
 	if p.z < 0.9 and p.x < 3.3 and p.x > -2.4 and not has("lampu"): f.lampu = true; station.fail_door()
 	if has("lampu") and p.z < -0.2 and not player.torch_up and (station.door_t > 6.6 or station.door_level < 0.2) and not has("listrik") and once("senter"): hud.say("Ketuk tombol senter buat nyalain" if Settings.touch else "%s buat nyalain senter" % Settings.key_name("senter"), 6.0, "senter")
 	if player.torch_up: hud.unsay("senter")
-	if p.z < -3.2 and p.x < 6.6 and has("lampu") and not has("masuk"): f.masuk = true; aim("Intip ruang tunggu")
+	if p.z < -3.2 and p.x < 6.6 and has("lampu") and not has("masuk"):
+		f.masuk = true
+		if not has("hilang") and not has("sekring"):
+			aim("Intip ruang tunggu")
+			sound.at("ketuk", Vector3(-1.51, 1.52, -4.75), -4.0, 1.0, 5.0)
+			hud.tell("Dua ketukan cepat, satu pelan. Kayak Mbah kalau pulang.", 4.6)
 	if not has("hilang"):
 		if master.visible and near < 4.1 and lost < 0.0 and p.z < -2.4: lost = 0.0; player.fail(Curves.CELL)
 		if lost >= 0.0:
 			lost += dt
-			if lost > (Curves.CELL_DEAD - Curves.CELL[0][0]) + 0.75: lost = -1.0; f.hilang = true; master.leave(); sound.flat("breath_4", -10.0); after(3.4, func() -> void: hud.tell("Tadi ada orang di situ. Pakai seragam kepala stasiun.", 4.5)); after(8.5, func() -> void: aim("Nyalain listrik di ruang genset")); after(9.0, func() -> void: hud.tell("Padahal stasiun ini udah kosong dari 1974.", 4.5)); after(14.6, func() -> void: hud.tell("Yang papan kuning di belakang itu ruang gensetnya.", 4.5))
+			if lost > (Curves.CELL_DEAD - Curves.CELL[0][0]) + 0.75:
+				lost = -1.0
+				f.hilang = true
+				master.leave()
+				player.flinch()
+				cam.kick = 0.012
+				sound.flat("breath_4", -10.0)
+				after(3.4, func() -> void: hud.tell("Tadi ada orang di situ. Pakai seragam kepala stasiun.", 4.5))
+				after(8.5, func() -> void:
+					if goal == "Intip ruang tunggu": aim("Nyalain listrik di ruang genset"))
+				after(9.0, func() -> void:
+					if not has("panel") and not has("sekring"): hud.tell("Padahal stasiun ini udah kosong dari 1974.", 4.5))
+				after(14.6, func() -> void:
+					if goal == "Nyalain listrik di ruang genset": hud.tell("Yang papan kuning di belakang itu ruang gensetnya.", 4.5))
 	if has("hilang") and has("sekring") and not has("listrik") and once("aturan"): after(9.0, func() -> void: hud.say("Dia cuma gerak kalau gelap. Sorot biar dia diam, tapi baterainya cepat habis.", 8.0))
 	if has("terpasang") and not has("listrik") and p.z > -14.0 and once("engkol_lupa"): hud.tell("Eh, gensetnya belum diengkol.", 3.5)
 	if has("kirim") and p.z > 15.35 and film < 0.0 and falling < 0.0 and not locked: ending()
@@ -131,6 +149,7 @@ func ring(t: float) -> void:
 func phone() -> void:
 	locked = true; player.control = false; player.face_to = clamp_yaw(PI); player.reach(Vector3(5.62, 0.93, 9.03), true, 3.6)
 	after(0.7, func() -> void: sound.loop("telepon", Vector3.ZERO, false); sound.at("telepon_angkat", Vector3(5.62, 0.9, 9.0), -5.0); hold = "gagang")
+	after(0.85, func() -> void: sound.at("ketuk", player.global_position + Vector3.UP * 1.6, -10.0))
 	after(1.7, func() -> void: sound.at("telepon_suara", player.global_position + Vector3.UP * 1.6, -5.0, 1.0, 2.0))
 	var t := 2.0; for l in Words.PHONE: after(t, func() -> void: hud.tell(l, 2.9, true)); t += 3.1
 	after(9.2, func() -> void: sound.at("telepon_suara", player.global_position + Vector3.UP * 1.6, -7.0, 0.93, 2.0))

@@ -1,10 +1,9 @@
-STASIUN WARINGIN TUA  -  versi uji 0.1
+STASIUN WARINGIN TUA  -  versi uji VERSI
 
 Cara main
 1. Klik kanan berkas zip, pilih "Extract All", lalu buka foldernya. Jangan dijalankan dari dalam zip.
 2. Buka StasiunWaringinTua.exe. Berkas .pck harus tetap satu folder dengannya.
-3. Kalau muncul "Windows protected your PC": klik "More info" lalu "Run anyway".
-   Peringatan itu muncul karena game ini belum punya sertifikat penerbit.
+3. Berkas ini belum punya sertifikat penerbit. Periksa SHA-256 pada halaman rilis sebelum membuka game.
 
 Kontrol
 W A S D      jalan

@@ -16,9 +16,11 @@ var ball := SphereShape3D.new(); var line := PhysicsRayQueryParameters3D.create(
 var ground: Callable = Callable()
 var post: Array = []                          # a fixed place to film from: eye, target, lens
 var kick := 0.0
+var last_player := Vector3.ZERO
+var tracking := false
 var rock := Vector3.ZERO                      # the floor moves: sideways lean, height, turn
 
-func snap(at: Vector3, y: float) -> void: pivot = at + Vector3.UP * PIVOT; yaw = y; pitch = -0.05; room = 1.0; side = 1.0; owed = 0.0
+func snap(at: Vector3, y: float) -> void: tracking = false; pivot = at + Vector3.UP * PIVOT; yaw = y; pitch = -0.05; room = 1.0; side = 1.0; owed = 0.0; kick = 0.0; chosen = 1.0; choose_in = 0.0; aim_point = Vector3.ZERO
 func turn(d: Vector2) -> void: yaw = wrapf(yaw - d.x, -PI, PI); pitch = clampf(pitch - d.y, -0.62, 0.55)
 const LEAD := 1.36                            # always from behind, his face is never seen: this far the camera may be ahead of the hips
 var gone := 3.0; var owed := 0.0                               # what a quick swipe asked for beyond that; paid as he comes round
@@ -46,7 +48,7 @@ func peek(sh: Vector3, back: Vector3, got: float) -> float:      # a door that s
 	return got if hit.is_empty() else clampf(((hit.position as Vector3) - sh).dot(back.normalized()) / back.length() - 0.04, 0.08, got)
 func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 	clock += dt
-	if not post.is_empty(): global_position = post[0]; look_at(post[1] + Vector3(sin(clock * 0.7), sin(clock * 0.9 + 1.0), 0.0) * 0.012); rotate_object_local(Vector3.BACK, rock.x); global_position.y += rock.y; fov = post[2]; return
+	if not post.is_empty(): tracking = false; global_position = post[0]; look_at(post[1] + Vector3(sin(clock * 0.7), sin(clock * 0.9 + 1.0), 0.0) * 0.012); rotate_object_local(Vector3.BACK, rock.x); global_position.y += rock.y; fov = post[2]; return
 	aim_w = lerpf(aim_w, 1.0 if raised else 0.0, 1.0 - exp(-dt * 3.2)); var want := who.global_position + Vector3.UP * PIVOT; pivot = pivot.lerp(want, 1.0 - exp(-dt * 13.0))
 	var drift := Vector2(sin(clock * 0.53) * 0.0022 + sin(clock * 1.31 + 1.0) * 0.0012, sin(clock * 0.61 + 2.0) * 0.0020 + sin(clock * 1.47) * 0.0011) + Vector2(sin(clock * 5.34) * 0.0009, cos(clock * 10.68) * 0.0008) * moving
 	if kick > 0.0: drift += Vector2(sin(clock * 61.0), sin(clock * 47.0 + 1.0)) * kick; kick = maxf(kick - dt * 0.05, 0.0)
@@ -69,6 +71,19 @@ func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 	elif r >= room: room += minf((r - room) * (1.0 - exp(-dt * 3.0)), most)
 	else: room -= minf((room - r) * (1.0 - exp(-dt * 14.0)), most)
 	if room > now and inside_wall(sh + b.z * o.z * room): room = now      # only a wall in the lens is worth a sudden move
-	gone = o.z * room; var p := sh + b.z * o.z * room; p.y = maxf(p.y, 0.16 + (ground.call(p) if ground.is_valid() else 0.0)); global_transform = Transform3D(b * Basis(Vector3.BACK, rock.x), p + Vector3.UP * rock.y); fov = lerpf(42.0, 40.0, aim_w)
+	gone = o.z * room; var p := sh + b.z * o.z * room; p.y = maxf(p.y, 0.16 + (ground.call(p) if ground.is_valid() else 0.0))
+	# A shoulder cast can start inside a doorframe. Sweep from the last
+	# safe lens position too, and ease the change of shoulder near a wall.
+	if tracking and dt > 0.0 and global_position.distance_squared_to(p) < 1.0:
+		var previous := global_position - Vector3.UP * rock.y
+		var carried := previous + who.global_position - last_player
+		if b.z.dot(global_basis.z) > 0.9999:
+			p = carried.move_toward(p, 5.4 * dt)
+		if inside_wall(p, 0.11):
+			p = previous.lerp(p, clear(previous, p, 0.10))
+			if inside_wall(p, 0.10): p = previous if not inside_wall(previous) else pivot.lerp(p, clear(pivot, p))
+	tracking = true
+	last_player = who.global_position
+	global_transform = Transform3D(b * Basis(Vector3.BACK, rock.x), p + Vector3.UP * rock.y); fov = lerpf(42.0, 40.0, aim_w)
 	var fwd := -b.z; var start := p + fwd * maxf(o.z * room + 0.35, 0.6); var q := PhysicsRayQueryParameters3D.create(start, start + fwd * 30.0, 9); var hit := space.intersect_ray(q); aim_point = hit.position if hit else start + fwd * 30.0
 	focus = lerpf(focus, lerpf(o.z * room + 0.6, clampf(p.distance_to(aim_point), 2.5, 12.0), 0.35 + 0.65 * aim_w), 1.0 - exp(-dt * 4.0)); if attributes: var at: CameraAttributesPractical = attributes; at.dof_blur_far_distance = focus * 1.25 + 1.4; at.dof_blur_far_transition = focus * 3.4 + 2.0
