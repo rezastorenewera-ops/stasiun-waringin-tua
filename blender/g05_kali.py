@@ -46,14 +46,14 @@ bm=bmesh.new(); [rel(bm,[(x,y,0) for y in np.linspace(-12,BR,9)]) for x in(-.533
 for o in(-.5335,.5335): rel(bm,[(siding(s)[0]+o*math.cos(siding(s)[2]),siding(s)[1]+o*math.sin(siding(s)[2]),0) for s in np.arange(.6 if o>0 else .2,42,1.1)])
 bmesh.ops.recalc_face_normals(bm,faces=bm.faces); finish(bm,'rel_darat','rail',L_,smooth=None)
 # ---- the bridge
-rangka(G,L_,BR,END-BR,0,far=(54.,80.),light=True)
+CER=[(1,39.0,41.0),(-1,48.8,50.8)]      # the bays where one steps aside for a train
+rangka(G,L_,BR,END-BR,0,far=(54.,80.),light=True,gaps=CER)
 P=[]
 for y in np.arange(BR,END-1.2,2.05):
     for x in(-.40,-.13,.14,.41):
         if rng.random()<.10 and 32<y<54: continue
         e=rng.uniform(-.02,.03); P.append(((x-.125,y+e,-.012),(x+.125,y+2.0+e*2,.018+rng.uniform(0,.006))))
 many('papan_jembatan',L_,'sleeper',P,.004)
-CER=[(1,39.0,41.0),(-1,48.8,50.8)]      # the bays where one steps aside for a train
 for i,(s,a,b) in enumerate(CER):
     X=lambda u:s*u; lo=lambda u,v:(min(X(u),X(v)),max(X(u),X(v)))
     x0,x1=lo(1.2,2.72); many(f'ceruk_{i}',L_,'sleeper',[((x0,a+k*.255,-.04),(x1,a+k*.255+.235,.012)) for k in range(int((b-a)/.255))]+[((x0,a+.05,-.20),(x1,a+.15,-.05)),((x0,b-.15,-.20),(x1,b-.05,-.05))],.004)
@@ -94,7 +94,7 @@ for s in(-1,1):
 finish(bm,'gardu_atap','roof_sheet',L_,smooth=None); many('gardu_reng',L_,'wood_dark',[((x0-.40,y,HH-.02),(x1+.40,y+.06,HH+.06)) for y in(y0-.40,y0+.7,HY,y1-.7,y1+.34)],.004); rect('gardu_gewel',L_,'wood_dark',[((x0-.05,y0-.09,HH),(0,0,.62),(2*HA+.1,0,0),1,1)]) if False else None
 bm=bmesh.new()
 for y,s in((y0-.085,-1),(y1+.085,1)): v=[bm.verts.new(p) for p in((x0-.3,y,HH+.02),(x1+.3,y,HH+.02),(HX,y,HH+.58))]; bm.faces.new(v if s<0 else v[::-1])
-finish(bm,'gardu_gewel','wood_dark',L_,smooth=None); sign('sign_gardu',.62,.206,tr(x0-.13,HY+.02,2.26,0,0,-90),.006,L_); sign('sign_kali',.92,.342,tr(2.62,26.9,1.62,0,0,0),.008,L_); many('tiang_kali',L_,'rust',[((2.24,26.93,0),(2.29,26.98,1.80)),((2.95,26.93,0),(3.00,26.98,1.80))],.004)
+finish(bm,'gardu_gewel','wood_dark',L_,smooth=None); sign('sign_gardu',.62,.206,tr(x0-.13,HY+.02,2.26,0,0,-90),.006,L_); sign('sign_kali',.92,.342,tr(2.62,26.9,1.62,0,0,0),.008,L_); wall(2.14,26.90,0,3.10,26.98,2.); many('tiang_kali',L_,'rust',[((2.24,26.93,0),(2.29,26.98,1.80)),((2.95,26.93,0),(3.00,26.98,1.80))],.004)
 z='gardu'; many('meja_gardu',z,'wood_bench',[((x1-.62,HY-.55,.74),(x1-.03,HY+.75,.785)),((x1-.60,HY-.53,0),(x1-.55,HY-.48,.74)),((x1-.60,HY+.68,0),(x1-.55,HY+.73,.74)),((x1-.10,HY-.53,0),(x1-.05,HY-.48,.74)),((x1-.10,HY+.68,0),(x1-.05,HY+.73,.74)),((x1-.60,HY-.53,.60),(x1-.55,HY+.73,.74))],.004); wall(x1-.62,HY-.55,0,x1,HY+.75,.78)
 many('dipan',z,'wood_dark',[((x0+.10,y1-.72,.34),(x1-.05,y1-.04,.40)),((x0+.10,y1-.72,0),(x0+.16,y1-.66,.34)),((x1-.12,y1-.72,0),(x1-.06,y1-.66,.34))],.005); many('tikar',z,'carriage_cream',[((x0+.16,y1-.68,.40),(x1-.12,y1-.08,.425))],.01); wall(x0+.10,y1-.72,0,x1,y1,.42)
 many('kursi_gardu',z,'wood_bench',[((x1-1.12,HY-.12,.43),(x1-.72,HY+.28,.46)),((x1-1.12,HY-.12,0),(x1-1.08,HY-.08,.92)),((x1-1.12,HY+.24,0),(x1-1.08,HY+.28,.92)),((x1-.76,HY-.12,0),(x1-.72,HY-.08,.43)),((x1-.76,HY+.24,0),(x1-.72,HY+.28,.43)),((x1-1.115,HY-.08,.70),(x1-1.085,HY+.24,.88))],.004); wall(x1-1.12,HY-.12,0,x1-.72,HY+.28,.6)

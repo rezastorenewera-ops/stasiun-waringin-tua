@@ -10,15 +10,20 @@ Versi baru dipasang menimpa versi lama; pengaturan dan simpanan tetap ada.
 
 Butuh Android 7 ke atas, prosesor 64-bit (arm64), OpenGL ES 3.0.
 
-Baru di versi 0.5
-  - Badannya sekarang benar-benar memutar: kepala dulu, lalu dada, lalu kaki
-    melangkah. Mulai dan berhenti jalan juga pakai langkah.
-  - Gerbong kereta lebih lebar.
-  - Penumpangnya punya muka: melirik, berkedip, bernapas, ikut bergoyang.
-  - Tepi dunia yang kelihatan bolong sudah ditutup.
-  - Ceritanya dijelaskan: halaman pembuka, ringkasan tiap bab, alasan di setiap
-    tujuan, dan "Catatan" di menu jeda. Bahasanya juga jadi santai.
-  - Gambarnya lebih ringan, terutama di Bab 3.
+Baru di versi 0.6
+  - Tidak nyangkut lagi di lembar seng dekat awal, atau di benda pendek lain.
+    Seng itu sekarang bisa diinjak dan bunyinya juga bunyi seng.
+  - Berputar pakai kaki: layar digeser, kepala dan dada menoleh dulu, sebentar
+    kemudian kakinya melangkah memutar, pinggulnya mengikuti. Geseran cepat
+    tidak ada yang hilang.
+  - Balok yang roboh, kursi, dan rak tidak bisa ditembus lagi. Di jembatan Bab 3
+    tiang rangka tidak lagi menembus badanmu di tempat berlindung.
+  - Kamera tidak tertinggal di balik dinding saat berputar di ruang sempit.
+  - Menutup Catatan atau kertas tidak lagi ikut menekan tombol di bawahnya.
+    Dulu bisa langsung keluar dari game.
+  - Ketukan senter tidak hilang saat lengannya masih turun.
+  - Saat jeda atau membaca, semuanya benar-benar berhenti.
+  - Tombol Kembali HP menutup kertas yang sedang dibaca.
 
 Isi: cerita lengkap sampai tamat
   Bab 1  Kereta Terakhir     stasiun

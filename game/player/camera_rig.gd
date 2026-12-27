@@ -12,7 +12,7 @@ var side := 1.0
 var clock := 0.0
 var focus := 3.0
 var aim_point := Vector3.ZERO
-var ball := SphereShape3D.new()
+var ball := SphereShape3D.new(); var line := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ONE, 1)
 var ground: Callable = Callable()
 var post: Array = []                          # a fixed place to film from: eye, target, lens
 var kick := 0.0
@@ -21,10 +21,11 @@ var rock := Vector3.ZERO                      # the floor moves: sideways lean, 
 func snap(at: Vector3, y: float) -> void: pivot = at + Vector3.UP * PIVOT; yaw = y; pitch = -0.05; room = 1.0; side = 1.0; owed = 0.0
 func turn(d: Vector2) -> void: yaw = wrapf(yaw - d.x, -PI, PI); pitch = clampf(pitch - d.y, -0.62, 0.55)
 const LEAD := 1.36                            # always from behind, his face is never seen: this far the camera may be ahead of the hips
-var owed := 0.0                               # what a quick swipe asked for beyond that; paid as he comes round
-func follow(d: Vector2, hips: float) -> void:
+var gone := 3.0; var owed := 0.0                               # what a quick swipe asked for beyond that; paid as he comes round
+func follow(d: Vector2, hips: float, busy := false) -> void:
+	var lead := 1.05 if busy else lerpf(0.80, LEAD, smoothstep(0.6, 2.0, gone))      # the nearer the camera, the more of his cheek it would see
 	turn(Vector2(0.0, d.y)); var ask := -d.x; if owed * ask < 0.0: owed = 0.0      # changed his mind
-	var now := angle_difference(hips, yaw) + ask + owed; var to := clampf(now, -LEAD, LEAD); owed = clampf(now - to, -1.6, 1.6); yaw = wrapf(hips + to, -PI, PI)
+	var now := angle_difference(hips, yaw) + ask + owed; var to := clampf(now, -lead, lead); owed = clampf(now - to, -1.6, 1.6); yaw = wrapf(hips + to, -PI, PI)
 func clear(from: Vector3, to: Vector3, r := 0.14) -> float:
 	if ball.radius != r: ball.radius = r
 	ask.shape = ball; ask.transform.origin = from; ask.motion = to - from; ask.collision_mask = 25; return space.cast_motion(ask)[0]
@@ -40,6 +41,9 @@ func reach(p: Vector3, b: Basis, o: Vector3, f: float, r := 0.14) -> float:
 			if d <= got: break
 			if clear(p, p + out + b.z * o.z * d, r) > 0.999: return d
 	return got
+func peek(sh: Vector3, back: Vector3, got: float) -> float:      # a door that swings between them starts inside the ball and is not noticed by it: a plain line of sight is
+	line.from = pivot; line.to = sh + back * got; var hit := space.intersect_ray(line)
+	return got if hit.is_empty() else clampf(((hit.position as Vector3) - sh).dot(back.normalized()) / back.length() - 0.04, 0.08, got)
 func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 	clock += dt
 	if not post.is_empty(): global_position = post[0]; look_at(post[1] + Vector3(sin(clock * 0.7), sin(clock * 0.9 + 1.0), 0.0) * 0.012); rotate_object_local(Vector3.BACK, rock.x); global_position.y += rock.y; fov = post[2]; return
@@ -58,11 +62,13 @@ func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 		var score := got * (0.60 + 0.40 * f)
 		if score > best + 0.02: best = score; pick = f
 	chosen = pick; side = move_toward(side, lerpf(side, pick, 1.0 - exp(-dt * 7.0)), dt * 2.4) if dt > 0.0 else pick
-	var out := b.x * o.x * side + Vector3.UP * o.y; var sh := pivot + out * clear(pivot, pivot + out); var now := reach(pivot, b, o, side); var r := minf(now, minf(reach(pivot + soon, b, o, side), reach(pivot + soon * 2.0, b, o, side))) if going else now; var most := dt * (6.0 if room > now and inside_wall(sh + b.z * o.z * room, 0.26) else 4.2) / o.z
+	var out := b.x * o.x * side + Vector3.UP * o.y; var sh := pivot + out * clear(pivot, pivot + out); var now := peek(sh, b.z * o.z, reach(pivot, b, o, side)); var r := minf(now, minf(reach(pivot + soon, b, o, side), reach(pivot + soon * 2.0, b, o, side))) if going else now; var most := dt * (6.0 if room > now and inside_wall(sh + b.z * o.z * room, 0.26) else 4.2) / o.z
+	var shut := false; if room > now and dt > 0.0: line.from = pivot; line.to = sh + b.z * o.z * room; shut = not space.intersect_ray(line).is_empty()      # a wall between him and the lens: come in quickly
 	if dt <= 0.0: room = now
+	elif shut: room = maxf(room - minf((room - now) * (1.0 - exp(-dt * 30.0)) + dt * 1.0, dt * 16.0 / o.z), now)
 	elif r >= room: room += minf((r - room) * (1.0 - exp(-dt * 3.0)), most)
 	else: room -= minf((room - r) * (1.0 - exp(-dt * 14.0)), most)
 	if room > now and inside_wall(sh + b.z * o.z * room): room = now      # only a wall in the lens is worth a sudden move
-	var p := sh + b.z * o.z * room; p.y = maxf(p.y, 0.16 + (ground.call(p) if ground.is_valid() else 0.0)); global_transform = Transform3D(b * Basis(Vector3.BACK, rock.x), p + Vector3.UP * rock.y); fov = lerpf(42.0, 40.0, aim_w)
+	gone = o.z * room; var p := sh + b.z * o.z * room; p.y = maxf(p.y, 0.16 + (ground.call(p) if ground.is_valid() else 0.0)); global_transform = Transform3D(b * Basis(Vector3.BACK, rock.x), p + Vector3.UP * rock.y); fov = lerpf(42.0, 40.0, aim_w)
 	var fwd := -b.z; var start := p + fwd * maxf(o.z * room + 0.35, 0.6); var q := PhysicsRayQueryParameters3D.create(start, start + fwd * 30.0, 9); var hit := space.intersect_ray(q); aim_point = hit.position if hit else start + fwd * 30.0
 	focus = lerpf(focus, lerpf(o.z * room + 0.6, clampf(p.distance_to(aim_point), 2.5, 12.0), 0.35 + 0.65 * aim_w), 1.0 - exp(-dt * 4.0)); if attributes: var at: CameraAttributesPractical = attributes; at.dof_blur_far_distance = focus * 1.25 + 1.4; at.dof_blur_far_transition = focus * 3.4 + 2.0

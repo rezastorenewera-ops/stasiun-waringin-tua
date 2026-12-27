@@ -53,7 +53,7 @@ func replay(dt: float) -> void:
 	elif shot < 99:
 		shot = 99; hud.rec(false, ""); hud.fade = 1.0; hud.veil(1.0, 0.01); sound.loop("pita", null, false); sound.flat("padam", -12.0); after(1.8, func() -> void: hud.card("Peronnya kosong.\nKali ini nggak ada siapa-siapa di belakangmu.", 5.0, true)); after(8.0, func() -> void: pages(Told.AFTER, the_end))
 func the_end() -> void:
-	hud.touch.visible = false; locked = true; player.control = false; hud.credits(Words.END); forget(); Settings.remember("tamat", true); game.pointer(true); finished.emit()
+	locked = true; player.control = false; hud.credits(Words.END); forget(); Settings.remember("tamat", true); game.pointer(true); finished.emit()
 func lay_prints() -> void:      # two dozen people, from the train to the gate
 	var rng := RandomNumberGenerator.new(); rng.seed = 62; var all: Array = []
 	for i in 24:

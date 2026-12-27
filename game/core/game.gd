@@ -42,8 +42,7 @@ func go(n: int, carry := {}, resume := false) -> void: arriving = {"carry": carr
 func home() -> void: arriving = {}; get_tree().change_scene_to_file.call_deferred(SCENES[1])
 func arrive() -> void:      # the next chapter begins behind the black picture
 	var a := arriving; arriving = {}; state = PLAY; player.control = true; if auto == null: pointer(false)
-	hud.touch.visible = Settings.touch
-	if a.get("resume", false): hud.veil(0.0, 2.0); chapter.resume()
+	hud.awake = true; if a.get("resume", false) and chapter.resume(): hud.veil(0.0, 2.0)
 	else: chapter.carried = a.get("carry", {}); chapter.begin()
 	frame(0.0)
 func leave() -> void: Settings.write(); Settings.remember("film_dibuka", false); get_tree().quit()
@@ -58,12 +57,17 @@ func retune(what: String) -> void:      # only what the setting touches, so a sl
 # ---- the game reopens itself for another renderer: put everything back where it was
 func note_down() -> void:
 	if state == TITLE: return
-	var c := ConfigFile.new(); for k in STAY: c.set_value("main", k[0] + "." + k[1], get(k[0]).get(k[1]) if k[0] != "game" else get(k[1]))
+	var c := ConfigFile.new(); if chapter: c.set_value("main", "lanjut", true); c.save(KEEP); return      # the last checkpoint knows everything
+	for k in STAY: c.set_value("main", k[0] + "." + k[1], get(k[0]).get(k[1]) if k[0] != "game" else get(k[1]))
 	c.save(KEEP)
 const STAY := [["player", "position"], ["player", "yaw"], ["player", "torch_up"], ["player", "lit"], ["cam", "yaw"], ["cam", "pitch"], ["station", "time"], ["station", "door_t"], ["station", "door_level"], ["master", "visible"], ["master", "seen"], ["game", "told"], ["game", "lost"]]
 func take_up() -> void:
 	var c := ConfigFile.new(); if c.load(KEEP) != OK: return
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(KEEP)); for k in STAY: (get(k[0]) if k[0] != "game" else self).set(k[1], c.get_value("main", k[0] + "." + k[1]))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KEEP))
+	if c.has_section_key("main", "lanjut"):
+		if chapter and Story.saved(Settings.testing()) > 0: carry_on()
+		return
+	for k in STAY: (get(k[0]) if k[0] != "game" else self).set(k[1], c.get_value("main", k[0] + "." + k[1]))
 	var y: float = cam.yaw; var t: float = cam.pitch; player.rotation.y = player.yaw; cam.snap(player.global_position, y); cam.pitch = t; if player.torch_up: player.arm = 1.0; player.settle = 1.0; player.power = 1.0; player.lit = true; cam.aim_w = 1.0
 	begin(); hud.fade = 0.0; hud.fade_to = 0.0; frame(0.0); pause(true)
 func begin() -> void:
@@ -73,14 +77,18 @@ func begin() -> void:
 var carrying := false
 func carry_on() -> void:
 	var n := Story.saved(Settings.testing()); if n != part and n > 0: go(n, {}, true); return
-	carrying = true; begin(); chapter.resume(); frame(0.0)
+	carrying = true; begin(); if not chapter.resume(): chapter.begin()      # a damaged file: the chapter starts over instead of a night without a story
+	frame(0.0)
 func pause(on: bool) -> void: state = PAUSED if on else PLAY; hud.pause(on); pointer(on); if not on: Settings.write()
 func pointer(on: bool) -> void: if not Settings.touch: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
 func back() -> void:
 	if hud.notebook.visible: hud.close_journal()
 	elif hud.settings.visible: hud.settings.step_back()
 	elif hud.chooser.visible: hud.choose(false)
+	elif hud.last.visible: home()
+	elif state == PLAY and chapter and chapter.reading: chapter.close()
 	elif state in [PLAY, PAUSED]: pause(state == PLAY)
+	elif state == TITLE: leave()
 func tapped(what: String) -> void:      # a button on the glass
 	if state != PLAY: return
 	match what:
@@ -112,7 +120,9 @@ func _process(dt: float) -> void:
 	else: player.wish = Vector2.ZERO
 	if state in [TITLE, COMING] and Settings.lite() and warm < warm_at().size() * 2: warm_up(dt); return
 	if state == COMING: arrive(); return
-	frame(0.0 if state == PAUSED or (chapter and chapter.reading) else dt); hud.tick(dt, player.arm if state == PLAY else 0.0)
+	if state == PAUSED or (chapter and chapter.reading): look = Vector2.ZERO      # nothing at all moves, not even a camera that was still on its way
+	else: frame(dt)
+	hud.quiet = chapter != null and chapter.film >= 0.0; hud.tick(dt, player.arm if state == PLAY else 0.0)
 # behind the black title the camera visits every kind of surface once with the flashlight on, so that no shader is compiled in the middle of play
 const WARM := [[Vector3(7.4, 1.5, 4.0), 0.0], [Vector3(5.2, 1.5, 11.0), 0.6], [Vector3(1.2, 1.5, -15.4), -0.7], [Vector3(-7.9, 1.8, -3.0), 0.0], [Vector3(0.6, 1.5, 7.0), 0.0], [Vector3(-1.4, 1.5, 2.0), 1.4], [Vector3(0.6, 1.5, -3.4), 0.0], [Vector3(2.0, 1.5, -12.0), 3.0], [Vector3(0.6, 1.5, 6.0), 3.1]]
 func warm_at() -> Array: return WARM if part == 1 else chapter.WARM_AT
@@ -121,8 +131,10 @@ func warm_up(dt: float) -> void:
 	player.lit = true; frame(dt); var w: Array = warm_at()[warm / 2]; cam.global_transform = Transform3D(Basis(Vector3.UP, w[1]), w[0]); station.tick(0.0, cam, player); warm += 1
 	if warm >= warm_at().size() * 2: player.lit = false; player.power = 0.0; player.light_up(0.0); cam.snap(player.global_position, player.yaw)
 func frame(dt: float) -> void:      # everything that happens between two pictures
-	cam.follow(look, player.yaw); look = Vector2.ZERO
+	if chapter and (chapter.reading or not chapter.leaves.is_empty()): look = Vector2.ZERO      # a paper in front of his eyes
+	cam.follow(look, player.yaw, not is_nan(player.face_to)); look = Vector2.ZERO
 	player.cam_yaw = cam.yaw; player.cam_pitch = cam.pitch; player.aim_at = cam.aim_point if cam.aim_point != Vector3.ZERO else player.global_position + Vector3(0, 1.3, -8)
+	var ahead: Vector3 = -cam.global_basis.z; player.aim_at += ahead * maxf(2.0 - (player.aim_at - player.global_position - Vector3.UP * 1.3).dot(ahead), 0.0)      # up against a wall the point lies beside him: he looks past it, not back at it
 	player.tick(dt); cam.tick(dt, player, player.torch_up, player.walk); if state != PAUSED and dt > 0.0:
 		if chapter == null: story(dt)
 		elif state == PLAY: chapter.tick(dt)

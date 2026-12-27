@@ -21,6 +21,17 @@ func go() -> void:
 	print("SELESAI"); get_tree().quit()
 const BOX := {1: [-9.2, 8.4, -20.0, 15.0], 2: [-1.7, 1.7, -58.0, 0.4], 3: [-4.0, 8.4, -57.0, 6.8], 4: [-9.2, 8.4, -20.0, 15.0], 5: [-1.7, 1.7, -58.0, 0.4]}
 func walkable(at: Vector3) -> bool: p.global_position = at; return not p.test_move(p.global_transform, Vector3.ZERO, null, 0.001)
+func joined(from: Vector3, seen: Dictionary, start: Vector3, step: float) -> bool:      # a nook the coarse grid has missed: small steps lead out of it to a known place
+	var keep: Vector3 = p.global_position; var been := {Vector2i.ZERO: true}; var todo := [Vector2i.ZERO]; var good := false; var h := 0.08
+	while not todo.is_empty() and not good:
+		var q: Vector2i = todo.pop_front(); var at := from + Vector3(q.x * h, 0, q.y * h); at.y = s.height(at)
+		var cell := Vector2i(roundi((at.x - start.x) / step), roundi((at.z - start.z) / step)); var c0 := start + Vector3(cell.x * step, 0, cell.y * step); c0.y = at.y
+		p.global_position = at; if seen.has(cell) and not p.test_move(p.global_transform, c0 - at, null, 0.001): good = true
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var m: Vector2i = q + d; if been.has(m) or absi(m.x) > 14 or absi(m.y) > 14: continue
+			p.global_position = at; if p.test_move(p.global_transform, Vector3(d.x * h, 0, d.y * h), null, 0.001): continue
+			been[m] = true; todo.append(m)
+	p.global_position = keep; return good
 func sweep(part: int, of: int) -> void:
 	for n in s.doors: s.set_open(n, 1.0)
 	await get_tree().physics_frame; await get_tree().physics_frame
@@ -35,7 +46,7 @@ func sweep(part: int, of: int) -> void:
 			to.y = s.height(to); if not walkable(to): continue
 			p.global_position = at; if p.test_move(p.global_transform, to - at, null, 0.001): continue
 			seen[m] = true; todo.append(m)
-	var held := {}; var slow := {}; var n := 0; var out := 0
+	var held := {}; var lost := {}; var n := 0; var out := 0
 	for i in range(part, spots.size(), of):
 		for k in 8:
 			var at: Vector3 = spots[i]; var yaw := k * PI / 4; var go_ := Vector3(-sin(yaw), 0, -cos(yaw)); p.global_position = at; if not p.test_move(p.global_transform, go_ * 0.6, null, 0.001): continue      # nothing in this direction
@@ -43,15 +54,17 @@ func sweep(part: int, of: int) -> void:
 			for j in 24: p.wish = Vector2(0, 1); p.tick(DT)
 			var there: Vector3 = p.global_position; var deep: bool = p.test_move(p.global_transform, Vector3.ZERO, null, 0.001)
 			if absf(there.y - s.height(there)) > 0.12 or not is_finite(there.x): out += 1
+			var cell := Vector2i(roundi((there.x - start.x) / step), roundi((there.z - start.z) / step)); var known := false      # through a wall?
+			for u in [-1, 0, 1]: for v in [-1, 0, 1]: known = known or seen.has(cell + Vector2i(u, v))
+			if not known and not joined(there, seen, start, step): lost["%.1f,%.1f" % [there.x, there.z]] = [at, there]
 			# back the way he came, with the stick alone
 			for j in 45: p.wish = Vector2(0, -1); p.tick(DT)
 			var best: float = p.global_position.distance_to(there)
 			for m in ([] if best > 0.60 else range(1, 8)):      # a narrow place: is there any way at all?
 				p.global_position = there; p.walk = 0.0; p.pace = 0.0; p.cam_yaw = yaw + m * PI / 4; for j in 40: p.wish = Vector2(0, 1); p.tick(DT)
 				best = maxf(best, p.global_position.distance_to(there)); if best > 0.60: break
-			if best < 0.40 and held.size() < 3:
-				p.global_position = there; p.walk = 0.0; p.pace = 0.0; p.cam_yaw = yaw + PI
-				for j in 12: p.wish = Vector2(0, 1); p.tick(DT); print("   dari %.2v ke %.2v: %.3v walk %.2f pace %.2f free %.2f path %.2f yaw %.2f dodge %.2f" % [at, there, p.global_position, p.walk, p.pace, p.free, p.path, p.yaw, p.dodge])
 			if best < 0.40: held["%.1f,%.1f" % [there.x, there.z]] = [there, rad_to_deg(yaw), best, deep]
-	print("%d tempat, %d kali menabrak, tidak bisa lepas: %d, melayang: %d" % [spots.size(), n, held.size(), out])
+	var rim := spots.filter(func(q: Vector3) -> bool: return q.x < b[0] + 0.35 or q.x > b[1] - 0.35 or q.z < b[2] + 0.35 or q.z > b[3] - 0.35).size()
+	print("%d tempat, %d kali menabrak, tidak bisa lepas: %d, melayang: %d, tembus dinding: %d, tepi dunia terbuka: %d" % [spots.size(), n, held.size(), out, lost.size(), rim])
+	for k in lost.keys().slice(0, 6): print("  tembus dari %.2v ke %.2v" % lost[k])
 	for k in held: print("  macet di %.2v arah %.0f, paling jauh cuma %.2f m%s" % [held[k][0], held[k][1], held[k][2], " (terjepit)" if held[k][3] else ""])

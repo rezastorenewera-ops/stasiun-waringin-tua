@@ -73,12 +73,15 @@ func _ready() -> void:
 const Feet = preload("res://player/feet.gd"); var feet: Feet = null; var spin := 0.0; var lean := 0.0      # boots that stay put; how fast the body turns, and how far it leans into it
 
 # ---- the flashlight
+var torch_soon := 0.0                    # asked for while the arm was still on its way down: it comes up as soon as it can
 func toggle_torch() -> void:
 	if raise_t >= 0.0: return
+	torch_soon = 0.0
 	if torch_up:
 		torch_up = false
 		if lit: lit = false; switched.emit(false)
 	elif arm < 0.25: torch_up = true; raise_t = 0.0; settle = 0.0
+	else: torch_soon = 1.0
 func fail(curve: Array) -> void: cell_curve = curve; cell_t = curve[0][0]
 func battery(dt: float) -> void:
 	if shake_t >= 0.0:
@@ -148,6 +151,8 @@ func tick(dt: float) -> void:
 			var a := fposmod(s[0] - old, 1.0); var b := fposmod(phase - old, 1.0)
 			if (not backwards and a > 0.0 and a <= b) or (backwards and fposmod(old - s[0], 1.0) <= fposmod(old - phase, 1.0) and old != phase): stepped.emit(s[1], ease_w(walk) * (1.12 if brisk else 1.0))
 	# arm
+	if torch_soon > 0.0:
+		torch_soon -= dt; if arm < 0.25 and not torch_up and control: toggle_torch()
 	if raise_t >= 0.0:
 		raise_t += dt * RAISE_RATE; arm = minf(arm + dt * 4.0, 1.0)
 		if raise_t >= PRESS and not lit: lit = true; switched.emit(true)
