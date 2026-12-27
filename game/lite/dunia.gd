@@ -5,6 +5,7 @@ signal lamp_dipped(which: String, amount: float)
 const Curves = preload("res://core/curves.gd")
 const FAR := 24.0                 # reach of the flashlight's shadow map, as in torch.gdshaderinc
 @export var ground: Array = []    # [x0, y0, x1, y1, height at x0, height at x1] in the model's axes (y = -z); the first that fits counts
+@export var sheets: Array = []    # loose iron he walks over: [x, y, angle, half length, half width, and the plane it lies in: a x + b y + c], the same axes
 @export var lamps_at: Dictionary = {}; @export var places: Dictionary = {}; @export var doors: Dictionary = {}
 @onready var pane: SubViewport = $TorchMap
 @onready var eye: Camera3D = $TorchMap/TorchEye
@@ -37,7 +38,12 @@ func carry(skel: Skeleton3D) -> void:      # where every bone has taken its part
 	var im := Image.create_from_data(n, 3, false, Image.FORMAT_RGBAF, bone_data.to_byte_array())
 	if bones == null: bones = ImageTexture.create_from_image(im)
 	else: bones.update(im)
+func on_sheet(p: Vector3, more := 0.0) -> float:      # height of the iron under a point, 0 beside it
+	for s in sheets:
+		var d := Vector2(p.x - s[0], -p.z - s[1]).rotated(-s[2]); if absf(d.x) < s[3] + more and absf(d.y) < s[4] + more and absf(p.y) < 0.4: return maxf(s[5] * p.x - s[6] * p.z + s[7], 0.012)
+	return 0.0
 func height(p: Vector3) -> float:
+	if not sheets.is_empty(): var up := on_sheet(p); if up > 0.0: return up
 	for g in ground: if p.x >= g[0] and p.x <= g[2] and -p.z >= g[1] and -p.z <= g[3]: return lerpf(g[4], g[5], (p.x - g[0]) / maxf(g[2] - g[0], 0.01))
 	return 0.0
 func breathe(f: Array, p: Vector3, dt: float) -> void:      # change over to the light of the room somebody has walked into

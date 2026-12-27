@@ -119,7 +119,7 @@ func _init() -> void:
 		var c := CollisionShape3D.new(); var cx := ConvexPolygonShape3D.new(); cx.points = pts; c.shape = cx; own(c, body, String(h.name).replace(".", "p") + "_c")
 	# what only feet stop at, never the camera or the light
 	var edge: StaticBody3D = solid.call(root3, "Edge", C.edge); edge.collision_layer = 4; for n in C.bars: var bar: StaticBody3D = solid.call(root3, "Bar_" + n, C.bars[n]); bar.collision_layer = 4
-	root3.set("ground", C.height); root3.set("lamps_at", C.lamps); root3.set("doors", C.props.keys().filter(func(n: String) -> bool: return C.props[n].has("open")).reduce(func(d: Dictionary, n: String) -> Dictionary: d[n] = Vector2(C.props[n].rz, C.props[n].open); return d, {})); var st_boxes := {}; for z in ["peron", "hall", "wing", "shed", "car", "rel"]: st_boxes[z] = place(z, z, 0.0)
+	root3.set("ground", C.height); root3.set("sheets", C.lembar); root3.set("lamps_at", C.lamps); root3.set("doors", C.props.keys().filter(func(n: String) -> bool: return C.props[n].has("open")).reduce(func(d: Dictionary, n: String) -> Dictionary: d[n] = Vector2(C.props[n].rz, C.props[n].open); return d, {})); var st_boxes := {}; for z in ["peron", "hall", "wing", "shed", "car", "rel"]: st_boxes[z] = place(z, z, 0.0)
 	root3.set("places", st_boxes)
 	for h in C.hides: var lo := Vector3(h[0], h[2], -h[4]); var hi := Vector3(h[3], h[5], -h[1]); var bo := BoxOccluder3D.new(); bo.size = (hi - lo - Vector3(0.02, 0.02, 0.02)).max(Vector3.ONE * 0.02); var oc := OccluderInstance3D.new(); oc.occluder = bo; oc.position = (lo + hi) * 0.5; own(oc, st, "Hides%d" % st.get_child_count())
 	save(root3, "res://lite/station.tscn"); save(player, "res://lite/player.tscn"); save(master, "res://lite/master.tscn")

@@ -45,7 +45,7 @@ _surfaces = [{
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_3dxkp"]
 radius = 0.27
-height = 1.7
+height = 1.97
 
 [node name="Player" type="CharacterBody3D" unique_id=444514647]
 collision_layer = 2
@@ -928,5 +928,5 @@ omni_attenuation = 1.6
 libraries/ = ExtResource("29_vgvch")
 
 [node name="Body" type="CollisionShape3D" parent="." unique_id=1071993707]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.735, 0)
 shape = SubResource("CapsuleShape3D_3dxkp")

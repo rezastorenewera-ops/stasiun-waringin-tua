@@ -18,8 +18,13 @@ var post: Array = []                          # a fixed place to film from: eye,
 var kick := 0.0
 var rock := Vector3.ZERO                      # the floor moves: sideways lean, height, turn
 
-func snap(at: Vector3, y: float) -> void: pivot = at + Vector3.UP * PIVOT; yaw = y; pitch = -0.05; room = 1.0; side = 1.0
+func snap(at: Vector3, y: float) -> void: pivot = at + Vector3.UP * PIVOT; yaw = y; pitch = -0.05; room = 1.0; side = 1.0; owed = 0.0
 func turn(d: Vector2) -> void: yaw = wrapf(yaw - d.x, -PI, PI); pitch = clampf(pitch - d.y, -0.62, 0.55)
+const LEAD := 1.36                            # always from behind, his face is never seen: this far the camera may be ahead of the hips
+var owed := 0.0                               # what a quick swipe asked for beyond that; paid as he comes round
+func follow(d: Vector2, hips: float) -> void:
+	turn(Vector2(0.0, d.y)); var ask := -d.x; if owed * ask < 0.0: owed = 0.0      # changed his mind
+	var now := angle_difference(hips, yaw) + ask + owed; var to := clampf(now, -LEAD, LEAD); owed = clampf(now - to, -1.6, 1.6); yaw = wrapf(hips + to, -PI, PI)
 func clear(from: Vector3, to: Vector3, r := 0.14) -> float:
 	if ball.radius != r: ball.radius = r
 	ask.shape = ball; ask.transform.origin = from; ask.motion = to - from; ask.collision_mask = 25; return space.cast_motion(ask)[0]

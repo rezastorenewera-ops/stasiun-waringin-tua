@@ -124,7 +124,8 @@ func _init() -> void:
 	ResourceSaver.save(lib, "res://assets/clips.res", ResourceSaver.FLAG_COMPRESS); lib.take_over_path("res://assets/clips.res"); var ap: AnimationPlayer = own(AnimationPlayer.new(), player, "AnimationPlayer"); ap.add_animation_library("", lib)
 	var folds := {}; for c in J.clips: folds[c] = Vector2i(int(J.clips[c].vat[0]), int(J.clips[c].vat[1]))
 	player.set("folds", folds); player.set("walk_speed", J.walk_speed); player.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING; player.collision_layer = 2; player.collision_mask = 1
-	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = 0.27; cap.height = 1.7; cs.shape = cap; cs.position.y = 0.87; own(cs, player, "Body")
+	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = 0.27; cap.height = 1.97; cs.shape = cap; cs.position.y = 0.735;      # its round end lies below the floor: whatever stands on the floor meets an upright side and cannot get under him
+	own(cs, player, "Body")
 	top = root3
 	# ---- lights
 	var L := own(Node3D.new(), root3, "Lights")

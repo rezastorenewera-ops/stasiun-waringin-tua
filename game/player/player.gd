@@ -27,7 +27,7 @@ var yaw := 0.0
 var walk := 0.0                         # how much of the walk is in the legs
 var phase := START_PHASE
 var backwards := false
-var turning := false
+var turning := false                    # the feet are stepping round
 var arm := 0.0                          # how far the flashlight arm is up
 var torch_up := false                   # wanted
 var raise_t := -1.0                     # running through the raise clip, else -1
@@ -107,32 +107,41 @@ func beam_from() -> Vector3: return lens().origin
 func beam_dir() -> Vector3: return -lens().basis.z.normalized()
 
 # ---- walking
+var pace := 0.0                          # how fast he means to go; walk is what comes of it
+var free := 1.0                          # the share of the way that nothing stands in
+var path := 0.0                          # the direction his way takes: it bends after the stick, it does not jump
+var itch := 0.0                          # standing: the longer and the further the camera has turned away, the sooner the feet follow
 func tick(dt: float) -> void:
-	clock += dt; var push := Vector2(0, 0.95) if stroll else wish.limit_length(1.0) if control else Vector2.ZERO; var going := push.length() > 0.05; var rate := 1.28 if brisk else 1.0; var want := 0.0; var face := yaw; var raised := torch_up
+	clock += dt; var push := Vector2(0, 0.95) if stroll else wish.limit_length(1.0) if control else Vector2.ZERO; var going := push.length() > 0.05; var rate := 1.28 if brisk else 1.0; var want := 0.0; var face := yaw
+	var off := angle_difference(yaw, cam_yaw); var late := smoothstep(0.85, 1.35, absf(off)); var hurry := 0.0
 	if going:
-		var go_yaw := cam_yaw + atan2(-push.x, push.y); var d := angle_difference(cam_yaw, go_yaw)
-		if true:      # chest and light stay with the camera, which stays behind him; the hips turn towards the path, or walk it backwards
-			backwards = absf(d) > deg_to_rad(80.0 if backwards else 100.0); var leg := angle_difference(0.0, d + PI) if backwards else d; face = cam_yaw + clampf(leg, -0.95, 0.95)
-		want = clampf(cos(angle_difference(yaw, face)), 0.25, 1.0) * clampf(push.length() * 1.15, 0.45, 1.0) * (0.86 if backwards else 1.0); turning = false
+		var go_yaw := cam_yaw + atan2(-push.x, push.y); if walk < 0.06: path = go_yaw
+		var bend := angle_difference(path, go_yaw); path = wrapf(path + clampf(bend * (1.0 - exp(-dt * 10.0)), -dt * 6.5, dt * 6.5), -PI, PI)
+		# chest and light stay with the camera, which stays behind him; the hips turn towards the path, or walk it backwards
+		var d := angle_difference(cam_yaw, path); backwards = absf(d) > deg_to_rad(80.0 if backwards else 100.0); var leg := angle_difference(0.0, d + PI) if backwards else d; face = cam_yaw + clampf(leg, -0.95, 0.95)
+		want = clampf(cos(angle_difference(yaw, face)), 0.25, 1.0) * clampf(push.length() * 1.15, 0.45, 1.0) * (0.86 if backwards else 1.0) * clampf(1.25 - absf(bend) * 0.55, 0.12, 1.0); turning = false; itch = 0.0
+		var most := 3.0 + 5.0 * late; spin = move_toward(spin, clampf(angle_difference(yaw, face) * (5.2 + 2.0 * late), -most, most), dt * (22.0 + 20.0 * late)); yaw = wrapf(yaw + spin * dt, -PI, PI)
 	else:
-		backwards = backwards and walk > 0.05
-		var off := absf(angle_difference(yaw, cam_yaw)); turning = is_nan(face_to) and off > (0.05 if turning else 0.52 if raised else 0.70)
-		if turning: face = cam_yaw; want = 0.0
-		elif not is_nan(face_to): face = face_to
-	var most := 3.4 + 4.6 * smoothstep(0.75, 1.15, absf(angle_difference(yaw, cam_yaw)))      # the camera never gets round to his face: the further it is ahead, the faster he follows
-	var late := smoothstep(0.75, 1.15, absf(angle_difference(yaw, cam_yaw))); spin = move_toward(spin, clampf(angle_difference(yaw, face) * (7.0 if going else 4.6 + 4.0 * late), -most, most), dt * (34.0 if going else 13.0 + 40.0 * late)); yaw = wrapf(yaw + spin * dt, -PI, PI); rotation.y = yaw
+		# standing: eyes and chest go first. When that is no longer comfortable the feet step round, and the hips go where the feet have gone.
+		backwards = backwards and walk > 0.05; var to := cam_yaw if is_nan(face_to) else face_to; off = angle_difference(yaw, to)
+		itch = itch + dt * lerpf(1.7, 13.0, smoothstep(0.35, 1.05, absf(off))) if absf(off) > 0.35 else maxf(itch - dt * 3.0, 0.0)
+		if not is_nan(face_to) and absf(off) > 0.10: itch = 1.0
+		if itch >= 1.0: turning = true
+		hurry = smoothstep(0.75, 1.45, absf(off)); var goal := yaw
+		if turning:
+			var feet_at := (feet.ahead(0) + feet.ahead(1)) * 0.5; var there := feet_at + clampf(off - feet_at, -0.24, 0.24); goal = yaw + (minf(there, off) if off > 0.0 else maxf(there, off))
+			if absf(off) < 0.05 and not feet.stepping() and maxf(absf(feet.ahead(0) - off), absf(feet.ahead(1) - off)) < feet.NEAR: turning = false; itch = 0.0
+		if dt > 0.0: var sd := glide_to(angle_difference(yaw, goal), spin, lerpf(0.17, 0.10, hurry), dt); yaw = wrapf(yaw + sd.x, -PI, PI); spin = sd.y
+	feet.aim = off if turning else NAN; feet.hurry = hurry; rotation.y = yaw
 	if walk < 0.02 and want > 0.0: phase = START_PHASE
-	var old := phase; walk = move_toward(walk, want, dt * (3.0 if want > walk else 3.6)); 
-	var dir := Vector3.ZERO
-	if walk > 0.001:
-		dir = Vector3(-sin(yaw), 0, -cos(yaw)) * (-1.0 if backwards else 1.0)
-		if going: dir = Vector3(-sin(cam_yaw + atan2(-push.x, push.y)), 0, -cos(cam_yaw + atan2(-push.x, push.y)))
-	velocity = dir * walk_speed * rate * ease_w(walk); velocity.y = 0.0; var before := global_position
-	var real := get_physics_process_delta_time() if Engine.is_in_physics_frame() else get_process_delta_time(); var speed := velocity; velocity *= dt / maxf(real, 0.0001); move_and_slide(); velocity = speed; var went := global_position - before; var most_ := maxf(speed.length() * 1.25, 0.6) * dt; if went.length() > most_: global_position = before + went.limit_length(most_)      # squeezed out of a corner: slowly
-	var floor_y: float = ground.call(global_position) if ground.is_valid() else 0.0; global_position.y = lerpf(global_position.y, floor_y, 1.0 - exp(-dt * 13.0)) if dt > 0.0 and absf(floor_y - global_position.y) < 1.5 else floor_y      # the engine moves by its own clock; the legs go by ours
-	if walk > 0.3 and dt > 0.0:      # leaning on a wall is not walking
-		var got := (global_position - before).length() / dt
-		if got < velocity.length() * 0.35 or (before + dir * walk_speed * dt).distance_to(global_position) > walk_speed * rate * dt * 1.2: walk = move_toward(walk, minf(walk, 0.12), dt * 6.5)
+	var old := phase; pace = maxf(pace, walk); pace = move_toward(pace, want, dt * (3.0 if want > pace else 3.6)); walk = move_toward(walk, pace * lerpf(0.14, lerpf(0.45, 1.0, smoothstep(0.25, 0.70, free)), smoothstep(0.03, 0.12, free)), dt * (3.4 if free > 0.5 else 6.5)); if not going: walk = minf(walk, pace)
+	var before := global_position; var step := Vector3(-sin(path), 0, -cos(path)) * walk_speed * rate * ease_w(walk); velocity = step
+	if dt > 0.0:
+		dodge = lerpf(dodge, way_round(step.normalized()) if going and free < 0.45 else 0.0, 1.0 - exp(-dt * 12.0)); slide(step * dt); if absf(dodge) > 0.02: slide(Vector3(cos(path), 0, -sin(path)) * dodge * 0.42 * dt)
+		if touched: touched = false; unwedge(before, dt)
+	var floor_y: float = ground.call(global_position) if ground.is_valid() else 0.0; global_position.y = lerpf(global_position.y, floor_y, 1.0 - exp(-dt * 13.0)) if dt > 0.0 and absf(floor_y - global_position.y) < 1.5 else floor_y
+	if dt > 0.0:      # leaning on a wall is not walking
+		var got := Vector2(global_position.x - before.x, global_position.z - before.z).length() / dt; free = lerpf(free, clampf(got / maxf(step.length(), 0.001), 0.0, 1.0) if step.length() > 0.004 else 1.0, 1.0 - exp(-dt * 14.0))
 	if walk > 0.001: phase = fposmod(phase + dt / c_walk.length * rate * (-1.0 if backwards else 1.0), 1.0)
 	strides = going; if ease_w(walk) > 0.35:
 		for s in STRIKE:
@@ -147,6 +156,42 @@ func tick(dt: float) -> void:
 	else: arm = maxf(arm - dt / 0.85, 0.0)
 	battery(dt); light_up(dt); aim_soft = aim_soft.lerp(aim_at, 1.0 - exp(-dt * 11.0)); pose(dt)
 var strides := false
+## a post, a door frame, the corner of a bench: when a step to the side is enough he takes it himself.  -1 left, 1 right, 0 there is no way round or no need
+var dodge := 0.0
+func way_round(d: Vector3) -> float:
+	var r := Vector3(-d.z, 0, d.x)
+	for o in [0.12, 0.24, 0.36]:
+		for q in ([1.0, -1.0] if dodge >= 0.0 else [-1.0, 1.0]):
+			var t := global_transform; if test_move(t, r * o * q, null, 0.001): continue
+			t.origin += r * o * q; if not test_move(t, d * 0.42, null, 0.001): return q
+	return 0.0
+## the way along what stands there: everything is a wall to him, so nothing low can lift him, wedge him or hold him
+var touched := false
+func slide(go: Vector3) -> void:
+	var first := Vector3.ZERO
+	for i in 4:
+		if go.length_squared() < 1e-9: return
+		var hit := move_and_collide(go, false, 0.001, false, 4)
+		if hit == null: return
+		touched = true; var n := Vector3.ZERO
+		for k in hit.get_collision_count(): n += hit.get_normal(k)
+		n.y = 0.0; if n.length() < 0.05: n = -go
+		n = n.normalized(); if hit.get_depth() > 0.004: global_position += n * minf(hit.get_depth(), 0.02)      # out of it again, a little every picture
+		go = hit.get_remainder(); go.y = 0.0; if go.dot(n) < 0.0: go = go.slide(n)
+		if first != Vector3.ZERO and go.dot(first) < 0.0: return      # a corner
+		first = n
+## between two things that stand a little closer than he is wide the engine calls every direction blocked, the way back too: do not go in, and if something closed on him, come out
+func pinned(at: Vector3) -> bool: return test_move(Transform3D(global_transform.basis, at), Vector3.ZERO, null, 0.001)
+func unwedge(before: Vector3, dt: float) -> void:
+	if not pinned(global_position): return
+	if not pinned(before): global_position = before; return
+	for r in [0.04, 0.09, 0.16, 0.26, 0.38]:
+		for k in 12:
+			var at: Vector3 = before + Vector3(cos(k * PI / 6.0), 0, sin(k * PI / 6.0)) * r
+			if not pinned(at): global_position = before + (at - before).limit_length(0.8 * dt); return
+## a spring without overshoot: how far to move towards to, and the speed after it
+static func glide_to(to: float, v: float, seconds: float, dt: float) -> Vector2:
+	var w := 2.0 / seconds; var x := w * dt; var e := 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x); var t := (v - w * to) * dt; return Vector2(to + (t - to) * e, (v - w * t) * e)
 func ease_w(x: float) -> float: return x * x * (3.0 - 2.0 * x)
 
 # ---- the body

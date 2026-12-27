@@ -14,7 +14,7 @@ func frame(what: String, turn := 0.0) -> void:
 			var d := Vector2(now[i].x - was[i].x, now[i].z - was[i].z).length(); if held[i] and f.held: r.geser = maxf(r.geser, d * 1000.0)
 			r.cepat = maxf(r.cepat, d / DT); if d / DT > 5.0: print("   loncat %s kaki %d %.1f m/s badan bergerak %.3f m, yaw %.2f, held %s, walk %.2f, turun %.3f di %s" % [what, i, d / DT, p.global_position.distance_to(body_was), p.yaw, f.held, p.walk, p.feet.drop, p.global_position])
 		if held[i] != f.held and f.held: r.langkah += 1
-		held[i] = f.held; var low: float = floor_toe - (now[i].y - fy); if low > r.tembus: r.tembus = low; r.di = "%s kaki %d f_y %.3f drop %.3f at %s" % [p.global_position, i, f.floor_y, p.feet.drop, f.at]
+		held[i] = f.held; var low: float = floor_toe - (now[i].y - maxf(game.station.height(now[i]), 0.0) if absf(game.station.height(now[i]) - fy) < 0.2 else now[i].y - fy); if low > r.tembus: r.tembus = low; r.di = "%s kaki %d f_y %.3f drop %.3f at %s" % [p.global_position, i, f.floor_y, p.feet.drop, f.at]
 		var a := bone(["upperleg01.L", "upperleg01.R"][i]).origin; var b := bone(["lowerleg01.L", "lowerleg01.R"][i]).origin; var c := bone(["foot.L", "foot.R"][i]).origin; r.lurus = maxf(r.lurus, a.distance_to(c) / (a.distance_to(b) + b.distance_to(c)))
 	if turn_was.size() == qs.size():
 		for i in qs.size(): var w: float = rad_to_deg((qs[i] as Quaternion).angle_to(turn_was[i])) / DT; if w > r.putar: r.putar = w; r.tulang = bones[i]

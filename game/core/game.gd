@@ -121,7 +121,7 @@ func warm_up(dt: float) -> void:
 	player.lit = true; frame(dt); var w: Array = warm_at()[warm / 2]; cam.global_transform = Transform3D(Basis(Vector3.UP, w[1]), w[0]); station.tick(0.0, cam, player); warm += 1
 	if warm >= warm_at().size() * 2: player.lit = false; player.power = 0.0; player.light_up(0.0); cam.snap(player.global_position, player.yaw)
 func frame(dt: float) -> void:      # everything that happens between two pictures
-	cam.turn(look); look = Vector2.ZERO; var past := angle_difference(player.yaw, cam.yaw); if absf(past) > 1.25: cam.yaw = wrapf(player.yaw + signf(past) * 1.25, -PI, PI)      # always from behind: his face is never seen
+	cam.follow(look, player.yaw); look = Vector2.ZERO
 	player.cam_yaw = cam.yaw; player.cam_pitch = cam.pitch; player.aim_at = cam.aim_point if cam.aim_point != Vector3.ZERO else player.global_position + Vector3(0, 1.3, -8)
 	player.tick(dt); cam.tick(dt, player, player.torch_up, player.walk); if state != PAUSED and dt > 0.0:
 		if chapter == null: story(dt)

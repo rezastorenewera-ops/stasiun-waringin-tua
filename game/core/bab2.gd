@@ -54,7 +54,7 @@ func opening() -> void:
 	after(14.2, func() -> void: hud.tell("Ini penumpang yang hilang itu. Bajunya basah semua.", 4.6)); after(18.6, func() -> void: hud.veil(1.0, 0.5)); after(19.2, stand_up)
 func seat(on: bool) -> void: 
 	player.sit = 1.0 if on else 0.0; player.collision_mask = 0 if on else 1; locked = on; player.control = not on
-	if on: player.global_position = Vector3(0.935, 0, -2.42); player.yaw = 0.0; player.rotation.y = 0.0; player.cam_yaw = 0.0; cam.yaw = 0.0; player.walk = 0.0
+	if on: player.global_position = Vector3(0.935, 0, -2.42); player.yaw = 0.0; player.rotation.y = 0.0; player.cam_yaw = 0.0; cam.yaw = 0.0; player.walk = 0.0; player.pace = 0.0
 func stand_up() -> void:
 	seat(false); player.collision_mask = COLLIDE; cam.post = []; player.global_position = Vector3(0.0, 0, -2.6); player.yaw = 0.0; cam.snap(player.global_position, 0.0); f.bangun = true; station.prop("karcis").visible = true; hud.veil(0.0, 1.0); aim("Baca kertas di saku"); keep("Kereta", true)
 const COLLIDE := 5

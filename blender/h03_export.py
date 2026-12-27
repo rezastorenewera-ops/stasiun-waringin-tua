@@ -55,7 +55,7 @@ if 'tex' in what:
     with cf.ProcessPoolExecutor(3) as ex: list(ex.map(scan,SETS)); list(ex.map(cloth,[('jacket',2048),('pants',1024)]))
     face(); signs(); ripples(); wetmaps(); Image.open(TX+'noise.png').convert('RGB').resize((512,512),Image.LANCZOS).save(G+'textures/noise.png'); Image.open(TX+'torch_cookie.png').convert('L').resize((256,256),Image.LANCZOS).convert('RGB').save(G+'textures/torch_cookie.png'); print('textures',len(os.listdir(G+'textures')),SETS)
 if 'geo' in what:
-    from g01_clips_util import tangents,potong,rapi,jauh,looks,datar
+    from g01_clips_util import tangents,potong,rapi,jauh,looks,datar; from padat_util import benahi,rebah,SHEET
     RECT=json.load(open(W+'signs.json')); blob=open(W+'geo.bin','wb'); J={'meshes':[]}; pos=0
     def put(a):
         global pos; a=np.ascontiguousarray(a); b=a.tobytes(); blob.write(b); r=[pos,len(b)]; pos+=len(b); return r
@@ -78,9 +78,9 @@ if 'geo' in what:
     def cat(L): 
         o={k:np.concatenate([x[k] for x in L]) for k in L[0] if k!='T'}; n=np.cumsum([0]+[len(x['V']) for x in L[:-1]]); o['T']=np.concatenate([x['T']+a for x,a in zip(L,n)]); return o
     # ---- station: one mesh per zone and texture set. TINT = colour factor, saturation (or roughness).  UV2 = place in the light texture, or wetness + relief
-    S=np.load(W+'station.npz'); Li=np.load(W+'light.npz'); SC=np.array([1.,.2,.2,1.]); bag={}; CH=json.load(open(GM+'chapter.json')); enc=lambda e:np.sqrt(np.clip(e/SC,0,1))
+    S=np.load(W+'station.npz'); Li=np.load(W+'light.npz'); SC=np.array([1.,.2,.2,1.]); bag={}; CH=benahi(json.load(open(GM+'chapter.json')),S); enc=lambda e:np.sqrt(np.clip(e/SC,0,1))
     for p,b,z,m,k in S['parts']:
-        V,N,UV,T=[S[p+x] for x in('/V','/N','/UV','/T')]; n=len(V); q=M.get(m,{}); UV=np.c_[UV[:,0],1-UV[:,1]]; tint=q.get('tint') or q.get('flat') or [1,1,1]; s=dict(V=V,N=N,T=T,UV=UV,TINT=np.tile([*tint,q.get('sat',1) if q.get('tex') else q.get('rough',.6)],(n,1)),UV2=np.tile([q.get('wet',.6),q.get('nrm',1.)],(n,1)))
+        V,N,UV,T=[S[p+x] for x in('/V','/N','/UV','/T')]; V=rebah(V) if b==SHEET else V; n=len(V); q=M.get(m,{}); UV=np.c_[UV[:,0],1-UV[:,1]]; tint=q.get('tint') or q.get('flat') or [1,1,1]; s=dict(V=V,N=N,T=T,UV=UV,TINT=np.tile([*tint,q.get('sat',1) if q.get('tex') else q.get('rough',.6)],(n,1)),UV2=np.tile([q.get('wet',.6),q.get('nrm',1.)],(n,1)))
         if k=='glow': bag.setdefault((z,'glow',b),[]).append(s); continue
         if k=='prop': bag.setdefault((z,'chr_gear' if q.get('tex') else 'chr_flat',q.get('tex','')),[]).append(s); s['UV2'][:]=0; s['COL']=np.ones((n,4)); s['TINT'][:,3]=.35*q.get('wet',.5) if q.get('tex') else q.get('rough',.6); s['TINT'][:,:3]=np.array(q['mean'])*(1.05 if q.get('tex') else 1.); continue
         if k=='map':
