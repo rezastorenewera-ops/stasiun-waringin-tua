@@ -72,11 +72,10 @@ func events(dt: float) -> void:
 		var target: Vector3 = master.head.global_position + Vector3.UP * 0.10
 		var eye := target + Vector3(0.06 * (1.0 - u), 0.02 + 0.04 * u, -0.49 - 0.40 * u)
 		cam.post = [eye, target, lerpf(45.0, 52.0, u)]
-	if has("pintu_tiga") and not has("makan") and p.z < -15.35: f.makan = true; shut("pintu_tiga"); master.call_off(); follow_up(1.2); aim("Cari jalan ke gerbong depan"); keep("Gerbong makan"); after(1.6, func() -> void: hud.tell("Itu dia. Pas di bawah lampu.", 4.0)); after(6.4, func() -> void: hud.tell("Dia kan datang ke cahaya. Berarti lampunya bisa kupakai buat mancing.", 4.4))
+	if has("pintu_tiga") and not has("makan") and p.z < -15.35: f.makan = true; shut("pintu_tiga"); master.call_off(); follow_up(1.2); aim("Cari jalan ke gerbong depan"); keep("Gerbong makan"); after(1.6, func() -> void: hud.tell("Itu dia. Pas di bawah lampu.", 4.0)); after(6.4, func() -> void: hud.tell("Kakinya basah. Lantainya kok kering?", 4.4))
 	if has("pintu_makan") and not has("satu") and p.z < -32.35: f.satu = true; shut("pintu_makan"); master.call_off(); aim("Cari jalan ke lokomotif"); keep("Kelas satu"); after(1.4, func() -> void: hud.tell("Mereka semua ngadep kaca.", 3.6))
 	if has("pintu_satu") and not has("loko") and p.z < -49.6: f.loko = true; shut("pintu_satu"); aim("Pasang engkol di rem tangan"); keep("Lokomotif"); cab()
 	if has("satu") and not has("kamar_satu") and p.z < -35.0 and p.x < 0.15 and p.z > -36.4: f.kamar_satu = true; hud.tell("Ini kamar kondektur.", 3.0)
-	if player.lit and master.hunting and master.visible and not has("terkunci") and master.aimed == "senter" and once("padamkan"): hud.say("Dia ngikutin sentermu. " + ("Ketuk tombol senter buat matiin" if Settings.touch else "%s buat matiin" % Settings.key_name("senter")), 6.0, "senter")
 	if not player.torch_up: hud.unsay("senter")
 	if turn >= 0.0: turning(dt)
 	if time_left > 0.0 and not has("rem") and falling < 0.0:
@@ -182,7 +181,7 @@ func phone() -> void:
 	after(t + 2.8, func() -> void: hang_up(); aim("Ambil engkol rem di dinding" if not has("engkol") else goal); keep("Kelas satu"))
 func take_crank() -> void:
 	if not has("telepon"): hud.tell("Itu engkol remnya." if not has("berdering") else "Teleponnya bunyi.", 2.5); return
-	work(find("engkol").at, 1.0, func() -> void: f.engkol = true; station.prop("engkol").visible = false; sound.at("sekring_masuk", player.global_position + Vector3.UP, -6.0, 0.7); hud.tell("Dapat engkolnya. Sekarang ke lokomotif.", 3.4); aim("Pergi ke lokomotif"); keep("Kelas satu"); follow_up(3.4); after(2.2, func() -> void: sound.at("pintu_1", Vector3(0, 1.0, -31.2), 2.0, 0.9)); after(4.4, func() -> void: hud.tell("Dia nyusul ke sini.", 3.0)))
+	work(find("engkol").at, 1.0, func() -> void: f.engkol = true; station.prop("engkol").visible = false; sound.at("sekring_masuk", player.global_position + Vector3.UP, -6.0, 0.7); hud.tell("Masih ada oli di gagangnya.", 3.4); aim("Pergi ke lokomotif"); keep("Kelas satu"); follow_up(3.4); after(2.2, func() -> void: sound.at("pintu_1", Vector3(0, 1.0, -31.2), 2.0, 0.9)); after(4.4, func() -> void: hud.tell("Dia nyusul ke sini.", 3.0)))
 func third_door() -> void:
 	if has("terkunci"): open_door("pintu_satu"); return
 	refuse(Vector3(0.122, 1.1, -47.98), "Di lokomotif lampunya nyala semua. Kalau dia ikut masuk, tamat aku.")
@@ -206,8 +205,7 @@ func turning(dt: float) -> void:
 	turn += dt; var k := smoothstep(0.0, 1.35, turn); var q: Node3D = station.prop("engkol_rem"); q.transform = brake.rotated_local(Vector3.UP, -(rounds + k) * TAU); player.reach(q.to_global(Vector3(0, 0.10, 0.22)), true, 8.0)
 	if turn >= 1.45:
 		turn = -1.0; rounds += 1.0; f.putar = int(rounds); free_hands(); station.speed_to = 14.0 - rounds * 1.2; station.pull = 0.8; sound.at("rem", Vector3(0, 0.2, -52.0), -10.0 + rounds * 3.0, 0.9, 8.0)
-		if rounds < 3.0: hud.goal("Putar rem: %d dari 3" % int(rounds), true)
-		else: stopping()
+		if rounds >= 3.0: stopping()
 func stopping() -> void:
 	f.rem = true; aim("", false); locked = true; player.control = false; time_left = -1.0; station.bridge = clampf(station.bridge, 70.0, 104.0); station.speed_to = 0.0; station.pull = station.speed * station.speed / (2.0 * (station.bridge - 6.5)); look_to = 0.0; sound.flat("rem", 0.0); sound.at("klakson", Vector3(0, 2.0, -58.0), -4.0)
 	var stop: float = station.speed / station.pull; after(stop * 0.45, func() -> void: sound.flat("rem", 2.0)); after(stop - 0.4, func() -> void: sound.loop("kereta_dalam", null, false); sound.flat("thud", 2.0); cam.kick = 0.02)

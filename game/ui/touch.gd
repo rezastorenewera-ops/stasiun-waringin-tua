@@ -64,7 +64,7 @@ func _draw() -> void:
 	if not cinematic: ring(c, RING, Color(1, 1, 1, (0.05 if on else 0.025) * a), Color(AMBER, 0.5 * a) if brisk else Color(1, 1, 1, (0.26 if on else 0.13) * a)); ring(c + k, 36.0, Color(1, 1, 1, (0.26 if on else 0.10) * a), Color(1, 1, 1, (0.45 if on else 0.18) * a))
 	for n in shown:
 		if not shown[n] or (cinematic and n != "jeda"): continue
-		var p := spot(n); var r := radius(n); var g: float = glow.get(n, 0.0); ring(p, r, Color(0.02, 0.03, 0.04, 0.34 * a).lerp(Color(AMBER, 0.38), g), Color(1, 1, 1, 0.30 * a).lerp(Color(AMBER, 0.9), g)); var ink := Color(0.93, 0.94, 0.94, 0.85 * a)
+		var p := spot(n); var r := radius(n); var g: float = glow.get(n, 0.0); ring(p, r, Color(0.02, 0.03, 0.04, 0.16 * a).lerp(Color(AMBER, 0.38), g), Color(1, 1, 1, 0.22 * a).lerp(Color(AMBER, 0.9), g)); var ink := Color(0.93, 0.94, 0.94, 0.85 * a)
 		match n:
 			"senter":
 				if charge < 0.999: draw_arc(p, r + 6.0, -PI / 2, -PI / 2 + TAU * charge, 48, Color(1.0, 0.45, 0.30, 0.9 * a) if charge < 0.25 else Color(AMBER, 0.75 * a), 3.5, true)
@@ -83,9 +83,6 @@ func _draw() -> void:
 				draw_line(path[2],path[5],ink,2.0,true)
 			"jeda": for s in [-1, 1]: draw_rect(Rect2(p.x + s * 6.5 - 2.8, p.y - 9, 5.6, 18), ink)
 			"aksi": hand(p, r * 0.46, ink)
-	if not cinematic and shown.aksi and label != "":
-		var f := get_theme_default_font(); var p := spot("aksi"); var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x; var at := Vector2(clampf(p.x - w * 0.5, 10.0, size.x - margin.y - w), p.y - radius("aksi") - 14.0)
-		draw_string_outline(f, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0, 0, 0, 0.7 * a)); draw_string(f, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.95, 0.95, 0.94, 0.95 * a))
 func flashlight(p: Vector2, s: float, c: Color) -> void:
 	var t := Transform2D(deg_to_rad(-45.0), p)
 	draw_colored_polygon(t * PackedVector2Array([Vector2(-1.0, -0.24) * s, Vector2(0.12, -0.24) * s, Vector2(0.12, 0.24) * s, Vector2(-1.0, 0.24) * s]), c); draw_colored_polygon(t * PackedVector2Array([Vector2(0.20, -0.26) * s, Vector2(0.52, -0.44) * s, Vector2(0.52, 0.44) * s, Vector2(0.20, 0.26) * s]), c)

@@ -3,12 +3,17 @@ extends Control
 ## so a change means opening the program once more. Whatever goes wrong with Vulkan, the light picture always works.
 const Settings = preload("res://core/settings.gd"); const Gpu = preload("res://core/gpu.gd")
 const FILM := "res://core/main.tscn"; const LIGHT := "res://lite/main.tscn"
-var path := ""; var label: Label; var t := 0.0
+const Look = preload("res://ui/look.gd")
+var path := ""
+var t := 0.0
+var skip := false
+var failed := false
+var fade := 0.0
 func _ready() -> void:
 	Settings.read(); var test := Settings.testing(); path = LIGHT if Settings.lite() else FILM
 	if test: get_tree().change_scene_to_file.call_deferred(path); return
-	label = Label.new()
-	DisplayServer.mouse_set_mode(DisplayServer.MOUSE_MODE_HIDDEN); label.text = "Memuat"; label.add_theme_font_override("font", load("res://ui/fonts/Inter-Regular.otf")); label.add_theme_color_override("font_color", Color(0.9, 0.92, 0.93, 0.6)); label.set_anchors_and_offsets_preset(PRESET_CENTER); label.grow_horizontal = GROW_DIRECTION_BOTH; label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; add_child(label)
+	DisplayServer.mouse_set_mode(DisplayServer.MOUSE_MODE_HIDDEN)
+	resized.connect(queue_redraw)
 	if OS.has_feature("mobile") or not ResourceLoader.exists(FILM): Settings.quality = Settings.LITE; path = LIGHT; ResourceLoader.load_threaded_request(path); return      # one picture there, made for it
 	if not Settings.window: get_window().mode = Window.MODE_FULLSCREEN
 	if not Settings.chosen:
@@ -25,9 +30,39 @@ func _ready() -> void:
 	Settings.note = Settings.recall("pesan", ""); Settings.remember("pesan", "")
 	if Settings.note == "" and Settings.recall("dipilih_untuk", "") != "": Settings.note = "Grafis %s dipilih otomatis untuk %s. Bisa diganti di Pengaturan." % [Settings.MODES[Settings.quality], Settings.recall("dipilih_untuk", "")]; Settings.remember("dipilih_untuk", "")
 	ResourceLoader.load_threaded_request(path)
+func _input(event: InputEvent) -> void:
+	if t > 0.7 and event.is_pressed() and (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey or event is InputEventJoypadButton):
+		skip = true
+		get_viewport().set_input_as_handled()
+
 func _process(dt: float) -> void:
-	if label == null: return
-	t += dt; label.add_theme_font_size_override("font_size", maxi(int(size.y / 1080.0 * (36.0 if Settings.touch else 24.0)), 14)); label.text = "Memuat" + ".".repeat(int(t * 2.0) % 4)
-	match ResourceLoader.load_threaded_get_status(path):
-		ResourceLoader.THREAD_LOAD_LOADED: get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(path)); set_process(false)
-		ResourceLoader.THREAD_LOAD_FAILED: label.text = "Data game tidak lengkap. Pasang ulang gamenya."; set_process(false)
+	if Settings.testing(): return
+	t += dt
+	var status := ResourceLoader.load_threaded_get_status(path)
+	if status in [ResourceLoader.THREAD_LOAD_FAILED,ResourceLoader.THREAD_LOAD_INVALID_RESOURCE]:
+		failed = true
+		set_process(false)
+	elif status == ResourceLoader.THREAD_LOAD_LOADED and (skip or t >= 4.8):
+		fade += dt
+		if fade >= 0.42:
+			set_process(false)
+			get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(path))
+	queue_redraw()
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO,size),Color("080807"))
+	var scale_by := minf(size.x/1180.0,size.y/660.0)
+	draw_set_transform(size*0.5,0,Vector2.ONE*scale_by)
+	var a := 1.0 if failed else smoothstep(0,0.55,t)*(1.0-smoothstep(0,0.4,fade))
+	var ivory := Color(Look.TEXT,a)
+	var muted := Color(Look.AMBER,a*0.68)
+	var heading := "Data tidak lengkap" if failed else "Peringatan"
+	var lines := ["Game tidak bisa dimuat.","Periksa berkas instalasi."] if failed else ["Game ini mengandung kilatan cahaya,","suara keras, dan kejutan mendadak."]
+	draw_string(Look.DISPLAY,Vector2(-500,-37),heading,HORIZONTAL_ALIGNMENT_CENTER,1000,50,ivory)
+	for i in lines.size():
+		draw_string(Look.BODY,Vector2(-500,25+i*39),lines[i],HORIZONTAL_ALIGNMENT_CENTER,1000,26,Color(ivory,a*0.84))
+	if failed: return
+	# A three-lamp signal remains alive on devices still loading the station.
+	for i in 3:
+		var level := 0.26+0.68*pow(maxf(0,cos(3.1*t-i*1.5)),3)
+		draw_circle(Vector2((i-1)*15,222),3.0,Color(muted,muted.a*level),true,-1,true)

@@ -40,6 +40,7 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false; if not arriving.is_empty(): state = COMING; hud.arrive(); pointer(false)
 	frame(0.0); var a := OS.get_cmdline_user_args()
 	if a.is_empty() and part == 1: take_up()
+	if part == 1 and state == TITLE and arriving.is_empty(): sound.menu_music(true)
 	if a.size() > 0 and ResourceLoader.exists("res://tests/%s.gd" % a[0]): auto = load("res://tests/%s.gd" % a[0]).new(); auto.game = self; add_child(auto)
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST: leave()
@@ -70,8 +71,8 @@ func leave() -> void:
 	get_tree().quit()
 func retune(what: String) -> void:      # only what the setting touches, so a slider moves without hitches
 	match what:
-		"master", "ambience", "effects", "suara": Settings.sound()
-		"teks","subtitle","guidance": hud.style_captions()
+		"master", "ambience", "music", "effects", "suara": Settings.sound()
+		"teks","subtitle": hud.style_captions()
 		"bright": station.brightness(Settings.bright)
 		"mouse", "stick", "invert", "tombol", "show_fps", "swipe", "shake", "buzz": pass
 		"thumb", "kontrol": hud.touch.queue_redraw(); hud.place_dialogue()
@@ -95,6 +96,7 @@ func take_up() -> void:
 	begin(); hud.fade = 0.0; hud.fade_to = 0.0; frame(0.0); pause(true)
 func begin() -> void:
 	if state != TITLE: return
+	sound.menu_music(false)
 	state = PLAY; hud.start(); player.control = true; if auto == null: pointer(false)
 	if chapter and not carrying: chapter.begin()
 var carrying := false
@@ -217,10 +219,8 @@ func once(k: String) -> bool:
 func story(dt: float) -> void:
 	if state in [TITLE, COMING]: return
 	var p: Vector3 = player.global_position; var inside := p.z < -2.6
-	if station.time > 3.0 and once("jalan"): hud.say("Jempol kiri buat jalan, geser di kanan buat lihat-lihat" if Settings.touch else "%s %s %s %s buat jalan, mouse buat lihat-lihat" % ["maju", "kiri", "mundur", "kanan"].map(Settings.key_name), 7.0)
 	if p.z > 12.9 and cam.yaw != 0.0 and absf(cam.yaw) > 2.2 and once("gerbang"): sound.at("gate_rattle", Vector3(0.55, 1.1, 14.9), -4.0); hud.say("Gerbangnya dirantai.", 4.0)
 	if p.z < 0.9 and once("lampu"): station.fail_door()
-	if p.z < -0.2 and not player.torch_up and station.door_t > 6.6 and once("senter"): hud.say("Ketuk tombol senter buat nyalain" if Settings.touch else "%s buat nyalain senter" % Settings.key_name("senter"), 6.0, "senter")
 	if player.torch_up: hud.unsay("senter")
 	var near: float = p.distance_to(master.global_position); var want := 0.0
 	if master.visible and inside: want = 0.45 + 0.55 * smoothstep(8.0, 4.0, near)

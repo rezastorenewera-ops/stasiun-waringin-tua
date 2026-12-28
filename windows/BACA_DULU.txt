@@ -19,16 +19,13 @@ F3           tampilkan atau sembunyikan FPS
 Gamepad juga bisa dipakai.
 
 Karcis Karsa
-Sesudah membelokkan KA 63, cari dua tanda di peta lalu buka peti.
-Saat lampu padam, ikuti ketukan atau lihat peta. Di kereta dan jembatan,
-matikan senter dan diam sejenak agar Penelepon lewat. Langkah cepat
-terdengar olehnya. Di stasiun, tahan sosok itu dengan sorot senter.
-Gunakan Petunjuk di panel teka-teki. Konfirmasi keputusan dengan hati-hati.
+Peta mencatat posisi dan jalur. Catatan menyimpan apa yang kamu temukan.
 Jika sudah menamatkan versi lama, pilih Karbon Biru di Pilih bab.
 
 Permainan menyimpan progres di checkpoint. Jika simpanan terakhir rusak,
-Lanjutkan mencoba cadangan sebelumnya. Ada kejutan visual dan suara keras.
-Kamu bisa menyesuaikan volume efek lewat Pengaturan sebelum mulai.
+Lanjutkan mencoba cadangan sebelumnya.
+Ada kilatan cahaya, kejutan mendadak dan suara keras.
+Volume musik menu, suasana dan efek bisa diatur terpisah di Pengaturan.
 
 Butuh Windows 10/11 64-bit. Mode Sangat Rendah memakai OpenGL dan jalan di kartu grafis lama;
 empat mode di atasnya butuh kartu grafis yang mendukung Vulkan.

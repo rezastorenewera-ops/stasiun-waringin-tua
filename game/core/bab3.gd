@@ -51,11 +51,10 @@ func events(dt: float) -> void:
 	var p: Vector3 = player.global_position; if pulling >= 0.0: lever(dt)
 	if master.deaf and master.visible and has("sorot") and not has("kunci") and master.global_position.distance_to(p) < 0.85: master.deaf = false; fall(); return
 	if him.visible and not has("kunci"): guide(dt)
-	if not has("gardu") and station.place_of(p) == "gardu": f.gardu = true; keep("Gardu"); after(0.8, func() -> void: hud.tell("Ini gardu jaganya. Ada buku di meja.", 3.4)); aim("Baca buku jaga")
+	if not has("gardu") and station.place_of(p) == "gardu": f.gardu = true; keep("Gardu"); after(0.8, func() -> void: hud.tell("Kopinya masih hangat.", 3.4)); aim("Baca buku jaga")
 	if has("log") and not has("jembatan") and p.z < -29.0: f.jembatan = true; hud.tell("Papannya licin. Di ujung sana lenteranya masih nyala.", 4.4)
-	if has("jembatan") and not has("kunci") and p.z < -47.0 and once("ceruk"): hud.tell("Di pinggir jembatan ada tempat minggir, buat kalau kereta lewat.", 4.6)
+	if has("jembatan") and not has("kunci") and p.z < -47.0 and once("ceruk"): hud.tell("Ada bekas sepatu di ceruk itu.", 4.6)
 	if has("kunci") and not has("darat") and p.z > -26.5: f.darat = true; aim("Buka gembok tuas wesel"); keep("Tepi kali")
-	if player.lit and master.hunting and master.visible and master.aimed == "senter" and once("padamkan"): hud.say("Dia ngikutin sentermu. " + ("Ketuk tombol senter buat matiin" if Settings.touch else "%s buat matiin" % Settings.key_name("senter")), 6.0, "senter")
 	if not player.torch_up: hud.unsay("senter")
 
 # ---- the one who shows the way: never seen walking, always a little further on
@@ -89,7 +88,7 @@ func close() -> void:
 func key() -> void:
 	work(find("kunci").at, 1.2, func() -> void: f.log = true; f.jembatan = true; f.kunci = true; station.prop("kunci_wesel").visible = false; sound.at("dia_kunci_1", player.global_position + Vector3.UP, -6.0); him.visible = false; aim("Balik ke darat"))
 	after(2.4, func() -> void: station.lamp("sorot", false); station.lamp("gardu", false); sound.flat("padam", -3.0); if player.torch_up: player.fail([[0.0, 1.0], [0.05, 0.2], [0.10, 0.9], [0.2, 0.3], [0.45, 1.0]]))
-	after(3.2, func() -> void: keep("Ujung jembatan", true); master.call_off(); follow_up(0.6)); after(3.8, func() -> void: hud.tell("Lampu lokomotifnya mati!", 3.0)); after(7.2, func() -> void: hud.tell("Tinggal lentera ini yang nyala. Dia pasti ke sini.", 4.2)); after(12.0, func() -> void: if not has("darat"): hud.tell("Kalau nggak bawa lampu, dia cuma lewat.", 4.0))
+	after(3.2, func() -> void: keep("Ujung jembatan", true); master.call_off(); follow_up(0.6)); after(3.8, func() -> void: hud.tell("Lampu lokomotifnya mati!", 3.0)); after(7.2, func() -> void: hud.tell("Tinggal lentera ini yang nyala. Dia pasti ke sini.", 4.2))
 func switch() -> void:
 	var at: Vector3 = find("wesel").at
 	if not has("kunci"): work(at, 0.9, func() -> void: sound.at("terkunci", at, -5.0); hud.tell("Digembok. Kiri lurus ke jembatan, kanan belok ke Waringin Tua.", 4.6)); return

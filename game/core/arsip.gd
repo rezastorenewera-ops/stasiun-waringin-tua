@@ -119,8 +119,13 @@ func populate() -> void:
 	if in_memory():
 		place_memory()
 		return
+	rustle_at = clock + 4.5
 	var entry := current()
-	for id in targets():
+	var visible_items := targets()
+	# A combination lock exists before its paperwork is found. Walking up to
+	# it is sufficient, including when the player already knows the number.
+	if entry[4][0] == "kode" and entry[0] not in visible_items: visible_items.append(entry[0])
+	for id in visible_items:
 		var at: Vector3 = master.spot(id)
 		var terminal: bool = id == entry[0]
 		var title: String = entry[1]
@@ -177,7 +182,7 @@ func examine(id: String) -> void:
 	hud.offer("")
 	hud.line_t = 0.0
 	hud.captions.modulate.a = 0.0
-	hud.aim_box.modulate.a = 0.0
+	hud.kept.modulate.a = 0.0
 	hud.hint.modulate.a = 0.0
 	hud.hint_t = 0.0
 	for doc in item[3]:
@@ -188,10 +193,7 @@ func examine(id: String) -> void:
 		hud.note(doc[1],doc[2])
 		return
 	if not instrument: instrument = Model.new(item[4],Book.choices(part,f.proof))
-	var more := ""
-	if part == 12 and instrument.kind == "pilih":
-		more = "   Bukti utuh  %d/3." % Book.count_proof(f.proof)
-	hud.puzzle.open(item,instrument,Book.NAMES[part],f.step+1,more)
+	hud.puzzle.open(item,instrument)
 	hud.thumbs()
 	game.pointer(true)
 
@@ -254,21 +256,14 @@ func depart() -> void:
 
 func journal() -> String:
 	if f.is_empty(): return Book.NAMES[part]
-	var lines := [goal,""]
+	var lines := [Book.NAMES[part],""]
 	for doc in current()[3]:
 		if f.found.has(doc[0]): lines.append("%s\n%s\n" % [doc[1],doc[2]])
 	for id in Book.EVIDENCE:
 		if f.proof.has(str(id)): lines.append("%s  ·  %s" % [Book.EVIDENCE[id],"disimpan" if f.proof[str(id)] else "dilepas"])
 	lines.append("")
 	lines.append_array(f.history)
-	lines.append("\n"+(cue() if in_memory() else survival()))
 	return "\n".join(lines)
-
-func survival() -> String:
-	var key := "Ikon gelombang" if Settings.touch else Settings.key_name("umpan")+" / R3"
-	if in_memory() and moment()[2] == "diam": return "Padamkan senter dan diam sebentar di titik tujuan."
-	if current()[2] == 0 and not in_memory(): return "Cari dua berkas di peta. Cocokkan isinya di peti."
-	return ("Tahan dia dengan sorot senter." if area == 1 else "Dia dengar langkah cepat. Diam dalam gelap.")+"  "+key+" untuk umpan suara."
 
 func follow_up(wait := 3.0) -> void:
 	if f.is_empty(): return
@@ -282,7 +277,6 @@ func follow_up(wait := 3.0) -> void:
 		var candidates: Array = CHASE[area].duplicate()
 		candidates.sort_custom(func(a,b): return master.spot(a).distance_to(player.global_position) > master.spot(b).distance_to(player.global_position))
 		hunt(candidates,1.04+0.075*(part-6),wait)
-	if once("aturan%d" % current()[2]): hud.say(survival(),6.0)
 
 func blink(sec: float) -> void:
 	station.blink(sec)
@@ -295,6 +289,16 @@ func events(_dt: float) -> void:
 	else: still_for = 0.0
 	if area != 1: master.hiding = still_for > 0.8
 	if in_memory(): memory_tick()
+	elif clock >= rustle_at and not locked and not reading:
+		rustle_at = clock + 2.5
+		for key in markers:
+			var pos: Vector3 = markers[key].global_position
+			var distance := pos.distance_to(player.global_position)
+			if distance < 2.0 or distance > 7.5 or not markers[key].visible: continue
+			if not master.open_line(player.global_position+Vector3.UP,pos+Vector3.UP*0.6): continue
+			sound.at("dudukan" if key == current()[0] else "kertas",pos,-12.0,0.94,4.0)
+			rustle_at = clock + 14.0
+			break
 	var available: bool = master.hunting and clock >= ready_at and not locked
 	if hud.touch.shown.umpan != available:
 		hud.touch.shown.umpan = available
@@ -316,7 +320,7 @@ func events(_dt: float) -> void:
 func lure() -> void:
 	if not player.control or locked or reading or not master.hunting: return
 	if clock < ready_at:
-		hud.say("Umpan siap dalam %d detik." % ceili(ready_at-clock),1.3)
+		sound.flat("dudukan",-19.0)
 		return
 	var origin: Vector3 = player.global_position
 	var best := -INF
@@ -331,7 +335,7 @@ func lure() -> void:
 			best = score
 			q = point
 	if q == origin:
-		hud.say("Arahkan ke lorong terbuka.",2.0)
+		sound.flat("dudukan",-18.0)
 		return
 	ready_at = clock+14.0
 	decoy.global_position = q
@@ -350,12 +354,6 @@ var still_for := 0.0
 var rustle_at := 0.0
 func in_memory() -> bool: return f.has("reel")
 func moment() -> Array: return Book.REELS[part][f.reel]
-func cue() -> String:
-	match moment()[2]:
-		"gelap": return "Matikan senter dulu."
-		"diam": return "Matikan senter dan diam sejenak."
-	return survival()
-
 func place_memory() -> void:
 	var event := moment()
 	var key: String = event[0]
@@ -375,7 +373,8 @@ func place_memory() -> void:
 func listen(point: Vector3) -> void:
 	var rule: String = moment()[2]
 	if (rule in ["gelap","diam"] and (player.torch_up or player.lit)) or (rule == "diam" and still_for < 1.2):
-		hud.say(cue(),2.5)
+		sound.at("ketuk",point,-5.0)
+		if player.lit: player.fail([[0.0,1.0],[0.12,0.08],[0.26,1.0]])
 		return
 	work(point,0.72,func() -> void: sound.at(moment()[3],point,-6.0,1.0,5.0))
 	after(0.8,remember)

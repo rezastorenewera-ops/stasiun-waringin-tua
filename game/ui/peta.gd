@@ -2,7 +2,6 @@ extends Control
 ## A schematic railway plan. The horizontal axis follows the track (-Z).
 ## Snapshot the navigation graph on pause, including gates that close again.
 const Look = preload("res://ui/look.gd")
-const TARGET := Color("edd5a9")
 const PLAYER := Color.WHITE
 const INK := Color("141414")
 const LABELS := {
@@ -15,9 +14,7 @@ var points := {}
 var paths := []
 var here := Vector2.ZERO
 var facing := Vector2.RIGHT
-var targets: Array[Vector2] = []
 var heading := ""
-var task := ""
 var font: Font = preload("res://ui/fonts/Inter-Medium.otf")
 
 func project(p: Vector3) -> Vector2:
@@ -27,58 +24,19 @@ func project(p: Vector3) -> Vector2:
 func refresh(c: Node) -> void:
 	points.clear()
 	paths.clear()
-	targets.clear()
 	if not c: return
 	area = 1 if c.part == 4 else 2 if c.part == 5 else c.area if c.part >= 6 else c.part
 	heading = ["", "Waringin Tua", "Kereta 63", "Kali Lawang"][area]
-	task = c.goal
 	here = project(c.player.global_position)
 	facing = Vector2(cos(c.player.yaw), -sin(c.player.yaw))
 	for k in c.spots: points[k] = project(c.master.spot(k))
 	for pair in c.links():
 		var open: bool = pair.size() == 2 or c.master.way.are_points_connected(c.master.names[pair[0]], c.master.names[pair[1]])
 		paths.append([points[pair[0]], points[pair[1]], open])
-	for key in objective(c):
-		var item: Dictionary = c.find(key)
-		if item: targets.append(project(item.at))
-		elif points.has(key): targets.append(points[key])
 	queue_redraw()
-
-func objective(c: Node) -> Array:
-	if c.part >= 6: return c.targets()
-	match task:
-		"Masuk ke stasiun": return ["ambang"]
-		"Intip ruang tunggu": return ["hall_m"]
-		"Cek panel listrik", "Nyalain listrik di ruang genset", "Pasang sekring di ruang genset": return ["panel"]
-		"Engkol gensetnya empat kali", "Ambil engkol rem di dinding": return ["engkol"]
-		"Cari sekring di loket": return ["sekring"]
-		"Angkat telepon di kantor kepala stasiun": return ["telepon"]
-		"Baca buku dinas di meja", "Cek kantor kepala stasiun", "Tulis baris terakhir di buku dinas": return ["buku"]
-		"Ambil papan hijau di dinding, terus tarik tuas sinyal": return ["tuas" if c.has("papan") else "papan"]
-		"Tarik tuas sinyal di pojok kantor": return ["tuas"]
-		"Ambil peluit di gerbong jalur 2": return ["peluit"]
-		"Balik ke peron, berdiri di tanda putih", "Berangkatkan KA 63": return ["tanda"]
-		"Gerbangnya kebuka. Pulang!", "Pulang lewat gerbang": return ["gerbang"]
-		"Cari karcismu di kursi 63": return ["karcis"]
-		"Lubangin karcisnya di papan kondektur": return ["tang"]
-		"Buka pintu depan": return ["pintu_tiga"]
-		"Cari jalan ke gerbong depan", "Pancing dia biar pergi dari pintu": return ["pintu_makan"]
-		"Cari jalan ke lokomotif", "Masuk ke lokomotif", "Pergi ke lokomotif": return ["pintu_satu"]
-		"Kurung dia di kamar kosong, pancing pakai lampu": return ["saklar_kamar"]
-		"Pasang engkol di rem tangan", "Putar remnya tiga kali", "Pergi ke lokomotif, tarik remnya": return ["rem"]
-		"Baca buku jaga": return ["catatan_1"]
-		"Ambil kunci wesel di ujung jembatan": return ["kunci"]
-		"Balik ke darat": return ["r4"]
-		"Buka gembok tuas wesel": return ["wesel"]
-		"Tarik tuasnya, atau angkat teleponnya": return ["wesel", "telepon"]
-	return []
 
 func pixel(p: Vector2) -> Vector2:
 	return Vector2(0.09,0.23) * size + p * size * Vector2(0.82,0.54)
-
-func diamond(p: Vector2, r: float) -> void:
-	draw_colored_polygon(PackedVector2Array([p+Vector2.UP*r,p+Vector2.RIGHT*r,p+Vector2.DOWN*r,p+Vector2.LEFT*r]), TARGET)
-	draw_circle(p, r*0.36, INK)
 
 func _draw() -> void:
 	if points.is_empty(): return
@@ -108,12 +66,6 @@ func _draw() -> void:
 		draw_arc(point,5,0,TAU,20,Look.TEXT,2,true)
 		draw_string(font,at+Vector2(-85, -8 if l[2]<0 else fs+5),l[1],HORIZONTAL_ALIGNMENT_CENTER,170,fs,Look.TEXT)
 	var p := pixel(here)
-	for item in targets:
-		var marker := pixel(item)
-		if marker.distance_to(p) < 30.0:
-			draw_arc(p,23,0,TAU,40,TARGET,3.0,true)
-		else:
-			diamond(marker,14)
 	draw_circle(p,24,Color(PLAYER,0.12))
 	draw_circle(p,15,INK)
 	draw_arc(p,15,0,TAU,40,PLAYER,2.5,true)

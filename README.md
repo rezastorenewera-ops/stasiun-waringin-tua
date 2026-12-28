@@ -6,9 +6,11 @@ Di balik karcis KA 63, kakekmu meninggalkan peringatan. Malam ini kamu akan tahu
 
 Versi ini memperbarui adegan telepon, gerak karakter, efek suara dan kamera di kereta. Permainan menyimpan cadangan checkpoint. Untuk Android, pasang langsung di atas 0.8.1 Uji. Pengguna 0.6.0 punya aplikasi dan simpanan terpisah. Lihat [panduan Android](android/BACA_DULU.txt).
 
-Saat jeda, adegan tetap terlihat di balik menu. Pilih **Peta** untuk melihat posisi, arah hadap, jalur tertutup dan tujuan. Untuk langsung membuka peta saat bermain, tekan **M**, gunakan **Back** di gamepad atau ketuk ikon peta di samping tombol jeda. Dialog ditampilkan tanpa kotak latar. Atur ukurannya di **Pengaturan → Teks**.
+Layar pembuka menampilkan peringatan tentang kilatan cahaya, suara keras dan kejutan. Di menu utama, dengarkan **Peron Malam**, musik instrumental orisinal yang dibuat dengan Sound dan dipadukan dengan efek kereta dari game. Volume musik dan hujan bisa diatur terpisah di **Pengaturan → Suara**.
 
-**Mulai Bab 4.** Ikuti dua penanda di peta. Cocokkan berkas, pulihkan suara para saksi dan tentukan apa yang akan dibawa pulang. Saat diburu, lempar umpan suara dengan **Q**, **R3**, atau ikon gelombang. Di kereta dan jembatan, padamkan senter dan diam untuk membiarkan Penelepon lewat. Kalau sudah tamat di versi lama, buka **Pilih bab → Karbon Biru**.
+Saat jeda, adegan tetap terlihat di balik menu. Pilih **Peta** untuk melihat posisi, arah hadap, dan jalur tertutup. Untuk langsung membuka peta saat bermain, tekan **M**, gunakan **Back** di gamepad atau ketuk ikon peta di samping tombol jeda. Dialog ditampilkan tanpa kotak latar. Atur ukurannya di **Pengaturan → Teks**.
+
+Peta tidak menandai tujuan atau benda kunci. Bunyi di sekitar dan catatan yang tercecer menjadi bagian dari penyelidikan. Kunci angka bisa dicoba begitu ditemukan. Mulai Bab 4, umpan suara tersedia lewat **Q**, **R3**, atau ikon gelombang. Pemain yang sudah tamat di versi lama bisa membuka **Pilih bab → Karbon Biru**.
 
 **Durasi.** Target desain untuk permainan pertama sekitar tiga jam melalui jalur panjang. Waktu sebenarnya belum diukur dengan pemain baru. Kredit menampilkan waktu main sejak awal atau sejak checkpoint versi lama, termasuk membaca dan memecahkan teka-teki. Waktu jeda tidak dihitung.
 

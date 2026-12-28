@@ -38,8 +38,9 @@ Dulu, setiap pulang kerja, Mbah mengetuk pintu dua kali cepat, lalu sekali pelan
 
 - **Halaman pembuka.** Tiga halaman pendek mengenalkan KA 63, tuduhan terhadap Pak Suroyo, dan peringatan Mbah Karsa. Ketuk untuk lanjut.
 - **Ringkasan tiap bab.** Satu halaman sebelum Bab 2, Bab 3, dan penutup.
-- **Tujuan** muncul singkat saat pemain bebas bergerak. Penjelasannya tersimpan di Catatan.
-- **Catatan** di menu jeda memuat tujuan sekarang dan petunjuk yang sudah ditemukan.
+- **Peta** memperlihatkan posisi, arah hadap dan jalur tanpa penanda tujuan.
+- **Catatan** memuat ingatan dan dokumen yang ditemukan selama penyelidikan.
+- Petunjuk angka tersebar di lingkungan. Kunci bisa dicoba sebelum dokumen ditemukan.
 - **Ucapan setelah membaca surat** merangkum isinya dalam satu kalimat ("Jadi Mbah kabur. Terus Pak Suroyo yang disalahin.").
 - **Halaman penutup** memperlihatkan apa yang terjadi pada keluarga setelah kereta pulang.
 - **Bahasanya bahasa ngobrol.** Orang zaman 1974 di surat-surat tetap sedikit lebih rapi, tapi kalimatnya pendek.

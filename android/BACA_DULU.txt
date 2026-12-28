@@ -11,54 +11,20 @@ terpasang. Simpanan dan pengaturannya tidak ikut disalin ke aplikasi Uji.
 
 Butuh Android 7 ke atas, prosesor 64-bit (arm64), OpenGL ES 3.0.
 
-Baru di versi 0.9.0
+Baru di versi 0.9.0 (build 11)
+  - Peta menampilkan posisi, arah hadap, dan jalur tanpa penanda tujuan.
+  - Layar permainan bebas dari daftar tugas dan bantuan teka-teki.
   - Pasang langsung di atas 0.8.1 Uji. Jangan hapus aplikasi lama.
   - Setelah membelokkan KA 63, lanjutkan misteri keluarga Karsa.
     Kalau sudah tamat di versi lama, buka Pilih bab lalu Karbon Biru.
   - Nama pembicara dan dialog tampil tanpa kotak latar.
   - Saat mengangkat telepon, karakter mendekati meja dan membungkuk.
-  - Jeda menghentikan dering telepon dan suara lain sampai kamu lanjut.
+  - Pengaturan Suara memisahkan Musik menu dari Suasana.
+  - Jeda dan peta menghentikan hujan, musik, dering telepon dan efek.
   - Jaga kelancaran menyesuaikan resolusi 3D dan penghalus tepi saat
     FPS turun. Pilihan awal dipulihkan setelah performa stabil.
   - Jika penyimpanan terakhir rusak, Lanjutkan mencoba cadangan sebelumnya.
-  - Ada kejutan visual dan suara keras. Sesuaikan volume efek sebelum main.
-
-Baru di versi 0.8.1
-  - Bisa memperbarui 0.8.0 dan 0.7.0 Uji tanpa menghapus aplikasi.
-  - Menu jeda dan Pengaturan tetap memperlihatkan adegan permainan.
-  - Pilih Peta saat jeda untuk melihat posisi dan tujuan. Panah putih
-    menunjukkan arah hadap, berlian menandai tujuan, dan tanda silang
-    berarti jalur tertutup.
-
-Baru di versi 0.8.0
-  - Ketuk ikon peta di samping tombol jeda untuk membuka peta penuh.
-  - Buka Pengaturan lalu Teks untuk mengatur ukuran dialog
-    atau tampilan tujuan. Penjelasan tujuan tetap ada di Catatan.
-  - Nama pembicara muncul di atas dialog. Waktu baca berhenti saat jeda.
-  - Kamera dan gerakan tangan saat menerima telepon diperbarui.
-
-Baru di versi 0.7
-  - Tembok berjendela di ruang tunggu tidak lagi bergaris saat kamera bergerak.
-  - Kamera lebih stabil saat melewati kusen pintu.
-  - Pintu gerbong yang terbuka tidak lagi menghalangi jalan di tangga.
-  - Langkah beralih lebih halus ke jalan cepat dan berhenti saat memuat ulang.
-  - Ada petunjuk baru tentang Karsa, suara ketukan, dan kejutan di KA 63.
-  - Jaga kelancaran mencoba menurunkan resolusi lagi saat FPS sangat rendah.
-
-Baru di versi 0.6
-  - Tidak nyangkut lagi di lembar seng dekat awal, atau di benda pendek lain.
-    Seng itu sekarang bisa diinjak dan bunyinya juga bunyi seng.
-  - Berputar pakai kaki: layar digeser, kepala dan dada menoleh dulu, sebentar
-    kemudian kakinya melangkah memutar, pinggulnya mengikuti. Geseran cepat
-    tidak ada yang hilang.
-  - Balok yang roboh, kursi, dan rak tidak bisa ditembus lagi. Di jembatan Bab 3
-    tiang rangka tidak lagi menembus badanmu di tempat berlindung.
-  - Kamera tidak tertinggal di balik dinding saat berputar di ruang sempit.
-  - Menutup Catatan atau kertas tidak lagi ikut menekan tombol di bawahnya.
-    Dulu bisa langsung keluar dari game.
-  - Ketukan senter tidak hilang saat lengannya masih turun.
-  - Saat jeda atau membaca, semuanya benar-benar berhenti.
-  - Tombol Kembali HP menutup kertas yang sedang dibaca.
+  - Ada kilatan cahaya, kejutan mendadak dan suara keras. Sesuaikan volume efek sebelum main.
 
 Isi: cerita lengkap sampai tamat
   Bab 1  Kereta Terakhir     stasiun
@@ -66,14 +32,6 @@ Isi: cerita lengkap sampai tamat
   Bab 3  Kali Lawang         rel, gardu, dan jembatan yang putus
   Bab 4–10  Misteri keluarga Karsa. Ada tiga akhir keluarga dan
             satu akhir lebih awal di Kali Lawang.
-
-Mulai Bab 4
-  Buka peta untuk menemukan dua berkas lalu datangi peti. Gunakan
-  Petunjuk jika buntu. Musuh berhenti saat kamu membaca atau memecahkan
-  teka-teki. Pilihan yang dikonfirmasi memengaruhi akhir cerita.
-  Di stasiun, tahan dia dengan sorot senter. Di kereta dan jembatan,
-  padamkan senter dan diam untuk membiarkan Penelepon lewat. Langkah
-  cepat akan memancingnya. Ikuti ketukan atau periksa peta.
 
 Kontrol
   Jempol kiri      jalan. Dorong sampai ujung untuk jalan cepat.
@@ -85,16 +43,9 @@ Kontrol
   Tombol peta      di samping tombol jeda
   Tombol jeda      kanan atas; tombol Kembali HP juga bisa
 
-Cara bertahan
-  Bab 1: dia diam selama kena cahaya, dan mendekat saat gelap atau tidak kamu
-  lihat. Menyorotnya membuat dia mundur, tapi baterai jalan terus.
-  Mulai Bab 2 aturannya terbalik. Baca kertas di sakumu.
-  Tempat yang lampunya menyala aman. Permainan tersimpan sendiri; pilih
-  "Lanjutkan" di layar judul untuk meneruskan.
-
-Lupa ceritanya?
-  Buka Jeda, lalu Catatan. Di situ ada tujuanmu sekarang dan semua yang sudah
-  kamu tahu.
+Simpanan dan catatan
+  Permainan tersimpan otomatis. Pilih Lanjutkan di layar judul.
+  Catatan di menu jeda memuat temuan dan ingatan karakter.
 
 Pengaturan (menu jeda)
   Mode grafis      Tinggi, Sedang, Hemat. Kalau tersendat, coba Hemat.

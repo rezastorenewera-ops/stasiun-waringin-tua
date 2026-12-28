@@ -8,8 +8,49 @@ func stream(n: String) -> AudioStreamWAV:
 	if not shots.has(n): shots[n] = load("res://audio/%s.wav" % n)
 	return shots[n]
 
+const Settings = preload("res://core/settings.gd")
+var score: AudioStreamPlayer
+var menu_active := false
+var mix_menu := 0.0
+var fades: Array[Tween] = []
+var frozen := false
+
+func menu_music(on: bool) -> void:
+	menu_active = on
+	if not on or score: return
+	score = AudioStreamPlayer.new()
+	score.bus = "Musik"
+	score.stream = load("res://audio/peron_malam.ogg")
+	score.volume_db = -65.0
+	add_child(score)
+	score.play()
+	# Start the rain behind the piano even during the slow shader warm-up.
+	loops.rain_yard.volume_db = -24.0
+	loops.rain_roof.volume_db = -25.0
+	mix_menu = 1.0
+
+func mix_title(dt: float) -> void:
+	if not score: return
+	mix_menu = move_toward(mix_menu,1.0 if menu_active else 0.0,dt * 0.85)
+	score.volume_db = move_toward(score.volume_db,0.0 if menu_active else -65.0,dt * 50.0)
+	if not menu_active and score.volume_db <= -65.0:
+		score.stop()
+		score.queue_free()
+		score = null
+
 var pending: Array[AudioStreamPlayer3D] = []
 func freeze(on: bool) -> void:
+	if frozen == on: return
+	frozen = on
+	# Freeze playheads AND silence the final mix, including reverb tails.
+	# Reapplying the settings while paused must not unmute the master.
+	if on:
+		Settings.paused_audio = true
+		AudioServer.set_bus_mute(0,true)
+	for fade in fades:
+		if not fade.is_valid(): continue
+		if on: fade.pause()
+		else: fade.play()
 	for voice in get_children():
 		if voice is AudioStreamPlayer or voice is AudioStreamPlayer3D:
 			voice.stream_paused = on
@@ -22,6 +63,8 @@ func freeze(on: bool) -> void:
 		for voice in pending:
 			if is_instance_valid(voice): voice.play()
 		pending.clear()
+		Settings.paused_audio = false
+		Settings.sound()
 
 func stop_all() -> void:
 	pending.clear()
@@ -31,6 +74,9 @@ func stop_all() -> void:
 func _exit_tree() -> void:
 	stop_all()
 	shots.clear()
+	if frozen:
+		Settings.paused_audio = false
+		Settings.sound()
 
 func setup(p: Node3D, s: Node3D, m: Node3D) -> void:
 	player = p; station = s; master = m
@@ -55,7 +101,7 @@ func under(q: Vector3) -> String: return station.under(q) if station.has_method(
 var going := {}
 func loop(n: String, where: Variant, on: bool, size := 3.0, db := 0.0) -> void:
 	if not on:
-		if going.has(n): var g: Node = going[n]; going.erase(n); var t := create_tween(); t.tween_property(g, "volume_db", -60.0, 0.9 if n != "telepon" else 0.02); t.tween_callback(g.queue_free)
+		if going.has(n): var g: Node = going[n]; going.erase(n); var t := create_tween(); fades = fades.filter(func(f: Tween) -> bool: return f.is_valid()); fades.append(t); t.tween_property(g, "volume_db", -60.0, 0.9 if n != "telepon" else 0.02); t.tween_callback(g.queue_free)
 		return
 	if going.has(n): return
 	var st := load("res://audio/%s.wav" % n) as AudioStreamWAV; st.loop_mode = AudioStreamWAV.LOOP_FORWARD; st.loop_end = int(st.get_length() * st.mix_rate + 0.5)
@@ -73,10 +119,17 @@ func hush(seconds: float) -> void:
 	hush_left = maxf(hush_left, seconds)
 
 func tick(dt: float, cam: Camera3D) -> void:
+	if frozen: return
+	mix_title(dt)
 	hush_left = maxf(0.0, hush_left - dt)
 	var target := -12.0 if hush_left > 0.0 else (-6.0 if player.receiver else 0.0)
 	hush_db = move_toward(hush_db, target, dt * (32.0 if target < hush_db else 8.0))
 	var k := inside(cam.global_position); var g := {"rain_yard": lerpf(1.0, 0.10, k) * wetness, "rain_roof": lerpf(0.85, 0.05, k) * wetness, "rain_inside": lerpf(0.12, 1.0, k) * wetness, "room_air": 0.25 + 0.75 * k, "dread": dread * 0.9, "bow": smoothstep(0.55, 1.0, dread) * 0.5}
+	if mix_menu > 0.0:
+		g.rain_yard = lerpf(g.rain_yard,0.17,mix_menu)
+		g.rain_roof = lerpf(g.rain_roof,0.15,mix_menu)
+		g.rain_inside = lerpf(g.rain_inside,0.055,mix_menu)
+		g.room_air = lerpf(g.room_air,0.15,mix_menu)
 	for n in g: var a: AudioStreamPlayer = loops[n]; a.volume_db = move_toward(a.volume_db, linear_to_db(maxf(g[n], 0.0004)) + hush_db, dt * 26.0)
 	if hum.is_empty(): return
 	hum[2].volume_db = -20.0 + linear_to_db(maxf(station.door_level, 0.0004)); drop_in -= dt

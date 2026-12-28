@@ -131,7 +131,7 @@ func start() -> void: awake = true; logo.hide(); backdrop.hide(); title.visible 
 func arrive() -> void: awake = false; logo.hide(); backdrop.hide(); touch.visible = false; title.visible = false; settings.visible = false; fade = 1.0; fade_to = 1.0      # from another chapter: no title page
 func pause(on: bool) -> void:
 	if on and not menu.visible:
-		for item in [puzzle, prompt, film, sheet, last, tapper, captions, aim_box, hint, kept, dot, middle, more, narration, cell, fps]:
+		for item in [puzzle, prompt, film, sheet, last, tapper, captions, hint, kept, dot, middle, more, narration, cell, fps]:
 			if item.visible:
 				before_pause.append(item)
 				item.hide()
@@ -155,7 +155,7 @@ var finished_once := false      # the end was reached before: every chapter can 
 signal chapter_asked(n: int)
 var chooser := MenuList.new()
 func choose(on: bool) -> void: chooser.visible = on; title.visible = not on; buttons["bab/Kereta Terakhir" if on else "judul/Pilih bab"].grab_focus()
-var line: Label; var line_t := 0.0; var aim_box := VBoxContainer.new(); var aim_text: Label; var aim_t := 0.0; var middle: Label; var middle_t := 0.0; var middle_over := false; var prompt: Label; var kept: Label; var kept_t := 0.0; var cell := Control.new(); var charge := 1.0; var cell_a := 0.0
+var line: Label; var line_t := 0.0; var middle: Label; var middle_t := 0.0; var middle_over := false; var prompt: Label; var kept: Label; var kept_t := 0.0; var cell := Control.new(); var charge := 1.0; var cell_a := 0.0
 var sheet := ColorRect.new(); var sheet_head: Label; var sheet_body: Label; var film := Control.new(); var film_dot := ColorRect.new(); var film_time: Label; var film_base := 0.0; var last := VBoxContainer.new()
 func shadowed(l: Label) -> Label: l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85)); l.add_theme_constant_override("shadow_outline_size", 8); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; return l
 func story_page() -> void:
@@ -180,26 +180,18 @@ func story_page() -> void:
 		l.add_theme_color_override("font_outline_color", Color(0,0,0,0.78))
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		captions.add_child(l)
-	aim_box.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	aim_box.offset_top = 49
-	aim_box.modulate.a = 0.0
-	aim_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	aim_text = shadowed(text("",23,strong))
-	aim_text.add_theme_color_override("font_color",Look.AMBER)
-	aim_box.add_child(aim_text)
-	aim_why = shadowed(text("",18,body))
-	aim_why.visible = false
-	aim_box.add_child(aim_why)
-	page.add_child(aim_box)
 	prompt = shadowed(text("", 24, strong)); prompt.set_anchors_preset(Control.PRESET_CENTER); prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH; prompt.offset_top = 70; prompt.visible = false; page.add_child(prompt)
 	kept = shadowed(text("Tersimpan", 18, body, 0.75)); kept.set_anchors_preset(Control.PRESET_TOP_RIGHT); kept.grow_horizontal = Control.GROW_DIRECTION_BEGIN; kept.offset_right = -222 if t else -40; kept.offset_top = 34; kept.modulate.a = 0.0; page.add_child(kept)
 	cell.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); cell.offset_left = 44; cell.offset_top = -64; cell.mouse_filter = Control.MOUSE_FILTER_IGNORE; cell.draw.connect(draw_cell); cell.visible = not t; page.add_child(cell)
 	# paper
 	full(sheet); sheet.color = Color(0, 0, 0, 0.55); sheet.mouse_filter = Control.MOUSE_FILTER_STOP; sheet.visible = false; tap_on(sheet, func() -> void: closed.emit())
-	var paper := PanelContainer.new(); var st := StyleBoxFlat.new(); st.bg_color = Color(0.80, 0.75, 0.63); st.set_content_margin_all(38); st.content_margin_left = 50; st.content_margin_right = 50; st.shadow_color = Color(0, 0, 0, 0.6); st.shadow_size = 24; paper.add_theme_stylebox_override("panel", st); paper.custom_minimum_size.x = 720; paper.set_anchors_preset(Control.PRESET_CENTER); paper.grow_horizontal = Control.GROW_DIRECTION_BOTH; paper.grow_vertical = Control.GROW_DIRECTION_BOTH; paper.rotation_degrees = -0.6; paper.mouse_filter = Control.MOUSE_FILTER_IGNORE; sheet.add_child(paper)
-	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 16); paper.add_child(v); sheet_head = text("", 26, strong); sheet_body = text("", 21, body)
+	var paper := PanelContainer.new(); var st := StyleBoxFlat.new(); st.bg_color = Color("d9caa9"); st.set_content_margin_all(43); st.content_margin_left = 50; st.content_margin_right = 50; st.shadow_color = Color(0, 0, 0, 0.6); st.shadow_size = 24; paper.add_theme_stylebox_override("panel", st); paper.custom_minimum_size.x = 720; paper.set_anchors_preset(Control.PRESET_CENTER); paper.grow_horizontal = Control.GROW_DIRECTION_BOTH; paper.grow_vertical = Control.GROW_DIRECTION_BOTH; paper.rotation_degrees = -0.6; paper.mouse_filter = Control.MOUSE_FILTER_IGNORE; sheet.add_child(paper)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 16); paper.add_child(v); sheet_head = text("", 34, Look.DISPLAY); sheet_body = text("", 22, body)
+	paper.draw.connect(draw_paper.bind(paper))
+	sheet_body.add_theme_constant_override("line_spacing",4)
+	v.add_theme_constant_override("separation",31)
 	for l in [sheet_head, sheet_body]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.add_theme_color_override("font_color", Color(0.13, 0.11, 0.10)); l.custom_minimum_size.x = 620; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(l)
-	var foot := shadowed(text("Ketuk buat nutup" if t else "%s buat nutup" % Settings.key_name("aksi"), 19, body, 0.7)); foot.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); foot.offset_top = -46; foot.offset_bottom = -14; sheet.add_child(foot); page.add_child(sheet)
+	var foot := shadowed(text("×" if t else Settings.key_name("aksi"), 23, body, 0.7)); foot.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); foot.offset_top = -46; foot.offset_bottom = -14; sheet.add_child(foot); page.add_child(sheet)
 	# the recording
 	full(film); film.visible = false; film.draw.connect(draw_film); film_dot.color = Color(0.95, 0.12, 0.08); film_dot.size = Vector2(16, 16); film_dot.position = Vector2(64, 58); film.add_child(film_dot); var r := shadowed(text("REC", 26, strong)); r.position = Vector2(90, 48); film.add_child(r); film_time = shadowed(text("", 26, strong)); film_time.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); film_time.offset_left = 64; film_time.offset_top = -84; film.add_child(film_time); page.add_child(film)
 	middle = shadowed(text("", 32, thin)); full(middle); middle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; middle.modulate.a = 0.0; middle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; middle.offset_left = 90; middle.offset_right = -90; page.add_child(middle)
@@ -216,7 +208,7 @@ func story_page() -> void:
 	middle.offset_right = -150
 	middle.add_theme_font_size_override("font_size",29)
 	middle.add_theme_font_override("font",body)
-	more = text("Ketuk buat lanjut" if t else "%s buat lanjut" % Settings.key_name("aksi"), 18, body, 0.6); more.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); more.offset_top = -70; more.offset_bottom = -40; more.modulate.a = 0.0; page.add_child(more); full(tapper); tapper.mouse_filter = Control.MOUSE_FILTER_STOP; tapper.visible = false; tap_on(tapper, func() -> void: closed.emit()); page.add_child(tapper)
+	more = text("›" if t else Settings.key_name("aksi"), 21, body, 0.6); more.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); more.offset_top = -70; more.offset_bottom = -40; more.modulate.a = 0.0; page.add_child(more); full(tapper); tapper.mouse_filter = Control.MOUSE_FILTER_STOP; tapper.visible = false; tap_on(tapper, func() -> void: closed.emit()); page.add_child(tapper)
 	full(last); last.alignment = BoxContainer.ALIGNMENT_CENTER; last.add_theme_constant_override("separation", 8); last.visible = false; page.add_child(last); at += 0
 # Keep the baseline anchored when a sentence wraps or the safe area changes.
 func place_dialogue() -> void:
@@ -241,8 +233,7 @@ func tell(s: String, seconds := 4.0, who := "Aku · dalam hati") -> void:
 	place_dialogue()
 	captions.reset_size()
 	line_t = seconds
-func goal(s: String, show := true, why := "") -> void: aim_on = s != ""; aim_t = 4.0 if show and s != "" else 0.0; if s != "": aim_text.text = s; aim_why.text = why
-var aim_on := false; var aim_why: Label; var more: Label; var tapper := Control.new(); var notebook := ColorRect.new(); var notebook_text: Label
+var more: Label; var tapper := Control.new(); var notebook := ColorRect.new(); var notebook_text: Label
 func story(s: String) -> void:      # a page of the story on black; "" when it is over
 	tapper.visible = s != ""; middle.modulate.a = 0.0; middle.text = s; middle_t = 999.0 if s != "" else 0.0; middle_over = true; more.modulate.a = 0.0
 signal journal_asked
@@ -255,7 +246,24 @@ func card(s: String, seconds := 3.0, over := false) -> void: middle.text = s; mi
 func saved() -> void: kept_t = 2.6
 func offer(s: String) -> void:
 	if Settings.touch: touch.offer(s)
-	else: prompt.visible = s != ""; prompt.text = "[ %s ]   %s" % [Settings.key_name("aksi"), s]
+	else: prompt.visible = s != ""; prompt.text = "[ %s ]" % Settings.key_name("aksi")
+func draw_paper(paper: Control) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1974
+	var w := paper.size.x
+	var h := paper.size.y
+	var ink := Color("723d29")
+	for i in 1300:
+		var p := Vector2(rng.randf_range(1,w-9),rng.randf_range(1,h-2))
+		paper.draw_line(p,p+Vector2(rng.randf_range(1,8),rng.randf_range(-1,1)),Color(ink,rng.randf_range(0.01,0.085)),1.0)
+	for i in 14:
+		paper.draw_rect(Rect2(i,i,w-2*i,h-2*i),Color(ink,0.09/(1+i*0.35)),false,1)
+	var y := 43.0 + sheet_head.size.y + 10.0
+	paper.draw_line(Vector2(50,y),Vector2(w-50,y),Color(ink,0.65),1.5,true)
+	paper.draw_line(Vector2(50,y+4),Vector2(w-50,y+4),Color(ink,0.33),1.0,true)
+	for x in [26.0,30.0]:
+		paper.draw_line(Vector2(x,1),Vector2(x,h-1),Color(ink,0.35),1.0,true)
+
 func note(head: String, words: String) -> void: sheet_head.text = head; sheet_body.text = words; sheet.visible = true; thumbs()
 func close_note() -> void: sheet.visible = false
 func rec(on: bool, _at: String) -> void: film.visible = on; thumbs(); fps.modulate.a = 0.0 if on else 1.0
@@ -264,7 +272,7 @@ func credits(rows: Array) -> void:
 	for c in last.get_children(): c.queue_free()
 	for r in rows: last.add_child(gap(r[1]) if r[0] == "" else text(r[0], r[1], thin if r[1] > 30 else body, 1.0 if r[1] > 24 else 0.65))
 	last.add_child(gap(26)); last.add_child(button("tamat", "Kembali ke judul", func() -> void: home_asked.emit())); last.visible = true; thumbs(); last.modulate.a = 0.0; create_tween().tween_property(last, "modulate:a", 1.0, 1.6); buttons["tamat/Kembali ke judul"].grab_focus()
-func book_page() -> void:      # "Catatan": the goal and what he knows so far
+func book_page() -> void:      # "Catatan": what he knows so far
 	full(notebook)
 	notebook.color = Color.TRANSPARENT
 	notebook.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -314,10 +322,8 @@ func story_tick(dt: float) -> void:
 	var speaking := line_t > 0.0 and not page_open
 	captions.modulate.a = move_toward(captions.modulate.a, 1.0 if speaking else 0.0, dt * 6.0)
 	var free := not (page_open or speaking or film.visible or cinematic or fade > 0.45)
-	if free and hint_t <= 0.0: aim_t -= dt
-	aim_box.modulate.a = move_toward(aim_box.modulate.a, 1.0 if Settings.guidance and free and aim_t > 0.0 and hint_t <= 0.0 else 0.0, dt * 5.0)
 	kept_t -= dt
-	kept.modulate.a = move_toward(kept.modulate.a, 0.85 if free and kept_t > 0.0 and aim_t <= 0.0 else 0.0, dt * 3.0)
+	kept.modulate.a = move_toward(kept.modulate.a, 0.85 if free and kept_t > 0.0 else 0.0, dt * 3.0)
 	if free: hint_t -= dt
 	hint.modulate.a = move_toward(hint.modulate.a, 0.85 if free and hint_t > 0.0 else 0.0, dt * 5.0)
 	more.modulate.a = move_toward(more.modulate.a, 0.85 if tapper.visible and middle_t < 997.0 else 0.0, dt * 1.2)

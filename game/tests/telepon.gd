@@ -20,7 +20,7 @@ func run() -> void:
 	c.aim("Angkat telepon di kantor kepala stasiun")
 	game.toggle_map()
 	var chart = hud.pause_view.chart
-	check(chart.targets.size() == 1 and chart.points.has("kantor"), "peta menandai telepon kantor")
+	check(chart.points.has("kantor") and not "targets" in chart, "peta hanya menunjukkan denah")
 	game.back()
 	var prop: Node3D = game.station.prop("gagang")
 	var rest := prop.global_transform
@@ -54,7 +54,7 @@ func run() -> void:
 			held = true
 			elbow = elbow and p.bone_at("lowerarm01.L").y < p.bone_at("upperarm01.L").y
 		if i == 165:
-			check(hud.speaker.text == "PENELEPON" and hud.aim_box.modulate.a < 0.01, "pembicara jelas tanpa tujuan ganda")
+			check(hud.speaker.text == "PENELEPON" and not "aim_box" in hud, "pembicara jelas tanpa tujuan ganda")
 			check(not game.cam.post.is_empty(), "gambar dekat dari sisi gagang")
 			game.pause(true)
 			var left: float = hud.line_t

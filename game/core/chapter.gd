@@ -35,9 +35,7 @@ func layout() -> void:
 # ---- start, checkpoints
 func opening() -> void:      # a new night
 	player.draining = false; player.charge = 1.0; aim("Masuk ke stasiun"); keep("Peron", true)
-	hud.veil(0.0, 2.6); after(1.2, func() -> void: hud.card("Bab 1: Kereta Terakhir", 4.2)); after(6.4, func() -> void: hud.tell("Di sinilah Mbah turun. Kenapa cuma dia?", 5.0)); after(13.0, func() -> void:
-		if not has("masuk"): hud.tell("Kamera masih di tas. Cari buku dinasnya dulu.", 4.0))
-	after(3.0, func() -> void: hud.say("Jempol kiri buat jalan, geser di kanan buat lihat-lihat" if Settings.touch else "%s %s %s %s buat jalan, mouse buat lihat-lihat" % ["maju", "kiri", "mundur", "kanan"].map(Settings.key_name), 7.0))
+	hud.veil(0.0, 2.6); after(1.2, func() -> void: hud.card("Bab 1: Kereta Terakhir", 4.2)); after(6.4, func() -> void: hud.tell("Di sinilah Mbah turun. Kenapa cuma dia?", 5.0))
 func after_restore() -> void:
 	lost = -1.0; crank = -1.0; if has("listrik") and not has("berdering"): ring(3.0)      # closed the game in the quiet before the telephone
 func rebuild() -> void:      # the station as the marks say it is
@@ -76,7 +74,6 @@ var lost := -1.0
 func first_steps(dt: float) -> void:
 	var p: Vector3 = player.global_position; var near := p.distance_to(master.global_position)
 	if p.z < 0.9 and p.x < 3.3 and p.x > -2.4 and not has("lampu"): f.lampu = true; station.fail_door()
-	if has("lampu") and p.z < -0.2 and not player.torch_up and (station.door_t > 6.6 or station.door_level < 0.2) and not has("listrik") and once("senter"): hud.say("Ketuk tombol senter buat nyalain" if Settings.touch else "%s buat nyalain senter" % Settings.key_name("senter"), 6.0, "senter")
 	if player.torch_up: hud.unsay("senter")
 	if p.z < -3.2 and p.x < 6.6 and has("lampu") and not has("masuk"):
 		f.masuk = true
@@ -100,12 +97,8 @@ func first_steps(dt: float) -> void:
 					if goal == "Intip ruang tunggu": aim("Nyalain listrik di ruang genset"))
 				after(9.0, func() -> void:
 					if not has("panel") and not has("sekring"): hud.tell("Padahal stasiun ini udah kosong dari 1974.", 4.5))
-				after(14.6, func() -> void:
-					if goal == "Nyalain listrik di ruang genset": hud.tell("Yang papan kuning di belakang itu ruang gensetnya.", 4.5))
-	if has("hilang") and has("sekring") and not has("listrik") and once("aturan"): after(9.0, func() -> void: hud.say("Dia cuma gerak kalau gelap. Sorot biar dia diam, tapi baterainya cepat habis.", 8.0))
-	if has("terpasang") and not has("listrik") and p.z > -14.0 and once("engkol_lupa"): hud.tell("Eh, gensetnya belum diengkol.", 3.5)
 	if has("kirim") and p.z > 15.35 and film < 0.0 and falling < 0.0 and not locked: ending()
-	if has("padam") and not has("kirim") and p.x < -6.6 and not has("di_gerbong"): f.di_gerbong = true; hud.tell("Peluitnya pasti di ruang kondektur, di ujung sana.", 5.0)
+	if has("padam") and not has("kirim") and p.x < -6.6 and not has("di_gerbong"): f.di_gerbong = true; hud.tell("Bau tembakau Mbah. Masih sama.", 5.0)
 
 func gate() -> void: work(Vector3(0.55, 1.15, 14.85), 1.0, func() -> void: sound.at("gate_rattle", Vector3(0.55, 1.1, 14.9), -4.0); hud.tell("Lho, dirantai. Tadi kan aku masuk lewat sini.", 4.5))
 func office_door() -> void:
@@ -125,7 +118,7 @@ func fuse() -> void: work(Vector3(4.045, 1.10, 4.32), 1.1, func() -> void: f.sek
 func turn_crank() -> void:
 	var at := Vector3(1.69, 0.60, -17.9)
 	if not has("terpasang"):
-		work(at, 1.0, func() -> void: sound.at("engkol_0", at, -8.0); hud.tell("Nggak mau nyala. Panelnya kosong." if has("panel") else "Mati. Coba cek panel listriknya.", 4.0))
+		work(at, 1.0, func() -> void: sound.at("engkol_0", at, -8.0); hud.tell("Nggak mau nyala. Panelnya kosong." if has("panel") else "Kok nggak ada suaranya?", 4.0))
 		if not has("sekring") and not has("panel"): aim("Cek panel listrik")
 		return
 	locked = true; player.control = false; player.face_to = clamp_yaw(-PI / 2); player.reach(at, true, 5.0); var n := int(f.get("engkol", 0)) + 1; f.engkol = n
@@ -134,7 +127,6 @@ func turn_crank() -> void:
 func cranked(n: int) -> void:
 	crank = -1.0; free_hands()
 	if n >= 4: power_on()
-	else: hud.goal("Engkol gensetnya: %d dari 4" % n, true)
 func power_on() -> void:
 	f.listrik = true; aim("", false); sound.at("genset_hidup", Vector3(2.7, 0.6, -17.9), 2.0, 1.0, 4.0); station.engine_to = 1.0; player.draining = true
 	after(3.4, func() -> void: sound.loop("genset", Vector3(2.7, 0.6, -17.9), true, 3.0, -7.0))
@@ -159,10 +151,10 @@ func phone() -> void:
 	after(t + 2.2 - 0.84, lower_phone)
 	after(t + 2.2, func() -> void: hang_up(); aim("Baca buku dinas di meja"); keep("Kantor Kepala Stasiun"))
 func close() -> void:
-	super.close(); if has("buku") and not has("tuas") and once("rencana"): after(0.6, func() -> void: hud.tell("Jadi keretanya ditahan. Nggak pernah diberangkatkan.", 4.6)); after(5.8, func() -> void: hud.tell("Kalau tiga tandanya kukasih, mungkin gerbangnya kebuka.", 5.0))
-func disc() -> void: work(Vector3(3.74, 1.40, 8.9), 1.1, func() -> void: f.papan = true; station.prop("papan").visible = false; sound.at("ambil", player.global_position + Vector3.UP, -6.0); hud.tell("Papan hijau. Ini buat tanda yang terakhir.", 3.5); aim("Tarik tuas sinyal di pojok kantor"))
+	super.close(); if has("buku") and not has("tuas") and once("rencana"): after(0.6, func() -> void: hud.tell("Jadi keretanya ditahan. Nggak pernah diberangkatkan.", 4.6)); after(5.8, func() -> void: hud.tell("Terus siapa yang nelepon tadi?", 5.0))
+func disc() -> void: work(Vector3(3.74, 1.40, 8.9), 1.1, func() -> void: f.papan = true; station.prop("papan").visible = false; sound.at("ambil", player.global_position + Vector3.UP, -6.0); hud.tell("Di foto lama, Mbah pegang papan ini.", 3.5); aim("Tarik tuas sinyal di pojok kantor"))
 func pull() -> void:
-	if not (has("buku") and has("papan")): hud.tell("Tuas sinyal. Aku belum tahu urutannya." if not has("buku") else "Papan hijaunya dulu. Itu, masih di dinding.", 4.0); return
+	if not (has("buku") and has("papan")): hud.tell("Tuas sinyal. Aku belum tahu urutannya." if not has("buku") else "Ada bekas cat hijau di pegangannya.", 4.0); return
 	keep("Kantor Kepala Stasiun"); locked = true; player.control = false; player.face_to = clamp_yaw(PI); player.reach(Vector3(4.35, 1.36, 12.10), true, 3.6)
 	for i in 19: after(0.75 + i * 0.03, func() -> void: lever = lerpf(16.0, -28.0, Curves.smooth(i / 18.0)); station.prop("tuas").rotation_degrees.x = lever; player.reach(station.prop("tuas").to_global(Vector3(0, 0.80, 0)), true, 9.0))
 	after(0.72, func() -> void: sound.at("tuas", Vector3(4.35, 0.8, 11.95), 0.0))
@@ -179,14 +171,14 @@ func blackout() -> void:
 		player.flinch()
 		cam.kick = 0.013
 		Settings.hum(90,0.45))
-	after(5.2, func() -> void: hud.tell("Mati semua. Peluitnya ada di gerbong jalur dua.", 5.0); aim("Ambil peluit di gerbong jalur 2"); if not has("pintu_peron"): hud.say("Ada pintu ke peron di samping kantor", 6.0)); follow_up(8.5)
+	after(5.2, func() -> void: hud.tell("Mati semua. Tadi ada yang meniup peluit.", 5.0); aim("Ambil peluit di gerbong jalur 2")); follow_up(8.5)
 	after(6.4, func() -> void: sound.at("dia_kunci_0", Vector3(7.5, 1.0, 4.4), 0.0))
 
 # ---- 6: across the track
 func bar() -> void:
 	if not has("tuas"): hud.tell("Palang jalur. Belum perlu turun ke rel.", 3.5); return
 	work(Vector3(-1.66, 0.95, 6.6), 1.0, func() -> void: f.palang = true; station.open("palang", 1.6); master.unlock("palang"); sound.at("gerbang_buka", Vector3(-1.66, 0.9, 7.0), -14.0, 1.5))
-func lantern() -> void: work(Vector3(-6.892, 1.24, -16.1), 1.3, func() -> void: f.lentera = true; station.lamp("lentera", true); sound.at("saklar", Vector3(-6.9, 1.2, -16.1), -16.0, 1.7); keep("Gerbong"); hud.tell("Selama lenteranya nyala, dia nggak bakal masuk ke sini.", 5.0); if has("peluit"): shut_in())
+func lantern() -> void: work(Vector3(-6.892, 1.24, -16.1), 1.3, func() -> void: f.lentera = true; station.lamp("lentera", true); sound.at("saklar", Vector3(-6.9, 1.2, -16.1), -16.0, 1.7); keep("Gerbong"); hud.tell("Sejak lentera ini nyala, langkahnya berhenti.", 5.0); if has("peluit"): shut_in())
 func take_whistle() -> void: work(Vector3(-7.18, 1.78, -15.50), 1.1, func() -> void: f.peluit = true; station.prop("peluit").visible = false; sound.at("ambil", player.global_position + Vector3.UP, -6.0); hud.tell("Peluit Mbah. Ditinggal gitu aja.", 3.6); aim("Balik ke peron, berdiri di tanda putih"); if has("lentera"): shut_in())
 func shut_in() -> void:
 	master.call_off()

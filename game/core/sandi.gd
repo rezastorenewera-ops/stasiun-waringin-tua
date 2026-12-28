@@ -1,6 +1,6 @@
 extends RefCounted
 ## A relay is scrambled by reversible switches. A wire board is a rotated
-## spanning tree. Both start solvable and have a constructive hint at any time.
+## spanning tree. Both start solvable by construction.
 const DIR := [Vector2i.UP,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT]
 var spec: Array
 var kind: String
@@ -12,7 +12,6 @@ var remaining := {}
 var sequence: Array[int] = []
 var selected := -1
 var options: Array = []
-var tip := -1
 
 func _init(task: Array, choices := []) -> void:
 	spec = task
@@ -67,7 +66,6 @@ func power() -> void:
 				queue.append(k)
 
 func press(i: int) -> void:
-	tip = -1
 	match kind:
 		"relai":
 			if not remaining.erase(i): remaining[i] = true
@@ -98,17 +96,3 @@ func solved() -> bool:
 			for i in sequence.size():
 				if spec[2][i] != options[sequence[i]]: return false
 	return true
-
-func hint() -> String:
-	if kind == "pilih": return "Pilih satu, lalu konfirmasi. Pilihan ini permanen."
-	if solved(): return "Sudah cocok. Periksa jawabanmu."
-	match kind:
-		"relai":
-			tip = remaining.keys()[0]
-			return "Tekan lampu yang ditandai lingkaran."
-		"jalur":
-			for i in cells.size():
-				if cells[i] != answer[i]:
-					tip = i
-					return "Putar bagian yang dilingkari satu langkah."
-	return spec.back()

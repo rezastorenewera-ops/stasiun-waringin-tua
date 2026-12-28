@@ -39,7 +39,6 @@ func screen(q: Dictionary) -> void:      # story screens: "main" (aim, thought, 
 		"buku": h.pause(true); c.aim(q.get("tuju", "")); h.journal(c.journal())
 		"tujuan": c.aim(q.tuju)
 		"jatuh": h.fade = 1.0; h.fade_to = 1.0; h.card(q.text, 4.0, true)
-	if q.get("goal", "") != "": h.goal(q.goal)
 	if q.get("tell", "") != "": h.tell(q.tell, 5.0)
 	if q.has("dia"): game.master.visible = true; game.master.global_position = Vector3(q.dia[0], s_height(q), q.dia[1]); game.master.rotation.y = deg_to_rad(q.dia[2]); c.due.clear()
 	for k in int(q.get("sec", 1.0) * 60.0): game.frame(1.0 / 60.0); h.tick(1.0 / 60.0, 60.0); h.touch.charge = game.player.charge; h.touch.shown.kocok = game.player.charge < 0.16; h.touch.tick(1.0 / 60.0)

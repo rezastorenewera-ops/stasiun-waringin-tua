@@ -61,8 +61,7 @@ func turn_leaf() -> void:
 	if not leaves.is_empty(): hud.story(leaves[0]); return
 	hud.story(""); locked = false; player.control = true; var g := leaf_then; leaf_then = Callable(); g.call()
 func journal() -> String:      # "Catatan" in the pause menu
-	var o := ""; if goal != "": o = "Tujuan: %s.%s\n\n" % [goal.trim_suffix("."), ("\n" + String(Words.WHY.get(goal, "")) + ".") if Words.WHY.has(goal) else ""]
-	return (o + "Yang kutahu sejauh ini:\n" + "\n".join(Told.known(part, f).map(func(x: String) -> String: return "•  " + x))).replace("?.", "?")
+	return "\n\n".join(Told.known(part,f))
 static func file(testing := false) -> String: return "user://simpan_uji.cfg" if testing else "user://simpan.cfg"
 # Validate the complete checkpoint before choosing a scene or changing the player.
 # The bad ending uses the last visit to the switch and never writes a new save.
@@ -148,7 +147,7 @@ func restore() -> void:
 	else: player.torch_up = false; player.arm = 0.0; player.raise_t = -1.0; player.lit = false; player.power = 0.0
 	cam.snap(player.global_position, kept.yaw); cam.aim_w = 1.0 if player.torch_up else 0.0; follow_up(5.0); after_restore()
 func next_chapter(n: int, carry := {}) -> void: game.go(n, carry)
-func aim(s: String, show := true) -> void: goal = s; hud.goal(s, show, Words.WHY.get(s, ""))
+func aim(s: String, _show := true) -> void: goal = s
 func hunt(from: Array, pace: float, wait := 3.0) -> void:      # the first of these places that is far enough and out of sight
 	var best: String = from[0]; var far := -1.0
 	for n in from:
@@ -167,7 +166,7 @@ func tick(dt: float) -> void:
 	if falling >= 0.0: grip(dt); return
 	if not is_nan(look_to): cam.yaw = lerp_angle(cam.yaw, look_to, 1.0 - exp(-dt * 2.2)); cam.pitch = lerpf(cam.pitch, 0.02, 1.0 - exp(-dt * 2.0))
 	holding()
-	if live: events(dt); weak_battery()
+	if live: events(dt)
 	seek(); suspense(dt)
 func holding() -> void:      # something in his left hand
 	match hold:
@@ -193,7 +192,6 @@ func answer_phone() -> void:
 	player.at_phone = true
 	player.reach(at, true, 2.2)
 	hud.offer("")
-	hud.aim_t = 0.0
 	hud.hint_t = 0.0
 
 func lift_phone() -> void:
@@ -236,7 +234,6 @@ func hang_up() -> void:
 	f.telepon = true
 	free_hands()
 
-func weak_battery() -> void: if player.draining and player.charge < 0.16 and once("baterai_lemah"): hud.say("Baterainya mau habis. Ketuk tombol kocok, atau goyangin HP-mu" if Settings.touch else "Baterainya mau habis. %s buat ngocok senter" % Settings.key_name("kocok"), 7.0, "kocok")
 func seek() -> void:      # what is within reach, straight ahead
 	var previous: String = focus.get("id","")
 	focus = {}; if locked or reading or not player.control or game.state != game.PLAY: hud.offer(""); return
@@ -296,4 +293,4 @@ func read(id: String) -> void:
 	read_now(id)
 func read_now(_id: String) -> void: pass
 func close() -> void:
-	reading = false; player.control = true; sound.flat("kertas", -14.0); hud.close_note(); hud.goal(goal, true, Words.WHY.get(goal, ""))
+	reading = false; player.control = true; sound.flat("kertas", -14.0); hud.close_note()

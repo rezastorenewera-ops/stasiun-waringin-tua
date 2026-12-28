@@ -13,9 +13,12 @@ func _ready() -> void:
 	visibility_changed.connect(reseat)
 
 func option(b: Button) -> void:
+	b.add_theme_font_override("font",Look.DISPLAY)
+	b.add_theme_font_size_override("font_size",34)
+	b.add_theme_color_override("font_color",Color(0.95,0.94,0.90,0.67))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = SIZE_FILL
-	b.custom_minimum_size = Vector2(250,61)
+	b.custom_minimum_size = Vector2(250,66)
 	b.mouse_entered.connect(func() -> void:
 		if b.is_visible_in_tree() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			b.grab_focus())
@@ -46,6 +49,6 @@ func move_cursor(y: float) -> void:
 
 func _draw() -> void:
 	if cursor < 0.0: return
-	var tip := Vector2(-22,cursor)
-	draw_line(tip - Vector2(48,0),tip,Look.TEXT,1.4,true)
-	draw_colored_polygon(PackedVector2Array([tip+Vector2(-4,0),tip+Vector2(1,-5),tip+Vector2(6,0),tip+Vector2(1,5)]),Look.TEXT)
+	var tip := Vector2(-18,cursor+1)
+	draw_line(tip-Vector2(59,0),tip,Look.AMBER,1.4,true)
+	draw_line(tip-Vector2(6,0),tip,Look.TEXT,3.8,true)

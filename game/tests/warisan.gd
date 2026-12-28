@@ -66,6 +66,12 @@ func visit(g: Node, key: String) -> bool:
 	check(c.reading,"terbuka "+key)
 	return c.reading
 
+func next_move(m: Model) -> int:
+	if m.kind == "relai": return m.remaining.keys()[0]
+	for i in m.cells.size():
+		if m.cells[i] != m.answer[i]: return i
+	return -1
+
 func solve(panel: Control) -> void:
 	var m: Model = panel.model
 	check(not m.solved(),"terkunci "+m.kind)
@@ -84,11 +90,12 @@ func solve(panel: Control) -> void:
 		_:
 			for i in 128:
 				if m.solved(): break
-				panel.help()
-				if m.tip < 0: break
-				panel.act(m.tip)
+				panel.act(next_move(m))
 	check(m.solved(),"jawaban "+m.kind)
-	panel.check.pressed.emit()
+	if m.cells.is_empty(): panel.check.pressed.emit()
+	else:
+		check(not panel.check.visible and panel.loose,"mekanisme otomatis")
+		panel.movement.custom_step(0.32)
 
 func evade(g: Node) -> void:
 	var m = g.master
@@ -141,8 +148,7 @@ func run() -> void:
 			for j in 47: test.press((j*j+13)%test.cells.size())
 			for j in 128:
 				if test.solved(): break
-				test.hint()
-				test.press(test.tip)
+				test.press(next_move(test))
 			check(test.solved(),"bisa pulih setelah salah "+item[1])
 	Game.arriving = {"to":6,"carry":{},"elapsed":98.0}
 	change_scene_to_file(Game.SCENES[1])
@@ -171,6 +177,14 @@ func run() -> void:
 					for tick in 10: g.frame(0.1)
 					check(c.resume() and (not c.in_memory() or c.f.reel == beat+1),"simpan ingatan")
 				check(not c.in_memory(),"kembali dari ingatan")
+			if step == 0:
+				check(not c.find(c.current()[0]).is_empty(),"kunci tersedia sejak awal")
+				if id == 6:
+					check(visit(g,c.current()[0]),"akses tanpa catatan")
+					g.hud.puzzle.act(0)
+					g.back()
+					check(c.f.found.is_empty() and c.f.step == 0,"kunci belum terbuka")
+					check(c.resume(),"tinggalkan kunci")
 			var targets: Array = c.targets()
 			if step%2: targets.reverse()
 			if step == 1:
@@ -184,7 +198,7 @@ func run() -> void:
 					g.hud.pause(false)
 				g.pause(true)
 				g.hud.pause_view.chart.refresh(c)
-				check(g.hud.pause_view.chart.targets.size() == 2,"dua titik peta")
+				check(not "targets" in g.hud.pause_view.chart and not "aim_box" in g.hud,"peta tanpa bocoran")
 				g.pause(false)
 				c.lure()
 				check(c.ready_at > c.clock,"umpan aktif")
@@ -192,6 +206,7 @@ func run() -> void:
 			for key in targets:
 				if not visit(g,key): quit(1); return
 				check(g.hud.sheet.visible,"dokumen")
+				if id == 6 and step == 0 and c.f.found.size() == 1: await snap("dokumen")
 				g.back()
 				if c.f.found.size() == 1:
 					check(c.resume() and c.f.found.has(key),"lanjut dari berkas")
