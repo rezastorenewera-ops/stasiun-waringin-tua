@@ -1,10 +1,10 @@
 # Stasiun Waringin Tua
 
-## Unduhan 0.9.0
+## Unduhan 0.9.0 · Build 11
 
-- **[Android 7+ · arm64 · APK Uji](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua-0.9.0-uji.apk)** · 151.1 MB
-- **[Windows · x86-64 · ZIP](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.0_Windows.zip)** · 146.2 MB
-- **[Linux · x86-64 · tar.gz](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.0_Linux.tar.gz)** · 137.8 MB
+- **[Android 7+ · arm64 · APK Uji](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua-0.9.0-uji.apk)** · 151.7 MB
+- **[Windows · x86-64 · ZIP](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.0_Windows.zip)** · 146.8 MB
+- **[Linux · x86-64 · tar.gz](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.0_Linux.tar.gz)** · 138.4 MB
 - [SHA-256 untuk ketiga paket](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/SHA256SUMS)
 
 Baca [petunjuk pemasangan dan catatan rilis](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.0). Android Uji bisa dipasang di atas 0.8.1 Uji. Simpan aplikasi lama sampai pembaruan selesai.
@@ -13,6 +13,8 @@ Baca [petunjuk pemasangan dan catatan rilis](https://github.com/rezzrlnmyy/stasi
 
 Pernah menamatkan versi sebelumnya? Buka **Pilih bab → Karbon Biru** untuk langsung masuk ke penyelidikan keluarga. Jika baru pertama main, pilih **Mulai**. Cerita panjang terbuka setelah KA 63 berbelok.
 
+Menu utama memadukan hujan dan musik orisinal **Peron Malam**. Pengaturan suara memisahkan keduanya. Saat jeda atau membuka peta, audio ikut berhenti.
+
 ## Tampilan
 
 ![Dialog telepon tanpa kotak latar](tampilan-0.9.0/telepon.png)
@@ -20,12 +22,12 @@ Pernah menamatkan versi sebelumnya? Buka **Pilih bab → Karbon Biru** untuk lan
 | Meraih gagang | Pikiran tokoh |
 | --- | --- |
 | ![Telepon kantor](tampilan-0.9.0/meraih.png) | ![Kereta kelas tiga](tampilan-0.9.0/kursi.png) |
-| Menu jeda | Peta penyelidikan |
+| Menu jeda | Peta tanpa tujuan |
 | ![Jeda](tampilan-0.9.0/jeda.png) | ![Peta](tampilan-0.9.0/peta.png) |
-| Berkas di loket | Panel relai |
+| Kunci laci | Panel relai |
 | ![Kunci laci](tampilan-0.9.0/kode.png) | ![Lampu loket](tampilan-0.9.0/relai.png) |
 
-[Panel jalur](tampilan-0.9.0/jalur.png)
+[Panel jalur](tampilan-0.9.0/jalur.png) · [Layar pembuka](tampilan-0.9.0/boot.png)
 
 ## Arsip
 
