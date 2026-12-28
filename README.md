@@ -1,13 +1,21 @@
 # Stasiun Waringin Tua
 
-## Unduhan 0.9.0 · Build 11
+## Unduhan 0.9.1 · Build 12
 
-- **[Android 7+ · arm64 · APK Uji](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua-0.9.0-uji.apk)** · 151.7 MB
-- **[Windows · x86-64 · ZIP](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.0_Windows.zip)** · 146.8 MB
-- **[Linux · x86-64 · tar.gz](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.0_Linux.tar.gz)** · 138.4 MB
-- [SHA-256 untuk ketiga paket](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/SHA256SUMS)
+- **[Android 7+ · arm64 · APK Uji](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua-0.9.1-uji.apk)** · 151.2 MB
+- **[Windows · x86-64 · ZIP](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.1_Windows.zip)** · 140.7 MB
+- **[Linux · x86-64 · tar.gz](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.1_Linux.tar.gz)** · 133.5 MB
+- [Video prolog vertikal · MP4](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Waringin-Tua.mp4) · 53.7 MB
+- [SHA-256 untuk ketiga paket dan video](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/SHA256SUMS)
 
-Baca [petunjuk pemasangan dan catatan rilis](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.0). Android Uji bisa dipasang di atas 0.8.1 Uji. Simpan aplikasi lama sampai pembaruan selesai.
+Baca [petunjuk pemasangan dan catatan rilis](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.1). Android Uji bisa dipasang di atas 0.9.0 Uji. Simpan aplikasi lama sampai pembaruan selesai.
+
+## Hujan di Peron
+
+Saat mendongak, kamera merapat ke bahu. Hujan di luar dan tetesan atap kini menggunakan dua rekaman lapangan.
+
+![Kamera saat mendongak di peron](tampilan-0.9.1/peron.jpg)
+![Telepon putar di kantor](tampilan-0.9.1/telepon.jpg)
 
 ## Karcis Karsa
 
@@ -15,7 +23,7 @@ Pernah menamatkan versi sebelumnya? Buka **Pilih bab → Karbon Biru** untuk lan
 
 Menu utama memadukan hujan dan musik orisinal **Peron Malam**. Pengaturan suara memisahkan keduanya. Saat jeda atau membuka peta, audio ikut berhenti.
 
-## Tampilan
+## Tampilan 0.9.0
 
 ![Dialog telepon tanpa kotak latar](tampilan-0.9.0/telepon.png)
 
@@ -31,6 +39,7 @@ Menu utama memadukan hujan dan musik orisinal **Peron Malam**. Pengaturan suara 
 
 ## Arsip
 
+- [0.9.0 · Karcis Karsa](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.0) · [SHA-256](SHA256SUMS-0.9.0)
 - [0.8.1 · Menu dan peta](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.8.1) · [SHA-256](SHA256SUMS-0.8.1)
 - [0.8.0 · Suara di Ujung Telepon](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.8.0) · [SHA-256](SHA256SUMS-0.8.0)
 - [0.7.0 · Tiga Ketukan](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.7.0) · [SHA-256](SHA256SUMS-0.7.0)
