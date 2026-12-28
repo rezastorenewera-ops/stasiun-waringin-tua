@@ -1,30 +1,35 @@
 # Stasiun Waringin Tua
 
-## Unduhan 0.8.1
+## Unduhan 0.9.0
 
-- **[Android 7+ · arm64 · APK Uji](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua-0.8.1-uji.apk)** · 151.0 MB
-- **[Windows · x86-64 · ZIP](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.8.1_Windows.zip)** · 146.1 MB
-- **[Linux · x86-64 · tar.gz](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.8.1_Linux.tar.gz)** · 137.6 MB
+- **[Android 7+ · arm64 · APK Uji](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua-0.9.0-uji.apk)** · 151.1 MB
+- **[Windows · x86-64 · ZIP](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.0_Windows.zip)** · 146.2 MB
+- **[Linux · x86-64 · tar.gz](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.0_Linux.tar.gz)** · 137.8 MB
 - [SHA-256 untuk ketiga paket](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/SHA256SUMS)
 
-Baca [petunjuk pemasangan dan catatan rilis](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.8.1). Versi ini bisa dipasang sebagai pembaruan 0.8.0 atau 0.7.0 Uji.
+Baca [petunjuk pemasangan dan catatan rilis](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.0). Android Uji bisa dipasang di atas 0.8.1 Uji. Simpan aplikasi lama sampai pembaruan selesai.
+
+## Karcis Karsa
+
+Pernah menamatkan versi sebelumnya? Buka **Pilih bab → Karbon Biru** untuk langsung masuk ke penyelidikan keluarga. Jika baru pertama main, pilih **Mulai**. Cerita panjang terbuka setelah KA 63 berbelok.
 
 ## Tampilan
 
-![Jeda di peron](tampilan-0.8.1/malam.png)
+![Dialog telepon tanpa kotak latar](tampilan-0.9.0/telepon.png)
 
-| Menu utama | Jeda di kantor |
+| Meraih gagang | Pikiran tokoh |
 | --- | --- |
-| ![Menu utama](tampilan-0.8.1/judul.png) | ![Jeda di kantor](tampilan-0.8.1/jeda.png) |
-| Pengaturan | Peta |
-| ![Pengaturan](tampilan-0.8.1/grafis.png) | ![Peta](tampilan-0.8.1/peta.png) |
-| Catatan | Telepon |
-| ![Catatan](tampilan-0.8.1/catatan.png) | ![Telepon](tampilan-0.8.1/telepon.png) |
+| ![Telepon kantor](tampilan-0.9.0/meraih.png) | ![Kereta kelas tiga](tampilan-0.9.0/kursi.png) |
+| Menu jeda | Peta penyelidikan |
+| ![Jeda](tampilan-0.9.0/jeda.png) | ![Peta](tampilan-0.9.0/peta.png) |
+| Berkas di loket | Panel relai |
+| ![Kunci laci](tampilan-0.9.0/kode.png) | ![Lampu loket](tampilan-0.9.0/relai.png) |
 
-[Lihat tampilan jeda di PC](tampilan-0.8.1/desktop.png)
+[Panel jalur](tampilan-0.9.0/jalur.png)
 
 ## Arsip
 
+- [0.8.1 · Menu dan peta](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.8.1) · [SHA-256](SHA256SUMS-0.8.1)
 - [0.8.0 · Suara di Ujung Telepon](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.8.0) · [SHA-256](SHA256SUMS-0.8.0)
 - [0.7.0 · Tiga Ketukan](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.7.0) · [SHA-256](SHA256SUMS-0.7.0)
 - [Android 0.6.0](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua-0.6.0.apk) · SHA-256 `8055787860cf18e2b169902696a1f009124b85b03e11e590fe53b822a7652513`
