@@ -69,17 +69,18 @@ func menu() -> void:
 	const Settings = preload("res://core/settings.gd"); var hud = game.hud; var w = hud.settings; var kept := FileAccess.get_file_as_bytes(Settings.FILE); var film := not Settings.lite(); await click(hud.buttons["judul/Mulai"]) if game.state == game.TITLE else null
 	for size in [Vector2i(640, 360), Vector2i(1366, 768), Vector2i(1920, 1080), Vector2i(1920, 1200), Vector2i(2560, 1080)]:
 		get_window().size = size; game.pause(true); for i in 3: await get_tree().process_frame
+		check(hud.backdrop.visible and hud.menu.color.a == 0.0 and hud.pause_view.nav.is_visible_in_tree() and not hud.pause_view.chart.visible, "%s: jeda transparan tanpa peta" % size)
 		if game.chapter:
 			await click(hud.buttons["jeda/Peta"])
 			check(hud.pause_view.expanded and not hud.pause_view.nav.visible, "%s: peta penuh" % size)
 			await click(hud.pause_view.back)
 			check(not hud.pause_view.expanded and game.state == game.PAUSED, "%s: peta kembali ke jeda" % size)
-		await click(hud.buttons["jeda/Pengaturan"]); check(w.visible, "%s: Pengaturan terbuka" % size); await get_tree().process_frame; var r := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size); var f: Transform2D = w.frame.get_global_transform_with_canvas(); check(r.encloses(Rect2(f.origin, w.frame.size * f.get_scale())), "%s: jendelanya muat di layar" % size)
+		await click(hud.buttons["jeda/Pengaturan"]); check(w.visible and hud.backdrop.visible and not hud.pause_view.visible, "%s: Pengaturan terbuka" % size); await get_tree().process_frame; var r := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size); var f: Transform2D = w.frame.get_global_transform_with_canvas(); check(r.encloses(Rect2(f.origin, w.frame.size * f.get_scale())), "%s: jendelanya muat di layar" % size)
 		for t in ["suara", "kontrol", "teks", "grafis"]: await click(w.tabs[t]); check(w.at == t and w.pages[t].is_visible_in_tree(), "%s: tab %s" % [size, t])
 		var v := Settings.vsync; await click(w.fields.vsync); check(Settings.vsync != v, "%s: VSync berubah" % size); await click(w.fields.vsync); check(Settings.vsync == v, "%s: VSync kembali" % size)
 		await click(w.tabs.suara); await click(w.fields.effects, 0.25); check(absf(Settings.effects - 0.25) < 0.06 and absf(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efek"))) - Settings.effects * Settings.effects) < 0.01, "%s: penggeser Efek ke %.2f" % [size, Settings.effects])
 		await click(w.find_child("Bawaan", true, false)); check(Settings.effects == 1.0, "%s: kembali ke bawaan" % size); await click(w.find_child("Kembali", true, false)); check(not w.visible and hud.menu.visible, "%s: Kembali ke menu jeda" % size)
-		await click(hud.buttons["jeda/Lanjutkan"]); check(game.state == game.PLAY and not hud.menu.visible, "%s: Lanjutkan" % size)
+		await click(hud.buttons["jeda/Lanjutkan"]); check(game.state == game.PLAY and not hud.menu.visible and not hud.backdrop.visible, "%s: Lanjutkan" % size)
 	game.pause(true); w.open(); w.open_tab("grafis"); var was := Settings.quality
 	for i in 5:
 		w.picked("mode", i); if film == (i < 4): check(Settings.quality == i and w.asking == null, "mode %s langsung dipakai" % Settings.MODES[i])
@@ -117,7 +118,7 @@ func thumbs(p) -> void:
 			check(game.state == game.PAUSED and hud.pause_view.expanded, "%s: buka peta dengan sentuhan" % size)
 			game.back()
 			check(game.state == game.PLAY and t.visible, "%s: kembali langsung ke permainan" % size)
-		finger(0, at.call(t.spot("jeda")), true); check(game.state == game.PAUSED and hud.menu.visible and not t.visible, "%s: tombol jeda" % size); await get_tree().process_frame; await click(hud.buttons["jeda/Pengaturan"]); check(w.visible, "%s: Pengaturan terbuka" % size); var f: Transform2D = w.frame.get_global_transform_with_canvas(); check(full.encloses(Rect2(f.origin, w.frame.size * f.get_scale())), "%s: jendelanya muat" % size)
+		finger(0, at.call(t.spot("jeda")), true); check(game.state == game.PAUSED and hud.menu.visible and not t.visible, "%s: tombol jeda" % size); await get_tree().process_frame; await click(hud.buttons["jeda/Pengaturan"]); check(w.visible and hud.backdrop.visible and not hud.pause_view.visible, "%s: Pengaturan terbuka" % size); var f: Transform2D = w.frame.get_global_transform_with_canvas(); check(full.encloses(Rect2(f.origin, w.frame.size * f.get_scale())), "%s: jendelanya muat" % size)
 		w.picked("mode", 0); check(Settings.phone == 0 and Settings.drawn(get_window()).y == mini(1080, size.y), "%s: Tinggi, 3D %s" % [size, Settings.drawn(get_window())]); w.picked("mode", 2); check(absi(Settings.drawn(get_window()).y - 600) < 3, "%s: Hemat, 3D %s" % [size, Settings.drawn(get_window())]); w.picked("mode", 1)
 		check(not w.line("vsync").visible and w.line("swipe").visible, "%s: isi Pengaturan versi HP" % size); game.back(); check(not w.visible and hud.menu.visible, "%s: tombol Kembali Android menutup Pengaturan" % size); game.back(); check(game.state == game.PLAY and t.visible, "%s: lalu melanjutkan game" % size)
 	var out := FileAccess.open(Settings.FILE, FileAccess.WRITE); out.store_buffer(kept); out.close()

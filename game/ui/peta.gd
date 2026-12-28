@@ -2,9 +2,9 @@ extends Control
 ## A schematic railway plan. The horizontal axis follows the track (-Z).
 ## Snapshot the navigation graph on pause, including gates that close again.
 const Look = preload("res://ui/look.gd")
-const GOLD := Color("ffce83")
-const MINT := Color("91eee0")
-const INK := Color("101a1e")
+const TARGET := Color("edd5a9")
+const PLAYER := Color.WHITE
+const INK := Color("141414")
 const LABELS := {
 	1: [["gerbang","Gerbang",-1],["tangga","Peron",-1],["ambang","Ruang tunggu",-1],["gerbong_m","Jalur 2",-1],["gudang_e","Genset",-1],["kantor_m","Kantor",1],["loket","Loket",1],["lorong_u","Lorong",1]],
 	2: [["t2","Kelas tiga",-1],["m1","Restorasi",1],["d1","Dapur",-1],["k1","Kondektur",1],["k4","Kamar 4",-1],["e1","Lokomotif",1]],
@@ -76,29 +76,24 @@ func pixel(p: Vector2) -> Vector2:
 	return Vector2(0.09,0.23) * size + p * size * Vector2(0.82,0.54)
 
 func diamond(p: Vector2, r: float) -> void:
-	draw_colored_polygon(PackedVector2Array([p+Vector2.UP*r,p+Vector2.RIGHT*r,p+Vector2.DOWN*r,p+Vector2.LEFT*r]), GOLD)
+	draw_colored_polygon(PackedVector2Array([p+Vector2.UP*r,p+Vector2.RIGHT*r,p+Vector2.DOWN*r,p+Vector2.LEFT*r]), TARGET)
 	draw_circle(p, r*0.36, INK)
 
 func _draw() -> void:
 	if points.is_empty(): return
 	var small := size.x < 880
 	var fs := 16 if size.x < 740 else 18 if small else 22
-	var edge := Color("344348")
-	draw_rect(Rect2(Vector2.ZERO,size),Color("101d21"))
-	for x in range(0, int(size.x), 36): draw_line(Vector2(x,0),Vector2(x,size.y),Color(1,1,1,0.032))
-	for y in range(0, int(size.y), 36): draw_line(Vector2(0,y),Vector2(size.x,y),Color(1,1,1,0.032))
-	draw_rect(Rect2(Vector2.ZERO,size),edge,false,1.5)
 	for pair in paths:
 		var a := pixel(pair[0])
 		var b := pixel(pair[1])
 		if pair[2]:
-			draw_line(a,b,Color("496369"),11,true)
-			draw_line(a,b,Color("a1b7b4"),2,true)
+			draw_line(a,b,Color(0,0,0,0.54),9,true)
+			draw_line(a,b,Color(0.96,0.95,0.91,0.87),3,true)
 		else:
 			var mid := (a+b)*0.5
-			draw_dashed_line(a,b,Color("c78b76"),3,5)
-			draw_line(mid-Vector2(5,5),mid+Vector2(5,5),Color("ffa18b"),3,true)
-			draw_line(mid-Vector2(-5,5),mid+Vector2(-5,5),Color("ffa18b"),3,true)
+			draw_dashed_line(a,b,Look.DIM,3,5)
+			draw_line(mid-Vector2(5,5),mid+Vector2(5,5),Look.TEXT,3,true)
+			draw_line(mid-Vector2(-5,5),mid+Vector2(-5,5),Look.TEXT,3,true)
 	for l in LABELS[area]:
 		var point := pixel(points[l[0]])
 		var shift := 0.0
@@ -107,18 +102,18 @@ func _draw() -> void:
 		if l[0] == "loket": shift = 0.012
 		if l[0] == "gerbang": shift = -0.025
 		var at := Vector2(point.x + shift*size.x, size.y * (0.15 if l[2] < 0 else 0.85))
-		draw_line(point,at, Color(0.68,0.79,0.80,0.42),1.5,true)
+		draw_line(point,at, Color(1,1,1,0.5),1.5,true)
 		draw_circle(point,5,INK)
-		draw_arc(point,5,0,TAU,20,Color("abc3c1"),2,true)
+		draw_arc(point,5,0,TAU,20,Look.TEXT,2,true)
 		draw_string(font,at+Vector2(-85, -8 if l[2]<0 else fs+5),l[1],HORIZONTAL_ALIGNMENT_CENTER,170,fs,Look.TEXT)
 	var p := pixel(here)
 	for item in targets:
 		var marker := pixel(item)
 		if marker.distance_to(p) < 30.0:
-			draw_arc(p,23,0,TAU,40,GOLD,3.0,true)
+			draw_arc(p,23,0,TAU,40,TARGET,3.0,true)
 		else:
 			diamond(marker,14)
-	draw_circle(p,24,Color(MINT,0.12))
+	draw_circle(p,24,Color(PLAYER,0.12))
 	draw_circle(p,15,INK)
-	draw_arc(p,15,0,TAU,40,MINT,2.5,true)
-	draw_colored_polygon(PackedVector2Array([p+facing*11,p-facing*7+facing.orthogonal()*7,p-facing*4,p-facing*7-facing.orthogonal()*7]), MINT)
+	draw_arc(p,15,0,TAU,40,PLAYER,2.5,true)
+	draw_colored_polygon(PackedVector2Array([p+facing*11,p-facing*7+facing.orthogonal()*7,p-facing*4,p-facing*7-facing.orthogonal()*7]), PLAYER)

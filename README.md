@@ -1,10 +1,10 @@
 # Stasiun Waringin Tua
 
-**[Unduh v0.8.0 · Suara di Ujung Telepon](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.8.0)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL memuat ketiga bab dan dua akhir cerita. APK ini memperbarui 0.7.0 Uji dan memakai simpanan terpisah dari 0.6.0. Ada jumpscare dan suara keras. Lihat [panduan Android](android/BACA_DULU.txt).
+**[Unduh v0.8.1](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.8.1)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL memuat ketiga bab dan dua akhir cerita. APK ini memperbarui 0.7.0 dan 0.8.0 Uji. Simpanan versi 0.6.0 tetap terpisah. Ada jumpscare dan suara keras. Lihat [panduan Android](android/BACA_DULU.txt).
 
-Tekan **M** atau ketuk ikon peta di sebelah tombol jeda. Di gamepad gunakan **Back**. Menu jeda menampilkan posisi, arah hadap, jalur tertutup dan tujuan saat ini. Ukuran dan latar dialog bisa diubah di **Pengaturan → Teks**.
+Saat jeda, adegan tetap terlihat di balik menu. Pilih **Peta** untuk melihat posisi, arah hadap, jalur tertutup dan tujuan. Untuk langsung membuka peta saat bermain, tekan **M**, gunakan **Back** di gamepad atau ketuk ikon peta di samping tombol jeda. Ukuran dan latar dialog bisa diubah di **Pengaturan → Teks**.
 
-[Lihat tampilan telepon, menu jeda, dan peta](https://github.com/rezzrlnmyy/stasiun-waringin-tua/tree/unduhan#tampilan)
+[Lihat menu utama, jeda, peta dan pengaturan](https://github.com/rezzrlnmyy/stasiun-waringin-tua/tree/unduhan#tampilan)
 
 > **Status:** the project is being turned into a horror game, in `game/` (see [The game](#the-game)). One source, three builds:
 > [`android/`](android), [`linux/`](linux) and [`windows/`](windows) each hold that platform's build script and player notes.

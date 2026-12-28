@@ -1,25 +1,30 @@
 extends ColorRect
-## The settings window: three tabs, mouse, keyboard or gamepad. Every change is felt at once; only a change of renderer asks first.
+## The settings window: four tabs, mouse, keyboard or gamepad. Every change is felt at once; only a change of renderer asks first.
 signal closed; signal changed(what: String); signal restart_wanted
 const Settings = preload("res://core/settings.gd"); const Look = preload("res://ui/look.gd"); const Switch = preload("res://ui/switch_button.gd")
 const TABS := [["grafis", "Grafis"], ["suara", "Suara"], ["kontrol", "Kontrol"], ["teks","Teks"]]
 var frame := PanelContainer.new(); var tabs := {}; var pages := {}; var about: Label; var at := "grafis"; var fields := {}; var asking: Control = null; var listening := ""; var key_buttons := {}; var filling := false
 func text(s: String, size := 22, c := Look.TEXT) -> Label: var l := Label.new(); l.text = s; l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", c); return l
-func _init() -> void: visible = false; color = Color(0.013, 0.037, 0.043, 0.99); theme = Look.theme(); mouse_filter = Control.MOUSE_FILTER_STOP
+func _init() -> void: visible = false; color = Color.TRANSPARENT; theme = Look.theme(); mouse_filter = Control.MOUSE_FILTER_STOP
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT); var st := Look.box(Color(0.049, 0.086, 0.101, 1.0), 1, Vector4(0, 0, 0, 0), Color(1, 1, 1, 0.12)); st.shadow_color = Color(0, 0, 0, 0.55); st.shadow_size = 18; st.border_width_top = 3; st.border_color = Color("a38358"); st.border_width_bottom = 0; st.border_width_left = 0; st.border_width_right = 0; frame.add_theme_stylebox_override("panel", st); add_child(frame)
+	set_anchors_preset(PRESET_FULL_RECT)
+	frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	add_child(frame)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); frame.add_child(v)
-	var head := MarginContainer.new(); for m in [["left", 32], ["right", 18], ["top", 18], ["bottom", 6]]: head.add_theme_constant_override("margin_" + m[0], m[1])
-	var hb := HBoxContainer.new(); var tt := text("Pengaturan", 40, Color.WHITE); tt.add_theme_font_override("font",load("res://ui/fonts/InterDisplay-Light.otf")); tt.size_flags_horizontal = SIZE_EXPAND_FILL; hb.add_child(tt); var x := Button.new(); x.name = "Tutup"; x.text = "×"; x.add_theme_font_size_override("font_size",34); x.flat = true; x.custom_minimum_size = Vector2(60, 60) if Settings.touch else Vector2(48, 48); x.pressed.connect(close); hb.add_child(x); head.add_child(hb); v.add_child(head)
+	var head := MarginContainer.new(); for m in [["left", 32], ["right", 18], ["top", 0], ["bottom", 4]]: head.add_theme_constant_override("margin_" + m[0], m[1])
+	var tt := text("Pengaturan", 48, Look.TEXT)
+	tt.add_theme_font_override("font",Look.DISPLAY)
+	head.add_child(tt)
+	v.add_child(head)
 	var strip := HBoxContainer.new(); strip.add_theme_constant_override("separation", 0); var pad := MarginContainer.new(); pad.add_theme_constant_override("margin_left", 22); pad.add_child(strip); v.add_child(pad); var group := ButtonGroup.new()
-	for t in TABS: var b := Button.new(); b.text = t[1]; b.custom_minimum_size = Vector2(180,58); b.theme_type_variation = "Tab"; b.toggle_mode = true; b.button_group = group; b.focus_mode = FOCUS_NONE; b.pressed.connect(open_tab.bind(t[0])); strip.add_child(b); tabs[t[0]] = b
-	var rule := ColorRect.new(); rule.color = Color(1, 1, 1, 0.09); rule.custom_minimum_size.y = 1; v.add_child(rule); var body := Control.new(); body.size_flags_vertical = SIZE_EXPAND_FILL; v.add_child(body)
+	for t in TABS: var b := Button.new(); b.text = t[1]; b.custom_minimum_size = Vector2(153,56); b.theme_type_variation = "Tab"; b.toggle_mode = true; b.button_group = group; b.focus_mode = FOCUS_NONE; b.pressed.connect(open_tab.bind(t[0])); strip.add_child(b); tabs[t[0]] = b
+	var rule := ColorRect.new(); rule.color = Color(1,1,1,0.27); rule.custom_minimum_size.y = 1; v.add_child(rule); var body := Control.new(); body.size_flags_vertical = SIZE_EXPAND_FILL; v.add_child(body)
 	for t in TABS:
-		var s := ScrollContainer.new(); s.set_anchors_preset(PRESET_FULL_RECT); s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; s.follow_focus = true; s.scroll_deadzone = 14; var m := MarginContainer.new(); for k in [["left", 32], ["right", 32], ["top", 14], ["bottom", 14]]: m.add_theme_constant_override("margin_" + k[0], k[1])
+		var s := ScrollContainer.new(); s.set_anchors_preset(PRESET_FULL_RECT); s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; s.follow_focus = true; s.scroll_deadzone = 14; var m := MarginContainer.new(); for k in [["left", 32], ["right", 32], ["top", 8], ["bottom", 8]]: m.add_theme_constant_override("margin_" + k[0], k[1])
 		m.size_flags_horizontal = SIZE_EXPAND_FILL; var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 2); m.add_child(c); s.add_child(m); body.add_child(s); pages[t[0]] = c
-	var rule2 := rule.duplicate(); v.add_child(rule2); var foot := MarginContainer.new(); for k in [["left", 32], ["right", 32], ["top", 16], ["bottom", 18]]: foot.add_theme_constant_override("margin_" + k[0], k[1])
+	var rule2 := rule.duplicate(); v.add_child(rule2); var foot := MarginContainer.new(); for k in [["left", 32], ["right", 32], ["top", 10], ["bottom", 4]]: foot.add_theme_constant_override("margin_" + k[0], k[1])
 	var fh := HBoxContainer.new(); fh.add_theme_constant_override("separation", 14); about = text("", 18, Look.DIM); about.size_flags_horizontal = SIZE_EXPAND_FILL; about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; about.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; about.custom_minimum_size.y = 52; fh.add_child(about)
-	for y in [["Bawaan", "Atur ulang", func() -> void: Settings.reset(at); fill(); changed.emit(at)], ["Kembali", "Kembali", close]]: var b := Button.new(); b.name = y[0]; b.text = y[1]; b.size_flags_vertical = SIZE_SHRINK_CENTER; b.pressed.connect(y[2]); fh.add_child(b)
+	for y in [["Bawaan", "Atur ulang", func() -> void: Settings.reset(at); fill(); changed.emit(at)], ["Kembali", "Kembali", close]]: var b := Button.new(); b.name = y[0]; b.text = y[1]; b.custom_minimum_size = Vector2(146,56); b.size_flags_vertical = SIZE_SHRINK_CENTER; b.pressed.connect(y[2]); fh.add_child(b)
 	foot.add_child(fh); v.add_child(foot)
 	# ---- Grafis
 	choice("grafis", "mode", "Mode grafis", "", Settings.PHONE if Settings.touch else Settings.MODES); choice("grafis", "height", "Resolusi", "", []); toggle("grafis", "full", "Layar penuh", "Mati: game berjalan di dalam jendela biasa."); toggle("grafis", "vsync", "Sinkron vertikal (VSync)", "Mencegah gambar terlihat sobek saat bergerak."); choice("grafis", "cap", "Batas FPS", "Membatasi FPS membuat %s lebih dingin dan baterainya lebih awet." % ("HP" if Settings.touch else "laptop"), ["Tanpa batas", "30", "45", "60", "90", "120", "144"])
@@ -41,15 +46,27 @@ func _ready() -> void:
 		h.visible = false; for b in key_buttons.values(): b.get_parent().get_parent().visible = false
 		for c in find_children("*", "Control", true, false): if c is PanelContainer and c != frame or c is OptionButton or c is Button: c.mouse_filter = MOUSE_FILTER_PASS      # so that a thumb on a row can scroll the page
 	resized.connect(fit); fit(); open_tab("grafis")
-func fit() -> void: var s := Vector2(minf(1280.0, size.x * 0.88), minf(950.0, size.y - (44.0 if Settings.touch else 72.0))); frame.custom_minimum_size = s; frame.size = s; frame.position = (size - s) * 0.5
+func fit() -> void:
+	var width := clampf(size.x*0.64,950.0,1210.0)
+	width = minf(width,size.x*0.90)
+	var height := minf(920.0,size.y - (54.0 if Settings.touch else 96.0))
+	frame.custom_minimum_size = Vector2(width,height)
+	frame.size = frame.custom_minimum_size
+	frame.position = Vector2(size.x-width-maxf(40.0,(size.x-width)*0.20), (size.y-height)*0.5)
 func line(k: String) -> Control: var c: Control = fields[k]; return c.get_parent().get_parent() if not c is HSlider else c.get_parent().get_parent().get_parent()
 func row(tab: String, name_: String, help: String, c: Control) -> void:
-	var p := PanelContainer.new(); var plain := Look.box(Color(1,1,1,0.019) if pages[tab].get_child_count()%2 == 0 else Color.TRANSPARENT, 0, Vector4(14, 5, 10, 5)); var lit := Look.box(Color(0.96,0.76,0.48,0.095), 0, Vector4(14, 5, 10, 5)); lit.border_color = Look.AMBER; lit.border_width_left = 3; p.add_theme_stylebox_override("panel", plain); var h := HBoxContainer.new(); var l := text(name_); l.size_flags_horizontal = SIZE_EXPAND_FILL; h.add_child(l); c.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(c); p.add_child(h); p.custom_minimum_size.y = 58 if Settings.touch else 56; pages[tab].add_child(p); p.set_meta("help", help)
+	var p := PanelContainer.new()
+	var pad := Vector4(15,4,10,4)
+	var plain := Look.box(Color.TRANSPARENT,0,pad)
+	var lit := Look.box(Color(1,1,1,0.115),0,pad)
+	lit.border_color = Look.TEXT
+	lit.border_width_left = 2
+	p.add_theme_stylebox_override("panel", plain); var h := HBoxContainer.new(); var l := text(name_); l.size_flags_horizontal = SIZE_EXPAND_FILL; h.add_child(l); c.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(c); p.add_child(h); p.custom_minimum_size.y = 58 if Settings.touch else 56; pages[tab].add_child(p); p.set_meta("help", help)
 	var show_ := func() -> void: about.text = p.get_meta("help"); p.add_theme_stylebox_override("panel", lit)
 	var hide_ := func() -> void: p.add_theme_stylebox_override("panel", plain)
 	var f: Control = c if c.focus_mode != FOCUS_NONE else c.get_child(1); f.set_meta("row", p); f.focus_entered.connect(show_); f.focus_exited.connect(hide_); p.mouse_entered.connect(show_); p.mouse_exited.connect(hide_)
 func choice(tab: String, key: String, name_: String, help: String, items: Array) -> void:
-	var o := OptionButton.new(); o.custom_minimum_size = Vector2(380, 0); o.fit_to_longest_item = false; for s in items: o.add_item(s)
+	var o := OptionButton.new(); o.custom_minimum_size = Vector2(366,46); o.alignment = HORIZONTAL_ALIGNMENT_RIGHT; o.fit_to_longest_item = false; for s in items: o.add_item(s)
 	o.item_selected.connect(func(i: int) -> void: if not filling: picked(key, i)); row(tab, name_, help, o); fields[key] = o
 func toggle(tab: String, key: String, name_: String, help: String) -> void: var b := Switch.new(); b.toggled.connect(flipped.bind(key)); row(tab, name_, help, b); fields[key] = b
 func flipped(on: bool, key: String) -> void:
@@ -101,7 +118,7 @@ func step_back() -> void:
 # ---- a change of renderer
 func ask(q: int) -> void:
 	filling = true; fields.mode.select(Settings.quality); filling = false; asking = ColorRect.new(); asking.color = Color(0, 0, 0, 0.6); asking.set_anchors_preset(PRESET_FULL_RECT); add_child(asking); var cc := CenterContainer.new(); cc.set_anchors_preset(PRESET_FULL_RECT); asking.add_child(cc)
-	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Look.box(Color(0.055, 0.063, 0.072, 1.0), 8, Vector4(34, 28, 34, 28), Color(1, 1, 1, 0.16))); p.custom_minimum_size.x = 620; cc.add_child(p); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 16); p.add_child(v); v.add_child(text("Buka ulang game?", 28, Color.WHITE))
+	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Look.box(Color(0.04,0.04,0.04,0.91), 0, Vector4(34, 28, 34, 28), Color(1, 1, 1, 0.16))); p.custom_minimum_size.x = 620; cc.add_child(p); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 16); p.add_child(v); v.add_child(text("Buka ulang game?", 28, Color.WHITE))
 	var l := text("Mode %s memakai mesin gambar yang berbeda, jadi game perlu dibuka ulang sebentar. Posisimu di dalam game tetap." % Settings.MODES[q], 20, Color(0.86, 0.88, 0.89, 0.75)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 540; v.add_child(l)
 	var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_END; h.add_theme_constant_override("separation", 12); v.add_child(h); var n := Button.new(); n.name = "Batal"; n.text = "Batal"; n.pressed.connect(drop); h.add_child(n); var y := Button.new(); y.name = "Ulang"; y.text = "Buka ulang"; y.pressed.connect(func() -> void: Settings.quality = q; Settings.height = 0; Settings.write(); restart_wanted.emit()); h.add_child(y); y.grab_focus()
 func drop() -> void: asking.queue_free(); asking = null; fields.mode.grab_focus()

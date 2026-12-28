@@ -10,7 +10,8 @@ W A S D      jalan
 Mouse        melihat dan mengarahkan senter
 F            senter (atau klik kanan)
 Shift        jalan lebih cepat
-Esc          jeda dan Pengaturan (grafis, resolusi, suara, tombol)
+M            buka atau tutup peta (Back di gamepad)
+Esc          jeda, kembali, atau lanjutkan permainan
 F3           tampilkan atau sembunyikan FPS
 Gamepad juga bisa dipakai.
 

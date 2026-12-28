@@ -11,11 +11,15 @@ terpasang. Simpanan dan pengaturannya tidak ikut disalin ke aplikasi Uji.
 
 Butuh Android 7 ke atas, prosesor 64-bit (arm64), OpenGL ES 3.0.
 
-Baru di versi 0.8
-  - Bisa langsung memperbarui 0.7.0 Uji tanpa menghapus aplikasi.
+Baru di versi 0.8.1
+  - Bisa memperbarui 0.8.0 dan 0.7.0 Uji tanpa menghapus aplikasi.
+  - Menu jeda dan Pengaturan tetap memperlihatkan adegan permainan.
+  - Pilih Peta saat jeda untuk melihat posisi dan tujuan. Panah putih
+    menunjukkan arah hadap, berlian menandai tujuan, dan tanda silang
+    berarti jalur tertutup.
+
+Baru di versi 0.8.0
   - Ketuk ikon peta di samping tombol jeda untuk membuka peta penuh.
-    Panah hijau menunjukkan arah hadap. Berlian kuning menandai tujuan.
-    Tanda silang merah berarti jalur tertutup.
   - Buka Pengaturan lalu Teks untuk mengatur ukuran dialog, latar gelap,
     atau tampilan tujuan. Penjelasan tujuan tetap ada di Catatan.
   - Nama pembicara muncul di atas dialog. Waktu baca berhenti saat jeda.
