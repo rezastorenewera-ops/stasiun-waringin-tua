@@ -1,20 +1,17 @@
 extends RefCounted
 ## What the player has to know to follow the story: told in plain words before each chapter, kept in "Catatan" in the pause menu, and rounded off at the end.
 const BEFORE := {
-	1: ["31 Agustus 1974.\nKereta malam KA 63 hilang di dekat Stasiun Waringin Tua,\nbareng 62 penumpangnya.",
-		"Semua orang nyalahin kepala stasiunnya, Pak Suroyo.\nKatanya dia yang nyuruh kereta itu jalan.",
-		"Yang selamat cuma satu orang: kondekturnya, Karsa.\nDia kakekmu.",
-		"Mbah Karsa nggak pernah mau cerita kenapa dia bisa selamat.\nMinggu lalu dia meninggal.",
-		"Di buku saku Mbah, kamu nemu karcis lama KA 63.\nMalam ini kamu datang ke Waringin Tua.\nKamu mau tahu apa yang sebenarnya terjadi."],
-	2: ["Suara di telepon nyuruh kamu memberangkatkan KA 63.\nKamu nurut.\n\nSekarang kamu ada di dalam keretanya."],
-	3: ["KA 63 berhenti pas sebelum jembatan yang putus.\nKe-62 penumpangnya masih di dalam.", "Yang nelepon itu juga.\nDan pintunya barusan kebuka."],
-	4: ["KA 63 nggak jadi lewat jembatan.\nKeretanya akhirnya pulang ke Waringin Tua."]}
-const AFTER := ["Lima puluh tahun lebih, semua orang ngira\nPak Suroyo yang bikin KA 63 celaka.",
-	"Padahal justru dia yang nahan kereta itu tiap malam,\nbiar penumpangnya nggak jatuh ke kali.",
-	"Mbah Karsa tahu itu. Tapi dia nggak pernah berani bilang.",
-	"Di balik karcis Mbah, kamu tulis satu kalimat.\n“Pak Suroyo menahan KA 63.”\nBesok, kamu akan bawa karcis itu ke kantor koran."]
+	1: ["31 Agustus 1974. KA 63 hilang bersama 62 penumpang.\nOrang sekampung menyalahkan Pak Suroyo, kepala stasiun.",
+		"Satu orang selamat. Karsa, kondektur kereta itu.\nMbahmu. Sampai meninggal minggu lalu, dia tutup mulut.",
+		"Di saku seragamnya kamu menemukan karcis KA 63.\nDi belakangnya ada tulisan tangan Mbah.\n“Kalau dengar suaraku di sana, jangan jawab.”"],
+	2: ["Di rekaman terakhir, kamu naik KA 63.\nSekarang terdengar bunyi roda di bawah kakimu."],
+	3: ["KA 63 berhenti di tepi Kali Lawang. Jembatannya putus.\nDari gerbong belakang terdengar pintu dibuka."],
+	4: ["Menjelang subuh, untuk pertama kalinya sejak 1974,\nKA 63 masuk Stasiun Waringin Tua."]}
+const AFTER := ["Pagi itu, kamu bawa buku dinas Pak Suroyo ke kantor koran.",
+	"Di halaman terakhir, tepat di bawah tulisanmu,\nada sebaris tinta yang masih basah.",
+	"“Terima kasih sudah menggantikan saya malam ini.”\n\nSuroyo"]
 # ---- "Catatan": what he knows. [what must have happened, what he writes down]
-const START := ["KA 63 hilang 31 Agustus 1974, bareng 62 penumpang. Yang disalahin kepala stasiunnya, Pak Suroyo.", "Kondekturnya Mbah Karsa, kakekku. Cuma dia yang selamat, dan dia nggak pernah mau cerita."]
+const START := ["KA 63 hilang 31 Agustus 1974, bareng 62 penumpang. Yang disalahin kepala stasiunnya, Pak Suroyo.", "Cuma Mbah Karsa, kondekturnya, yang selamat. Di balik karcisnya tertulis “Kalau dengar suaraku di sana, jangan jawab.”"]
 const DONE := {
 	1: "Ada suara di telepon stasiun yang nyuruh aku ngasih tanda berangkat. Aku nurut, dan sekarang aku ada di dalam KA 63.",
 	2: "Keretanya berhasil kuhentikan sebelum jembatan yang putus. Ternyata malam itu Mbah kabur, terus diam aja waktu Pak Suroyo disalahin.",

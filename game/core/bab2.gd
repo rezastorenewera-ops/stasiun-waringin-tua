@@ -51,8 +51,8 @@ func rebuild() -> void:
 func opening() -> void:
 	player.draining = true; player.charge = maxf(float(carried.get("charge", 0.7)), 0.5); player.torch_up = false; player.lit = false; player.arm = 0.0; player.power = 0.0
 	seat(true); cam.post = [Vector3(-0.267, 1.80, -1.10), Vector3(0.86, 1.06, -2.9), 50.0]; hud.fade = 1.0; hud.fade_to = 1.0; aim("", false)
-	after(1.6, func() -> void: hud.card("Bab 2: Penumpang ke-63", 3.4, true)); after(6.0, func() -> void: hud.veil(0.0, 3.4)); after(9.6, func() -> void: hud.tell("KA 63. Aku ada di dalam keretanya.", 4.0))
-	after(14.2, func() -> void: hud.tell("Ini penumpang yang hilang itu. Bajunya basah semua.", 4.6)); after(18.6, func() -> void: hud.veil(1.0, 0.5)); after(19.2, stand_up)
+	after(1.6, func() -> void: hud.card("Bab 2: Penumpang ke-63", 3.4, true)); after(6.0, func() -> void: hud.veil(0.0, 3.4)); after(9.6, func() -> void: hud.tell("Nomor kursiku... enam puluh tiga.", 4.0))
+	after(14.2, func() -> void: hud.tell("Di sini nggak hujan. Kenapa baju mereka basah?", 4.6)); after(18.6, func() -> void: hud.veil(1.0, 0.5)); after(19.2, stand_up)
 func seat(on: bool) -> void: 
 	player.sit = 1.0 if on else 0.0; player.collision_mask = 0 if on else 1; locked = on; player.control = not on
 	if on: player.global_position = Vector3(0.935, 0, -2.42); player.yaw = 0.0; player.rotation.y = 0.0; player.cam_yaw = 0.0; cam.yaw = 0.0; player.walk = 0.0; player.pace = 0.0
@@ -62,6 +62,10 @@ const COLLIDE := 5
 func carriage(p: Vector3) -> String: return station.place_of(p)
 func events(dt: float) -> void:
 	var p: Vector3 = player.global_position; find("surat").at = p + Basis(Vector3.UP, cam.yaw) * Vector3(0, 1.0, -0.35); cam.rock = station.sway
+	if part == 2 and not has("bangun") and player.sit > 0.0:
+		var u := smoothstep(6.0,18.6,clock)
+		cam.post = [Vector3(-0.267 + u * 0.17,1.80 - u * 0.17,-1.10 - u * 0.18),
+			Vector3(0.86 - u * 0.44,1.06 + u * 0.29,-2.9 - u * 1.25),50.0 + 5.0 * u]
 	if reveal_time >= 0.0:
 		reveal_time += dt
 		var u := smoothstep(0.0, 0.48, reveal_time)
@@ -129,6 +133,7 @@ func punch() -> void:
 	after(3.6, func() -> void: look_to = PI * 0.985; sound.at("dia_basah_1", Vector3(0, 0.1, -0.8), 3.0)); after(4.15, func() -> void: station.lamp("tiga1", true, true); station.house.tiga1[2] = 1.4; station.house.tiga2[2] = 0.9; sound.flat("breath_4", -9.0); follow_up(0.0); master.deaf = true)
 	# Cut to the other end of the aisle. He never moves while lit, and
 	# cannot hunt until the over-the-shoulder camera is back in place.
+	after(4.28, func() -> void: sound.hush(1.2))
 	after(5.24, func() -> void:
 		reveal_time = 0.0
 		sound.flat("gebrak", -6.0)
@@ -137,7 +142,7 @@ func punch() -> void:
 		end_reveal()
 		player.flinch()
 		cam.kick = 0.015)
-	after(6.6, func() -> void: hud.tell("Itu ketukan Mbah lagi. Kok dia tahu?", 4.0))
+	after(6.6, func() -> void: hud.tell("Yang ngetuk tadi... dia.", 4.0))
 	after(7.4, func() -> void:
 		look_to = NAN
 		free_hands()
@@ -172,7 +177,7 @@ func phone() -> void:
 	after(0.7, func() -> void: sound.loop("telepon", Vector3.ZERO, false); sound.at("telepon_angkat", find("telepon").at, -5.0); lift_phone())
 	after(1.6, func() -> void: sound.at("telepon_suara", player.global_position + Vector3.UP * 1.6, -5.0, 1.12, 2.0)); var t := 2.0
 	for l in Words.PHONE: after(t, func() -> void: hud.tell(l, 3.0, "Suara Mbah Karsa")); t += 3.4
-	after(t + 0.2, func() -> void: hud.tell("Mbah kan udah meninggal. Itu yang nelepon tadi.", 3.4); sound.at("telepon_putus", player.global_position + Vector3.UP * 1.6, -14.0, 1.0, 1.5))
+	after(t + 0.2, func() -> void: hud.tell("Mbah sudah ngingetin aku. Jangan jawab.", 3.4); sound.at("telepon_putus", player.global_position + Vector3.UP * 1.6, -14.0, 1.0, 1.5))
 	after(t + 2.8 - 0.84, lower_phone)
 	after(t + 2.8, func() -> void: hang_up(); aim("Ambil engkol rem di dinding" if not has("engkol") else goal); keep("Kelas satu"))
 func take_crank() -> void:
@@ -206,6 +211,9 @@ func turning(dt: float) -> void:
 func stopping() -> void:
 	f.rem = true; aim("", false); locked = true; player.control = false; time_left = -1.0; station.bridge = clampf(station.bridge, 70.0, 104.0); station.speed_to = 0.0; station.pull = station.speed * station.speed / (2.0 * (station.bridge - 6.5)); look_to = 0.0; sound.flat("rem", 0.0); sound.at("klakson", Vector3(0, 2.0, -58.0), -4.0)
 	var stop: float = station.speed / station.pull; after(stop * 0.45, func() -> void: sound.flat("rem", 2.0)); after(stop - 0.4, func() -> void: sound.loop("kereta_dalam", null, false); sound.flat("thud", 2.0); cam.kick = 0.02)
+	after(stop + 0.12, func() -> void:
+		sound.at("kopling",Vector3(0.0,0.45,-48.4),-4.0,0.86,6.0)
+		player.flinch())
 	after(stop + 1.4, func() -> void: hud.tell("Berhenti...", 2.4)); after(stop + 4.6, func() -> void: hud.tell("Tengah jembatannya nggak ada.", 3.4))
 	after(stop + 8.6, func() -> void: station.lamp("sorot", false); sound.flat("saklar", -8.0)); after(stop + 9.5, func() -> void: station.lamp("kabin", false); station.lamp("mesin", false); sound.flat("padam", -3.0))
 	after(stop + 12.2, func() -> void: sound.at("terkunci", Vector3(0.3, 1.1, -45.1), 4.0, 0.9, 8.0)); after(stop + 13.6, func() -> void: sound.at("pintu_0", Vector3(0.3, 1.1, -45.1), 6.0, 0.8, 9.0); hud.tell("Itu pintu yang tadi kukunci...", 3.0))

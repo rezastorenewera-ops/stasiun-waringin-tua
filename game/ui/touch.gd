@@ -13,12 +13,12 @@ var cinematic := false:
 		if cinematic == value: return
 		cinematic = value
 		calm()
-var shown := {"peta": true, "senter": true, "jeda": true, "kocok": false, "aksi": false}; var glow := {}; var label := ""; var charge := 1.0; var lit := false; var alpha := 0.0
+var shown := {"umpan": false, "peta": true, "senter": true, "jeda": true, "kocok": false, "aksi": false}; var glow := {}; var label := ""; var charge := 1.0; var lit := false; var alpha := 0.0
 func _init() -> void: name = "Touch"; mouse_filter = MOUSE_FILTER_IGNORE; visible = false; set_anchors_preset(PRESET_FULL_RECT)
 func spot(n: String) -> Vector2:
 	var k: float = Settings.thumb; var r := size.x - margin.y
-	return {"senter": Vector2(r - 112 * k, size.y - 128 * k), "kocok": Vector2(r - 112 * k, size.y - 292 * k), "aksi": Vector2(r - 272 * k, size.y - 100 * k), "peta": Vector2(r-148,50), "jeda": Vector2(r - 46, 50)}[n]
-func radius(n: String) -> float: return {"senter": 60.0, "kocok": 50.0, "aksi": 54.0, "peta": 27.0, "jeda": 27.0}[n] * (Settings.thumb if n not in ["jeda","peta"] else 1.0)
+	return {"umpan": Vector2(r-272*k,size.y-254*k), "senter": Vector2(r - 112 * k, size.y - 128 * k), "kocok": Vector2(r - 112 * k, size.y - 292 * k), "aksi": Vector2(r - 272 * k, size.y - 100 * k), "peta": Vector2(r-148,50), "jeda": Vector2(r - 46, 50)}[n]
+func radius(n: String) -> float: return {"umpan": 43.0, "senter": 60.0, "kocok": 50.0, "aksi": 54.0, "peta": 27.0, "jeda": 27.0}[n] * (Settings.thumb if n not in ["jeda","peta"] else 1.0)
 func home() -> Vector2: return Vector2(margin.x + 168, size.y - 168)
 func calm() -> void: fingers.clear(); walk = Vector2.ZERO; brisk = false; drag = Vector2.ZERO; queue_redraw()
 func button_at(p: Vector2) -> String:
@@ -70,6 +70,10 @@ func _draw() -> void:
 				if charge < 0.999: draw_arc(p, r + 6.0, -PI / 2, -PI / 2 + TAU * charge, 48, Color(1.0, 0.45, 0.30, 0.9 * a) if charge < 0.25 else Color(AMBER, 0.75 * a), 3.5, true)
 				if lit: ink = Color(AMBER, 0.95 * a)
 				flashlight(p, r * 0.52, ink)
+			"umpan":
+				draw_circle(p-Vector2(r*0.24,0),r*0.10,ink)
+				for radius_ in [0.38,0.70]:
+					draw_arc(p-Vector2(r*0.24,0),r*radius_,-1.0,1.0,24,ink,2.6,true)
 			"kocok": shaken(p, r * 0.50, ink)
 			"peta":
 				var path := PackedVector2Array()

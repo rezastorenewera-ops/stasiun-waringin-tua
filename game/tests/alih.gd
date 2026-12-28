@@ -26,4 +26,7 @@ func run() -> void:
 	for i in 60 * 60:
 		await process_frame
 		if g.hud.last.visible: break
-	check(g.hud.last.visible, "TAMAT"); check(g.chapter.saved(false) == 0, "simpanan selesai"); g.hud.home_asked.emit(); await rest(1.5); g = current_scene; check(g.part == 1 and not g.hud.resumable and g.hud.finished_once, "judul lagi"); print("SELESAI, gagal: ", bad); quit(1 if bad else 0)
+	check(g.hud.last.visible, "TAMAT"); check(g.chapter.saved(false) == 0, "simpanan selesai"); g.hud.home_asked.emit(); await rest(1.5); g = current_scene; check(g.part == 1 and not g.hud.resumable and g.hud.finished_once, "judul lagi")
+	print("SELESAI, gagal: ", bad)
+	if bad: quit(1)
+	else: g.leave()

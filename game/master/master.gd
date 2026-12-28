@@ -54,7 +54,7 @@ func spot(n: String) -> Vector3: return way.get_point_position(names[n])
 func stand(at: Vector3, towards: Vector3) -> void: global_position = Vector3(at.x, height.call(at) if height.is_valid() else 0.0, at.z); face(towards); seen = 0.0; turn_t = -1.0; head.rotation = Vector3.ZERO
 func face(p: Vector3) -> void: var d := p - global_position; if Vector2(d.x, d.z).length() > 0.05: rotation = Vector3(0, atan2(-d.x, -d.z), 0); stirred = Vector2.ZERO
 func hunt_from(n: String, player: Node3D, speed := 0.7, wait := 0.0) -> void: hunting = true; pace = speed; away = wait; held = 0.0; owed = 0.0; path_in = 0.0; stand(spot(n), player.global_position); visible = wait <= 0.0
-func call_off() -> void: hunting = false; held = 0.0; leave()
+func call_off() -> void: distracted = 0.0; hunting = false; held = 0.0; leave()
 func nearest(p: Vector3) -> int:      # the closest place he can get to in a straight line
 	var best := -1; var bd := 1e9
 	for i in way.get_point_ids():
@@ -77,6 +77,8 @@ func advance(m: float, player: Node3D, backwards := false) -> float:      # walk
 		global_position = Vector3(next.x, height.call(next) if height.is_valid() else 0.0, next.z); m -= s; walked += s
 		if walked > 0.62: walked = 0.0; stepped.emit(global_position)
 	return m
+var bait: Node3D
+var distracted := 0.0
 func hunt(dt: float, player: Node3D, cam: Camera3D) -> void:
 	if away > 0.0:      # gone for a while; then he is somewhere behind
 		away -= dt; if away <= 0.0: visible = true; seen = 0.0; turn_t = -1.0; head.rotation = Vector3.ZERO; face(player.global_position)
@@ -87,6 +89,16 @@ func hunt(dt: float, player: Node3D, cam: Camera3D) -> void:
 		if held > 2.6: retreat(player)
 		return
 	held = maxf(held - dt * 0.5, 0.0); still = maxf(still - dt, 0.0); if still > 0.0: return
+	if distracted > 0.0 and is_instance_valid(bait) and near > 1.05:
+		distracted -= dt
+		path_in -= dt
+		if path_in <= 0.0:
+			path_in = 0.4
+			route(bait)
+		advance(pace*dt,bait)
+		face(bait.global_position)
+		if distracted <= 0.0: path_in = 0.0
+		return
 	path_in -= dt; if path_in <= 0.0: path_in = 0.5; route(player)
 	if lamp and near < 4.6: face(player.global_position); return      # he waits where the light ends
 	owed = minf(owed + pace * dt, 1.2)

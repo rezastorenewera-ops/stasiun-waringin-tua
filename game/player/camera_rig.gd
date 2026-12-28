@@ -46,9 +46,20 @@ func reach(p: Vector3, b: Basis, o: Vector3, f: float, r := 0.14) -> float:
 func peek(sh: Vector3, back: Vector3, got: float) -> float:      # a door that swings between them starts inside the ball and is not noticed by it: a plain line of sight is
 	line.from = pivot; line.to = sh + back * got; var hit := space.intersect_ray(line)
 	return got if hit.is_empty() else clampf(((hit.position as Vector3) - sh).dot(back.normalized()) / back.length() - 0.04, 0.08, got)
+var aim_ray := PhysicsRayQueryParameters3D.create(Vector3.ZERO,Vector3.ONE,9)
+
+func film_frame() -> void:
+	tracking = false
+	global_position = post[0]
+	look_at(post[1] + Vector3(sin(clock * 0.7),sin(clock * 0.9 + 1.0),0.0) * 0.012)
+	rotate_object_local(Vector3.BACK,rock.x)
+	global_position.y += rock.y
+	fov = post[2]
+
 func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 	clock += dt
-	if not post.is_empty(): tracking = false; global_position = post[0]; look_at(post[1] + Vector3(sin(clock * 0.7), sin(clock * 0.9 + 1.0), 0.0) * 0.012); rotate_object_local(Vector3.BACK, rock.x); global_position.y += rock.y; fov = post[2]; return
+	# Chapter cues run after the player's pose. Apply the lens once both are ready.
+	if not post.is_empty(): return
 	aim_w = lerpf(aim_w, 1.0 if raised else 0.0, 1.0 - exp(-dt * 3.2)); var want := who.global_position + Vector3.UP * PIVOT; pivot = pivot.lerp(want, 1.0 - exp(-dt * 13.0))
 	var drift := Vector2(sin(clock * 0.53) * 0.0022 + sin(clock * 1.31 + 1.0) * 0.0012, sin(clock * 0.61 + 2.0) * 0.0020 + sin(clock * 1.47) * 0.0011) + Vector2(sin(clock * 5.34) * 0.0009, cos(clock * 10.68) * 0.0008) * moving
 	if kick > 0.0: drift += Vector2(sin(clock * 61.0), sin(clock * 47.0 + 1.0)) * kick; kick = maxf(kick - dt * 0.05, 0.0)
@@ -64,10 +75,16 @@ func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 		var score := got * (0.60 + 0.40 * f)
 		if score > best + 0.02: best = score; pick = f
 	chosen = pick; side = move_toward(side, lerpf(side, pick, 1.0 - exp(-dt * 7.0)), dt * 2.4) if dt > 0.0 else pick
-	var out := b.x * o.x * side + Vector3.UP * o.y; var sh := pivot + out * clear(pivot, pivot + out); var now := peek(sh, b.z * o.z, reach(pivot, b, o, side)); var r := minf(now, minf(reach(pivot + soon, b, o, side), reach(pivot + soon * 2.0, b, o, side))) if going else now; var most := dt * (6.0 if room > now and inside_wall(sh + b.z * o.z * room, 0.26) else 4.2) / o.z
+	var out := b.x * o.x * side + Vector3.UP * o.y; var sh := pivot + out * clear(pivot, pivot + out)
+	var now := peek(sh,b.z * o.z,reach(pivot,b,o,side))
+	var r := now
+	if going:
+		r = minf(r,reach(pivot + soon,b,o,side))
+		if r > 0.0: r = minf(r,reach(pivot + soon * 2.0,b,o,side))
+	var most := dt * (6.0 if room > now and inside_wall(sh + b.z * o.z * room, 0.26) else 4.2) / o.z
 	var shut := false; if room > now and dt > 0.0: line.from = pivot; line.to = sh + b.z * o.z * room; shut = not space.intersect_ray(line).is_empty()      # a wall between him and the lens: come in quickly
 	if dt <= 0.0: room = now
-	elif shut: room = maxf(room - minf((room - now) * (1.0 - exp(-dt * 30.0)) + dt * 1.0, dt * 16.0 / o.z), now)
+	elif shut: room = now
 	elif r >= room: room += minf((r - room) * (1.0 - exp(-dt * 3.0)), most)
 	else: room -= minf((room - r) * (1.0 - exp(-dt * 14.0)), most)
 	if room > now and inside_wall(sh + b.z * o.z * room): room = now      # only a wall in the lens is worth a sudden move
@@ -78,12 +95,18 @@ func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 		var previous := global_position - Vector3.UP * rock.y
 		var carried := previous + who.global_position - last_player
 		if b.z.dot(global_basis.z) > 0.9999:
-			p = carried.move_toward(p, 5.4 * dt)
+			var limited := carried.move_toward(p,5.4 * dt)
+			# A previous shot can be behind a thin wall while neither end
+			# overlaps it. Never ease back across a blocked line of sight.
+			if not limited.is_equal_approx(p):
+				line.from = pivot
+				line.to = limited
+				if space.intersect_ray(line).is_empty(): p = limited
 		if inside_wall(p, 0.11):
 			p = previous.lerp(p, clear(previous, p, 0.10))
 			if inside_wall(p, 0.10): p = previous if not inside_wall(previous) else pivot.lerp(p, clear(pivot, p))
 	tracking = true
 	last_player = who.global_position
 	global_transform = Transform3D(b * Basis(Vector3.BACK, rock.x), p + Vector3.UP * rock.y); fov = lerpf(42.0, 40.0, aim_w)
-	var fwd := -b.z; var start := p + fwd * maxf(o.z * room + 0.35, 0.6); var q := PhysicsRayQueryParameters3D.create(start, start + fwd * 30.0, 9); var hit := space.intersect_ray(q); aim_point = hit.position if hit else start + fwd * 30.0
+	var fwd := -b.z; var start := p + fwd * maxf(o.z * room + 0.35, 0.6); aim_ray.from = start; aim_ray.to = start + fwd * 30.0; var hit := space.intersect_ray(aim_ray); aim_point = hit.position if hit else start + fwd * 30.0
 	focus = lerpf(focus, lerpf(o.z * room + 0.6, clampf(p.distance_to(aim_point), 2.5, 12.0), 0.35 + 0.65 * aim_w), 1.0 - exp(-dt * 4.0)); if attributes: var at: CameraAttributesPractical = attributes; at.dof_blur_far_distance = focus * 1.25 + 1.4; at.dof_blur_far_transition = focus * 3.4 + 2.0

@@ -4,6 +4,7 @@ extends Control
 const Look = preload("res://ui/look.gd")
 const Chart = preload("res://ui/peta.gd")
 const List = preload("res://ui/menu_list.gd")
+const Book = preload("res://core/warisan.gd")
 const CHAPTERS := ["", "Kereta Terakhir", "Penumpang ke-63", "Kali Lawang", "04.12", "Kursi ke-63"]
 var chart := Chart.new()
 var nav := List.new()
@@ -70,9 +71,9 @@ func _draw() -> void:
 		draw_line(lead+Vector2(92,-7),lead+Vector2(nav.size.x,-7),Color(1,1,1,0.32),1,true)
 		if chapter_no > 0:
 			var at := Vector2(x,size.y*0.88)
-			var ch := "BAB  %02d" % chapter_no if chapter_no <= 3 else "EPILOG"
+			var ch := "BAB  %02d" % (chapter_no-2 if chapter_no >= 6 else chapter_no) if chapter_no not in [4,5] else "EPILOG"
 			draw_string(Look.TRACKED,at-Vector2(0,43),ch,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Look.TEXT)
-			draw_string(Look.DISPLAY,at,CHAPTERS[chapter_no],HORIZONTAL_ALIGNMENT_LEFT,-1,36,Look.TEXT)
+			draw_string(Look.DISPLAY,at,Book.NAMES[chapter_no] if chapter_no >= 6 else CHAPTERS[chapter_no],HORIZONTAL_ALIGNMENT_LEFT,-1,36,Look.TEXT)
 		return
 	draw_string(Look.DISPLAY,Vector2(x,size.y*0.15),chart.heading,HORIZONTAL_ALIGNMENT_LEFT,-1,52,Look.TEXT)
 	var y := size.y*0.747

@@ -11,6 +11,18 @@ terpasang. Simpanan dan pengaturannya tidak ikut disalin ke aplikasi Uji.
 
 Butuh Android 7 ke atas, prosesor 64-bit (arm64), OpenGL ES 3.0.
 
+Baru di versi 0.9.0
+  - Pasang langsung di atas 0.8.1 Uji. Jangan hapus aplikasi lama.
+  - Setelah membelokkan KA 63, lanjutkan misteri keluarga Karsa.
+    Kalau sudah tamat di versi lama, buka Pilih bab lalu Karbon Biru.
+  - Nama pembicara dan dialog tampil tanpa kotak latar.
+  - Saat mengangkat telepon, karakter mendekati meja dan membungkuk.
+  - Jeda menghentikan dering telepon dan suara lain sampai kamu lanjut.
+  - Jaga kelancaran menyesuaikan resolusi 3D dan penghalus tepi saat
+    FPS turun. Pilihan awal dipulihkan setelah performa stabil.
+  - Jika penyimpanan terakhir rusak, Lanjutkan mencoba cadangan sebelumnya.
+  - Ada kejutan visual dan suara keras. Sesuaikan volume efek sebelum main.
+
 Baru di versi 0.8.1
   - Bisa memperbarui 0.8.0 dan 0.7.0 Uji tanpa menghapus aplikasi.
   - Menu jeda dan Pengaturan tetap memperlihatkan adegan permainan.
@@ -20,7 +32,7 @@ Baru di versi 0.8.1
 
 Baru di versi 0.8.0
   - Ketuk ikon peta di samping tombol jeda untuk membuka peta penuh.
-  - Buka Pengaturan lalu Teks untuk mengatur ukuran dialog, latar gelap,
+  - Buka Pengaturan lalu Teks untuk mengatur ukuran dialog
     atau tampilan tujuan. Penjelasan tujuan tetap ada di Catatan.
   - Nama pembicara muncul di atas dialog. Waktu baca berhenti saat jeda.
   - Kamera dan gerakan tangan saat menerima telepon diperbarui.
@@ -52,14 +64,25 @@ Isi: cerita lengkap sampai tamat
   Bab 1  Kereta Terakhir     stasiun
   Bab 2  Penumpang ke-63     di dalam KA 63
   Bab 3  Kali Lawang         rel, gardu, dan jembatan yang putus
-  Penutup 04.12, dan satu akhir lain kalau kamu salah memilih.
+  Bab 4–10  Misteri keluarga Karsa. Ada tiga akhir keluarga dan
+            satu akhir lebih awal di Kali Lawang.
+
+Mulai Bab 4
+  Buka peta untuk menemukan dua berkas lalu datangi peti. Gunakan
+  Petunjuk jika buntu. Musuh berhenti saat kamu membaca atau memecahkan
+  teka-teki. Pilihan yang dikonfirmasi memengaruhi akhir cerita.
+  Di stasiun, tahan dia dengan sorot senter. Di kereta dan jembatan,
+  padamkan senter dan diam untuk membiarkan Penelepon lewat. Langkah
+  cepat akan memancingnya. Ikuti ketukan atau periksa peta.
 
 Kontrol
   Jempol kiri      jalan. Dorong sampai ujung untuk jalan cepat.
   Geser di kanan   melihat dan mengarahkan senter
   Tombol senter    nyala / mati. Garis di sekelilingnya adalah sisa baterai.
   Tombol tangan    muncul di dekat benda yang bisa dipakai, diambil, atau dibaca
+  Ikon gelombang   lempar umpan suara saat diburu mulai Bab 4
   Tombol kocok     muncul saat baterai habis; HP-nya digoyang juga bisa
+  Tombol peta      di samping tombol jeda
   Tombol jeda      kanan atas; tombol Kembali HP juga bisa
 
 Cara bertahan

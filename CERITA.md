@@ -1,12 +1,19 @@
 # Stasiun Waringin Tua: cerita lengkap
 
-Tiga bab dan satu penutup, kira-kira 30 sampai 45 menit sekali main. Dokumen ini membocorkan semuanya.
+**Spoiler untuk seluruh cerita.** Ada sepuluh bab, tiga akhir keluarga dan satu akhir lebih awal. Sasaran jalur panjang sekitar tiga jam saat pertama dimainkan. Durasi ini masih perlu diuji dengan pemain baru.
 
 | Bagian | Tempat | Aturan yang dipelajari pemain | Berakhir saat |
 |---|---|---|---|
 | Bab 1: Kereta Terakhir | Stasiun | Dia diam kalau kena cahaya, mendekat saat gelap | Pemain memberangkatkan KA 63 |
 | Bab 2: Penumpang ke-63 | Di dalam KA 63 | Yang ini kebalikannya: dia datang ke cahaya | Pemain menarik rem |
 | Bab 3: Kali Lawang | Gardu dan jembatan | Kedua aturan berlaku bersamaan | Pemain memilih jalur |
+| Bab 4. Karbon Biru | Stasiun | Baca dua sumber dalam urutan bebas dan buka peti | Pemain mengenali suara Ibu |
+| Bab 5. Kamar Tiga | KA 63 | Lindungi film dari cahaya | Pemain memutuskan nasib pita |
+| Bab 6. Suara di Kawat | Kali Lawang | Berlindung sambil mendengarkan | Darmin menyebut Lastri |
+| Bab 7. Anak di Loket | Stasiun tahun 1974 | Ikuti ketukan di tengah pemadaman | Pemain memutuskan nasib cetakan jari |
+| Bab 8. Kereta Pos | KA 63 | Alihkan pengejar dengan umpan suara | Pemain menerima syarat pertukaran |
+| Bab 9. Jaga Malam | Kali Lawang | Menepi dan diam saat Penelepon lewat | Pemain memutuskan nasib kesaksian Darmin |
+| Bab 10. Atas Nama Siapa | Stasiun sebelum subuh | Hubungi Ibu dan cocokkan bukti | Pemain memilih penanggung jawab |
 | Penutup: 04.12 | Stasiun, menjelang pagi | Tidak ada bahaya lagi | Tamat |
 
 ## Yang sebenarnya terjadi
@@ -21,22 +28,20 @@ Tiga bab dan satu penutup, kira-kira 30 sampai 45 menit sekali main. Dokumen ini
 
 **Penelepon.** Sesuatu di Kali Lawang yang lapar cahaya. Dia ingin kereta itu, lengkap 63 orang. Kereta hanya berangkat dengan tiga tanda: sinyal hijau, peluit, papan hijau. Dia tidak bisa memberi tanda sendiri, jadi dia menelepon orang yang bisa.
 
-**Pemain adalah cucu Karsa.** Mbah tidak pernah mau cerita soal stasiun itu. Setelah dia meninggal, cucunya menemukan karcis lama KA 63 terselip di buku sakunya.
+**Pemain adalah cucu Karsa.** Mbah tidak pernah mau cerita soal stasiun itu. Setelah dia meninggal, cucunya menemukan karcis lama KA 63 di saku seragamnya. Di balik karcis, Karsa menulis, “Kalau dengar suaraku di sana, jangan jawab.”
 
 ### Tiga ketukan
 
 Dulu, setiap pulang kerja, Mbah mengetuk pintu dua kali cepat, lalu sekali pelan. Cucunya mendengar ketukan itu di jendela ruang tunggu, lalu di gagang telepon. Seseorang di ujung sambungan tahu cara Mbah minta dibukakan pintu.
 
-### Bagaimana pemain diberi tahu (versi 0.5)
+### Bagaimana pemain diberi tahu
 
-Pemain versi 0.4 bilang ceritanya susah dipahami. Sekarang tidak ada lagi yang harus ditebak:
-
-- **Halaman pembuka.** Lima halaman pendek sebelum Bab 1: apa yang hilang, siapa yang disalahkan, siapa Mbah Karsa, kenapa pemain datang. Ketuk untuk lanjut.
-- **Ringkasan tiap bab.** Satu atau dua halaman sebelum Bab 2, Bab 3, dan penutup.
-- **Alasan di bawah tujuan.** Tujuan tetap terlihat redup di layar, dengan satu kalimat kenapa itu perlu.
-- **Catatan** di menu jeda: tujuan sekarang dan semua yang sudah diketahui, bertambah sendiri.
+- **Halaman pembuka.** Tiga halaman pendek mengenalkan KA 63, tuduhan terhadap Pak Suroyo, dan peringatan Mbah Karsa. Ketuk untuk lanjut.
+- **Ringkasan tiap bab.** Satu halaman sebelum Bab 2, Bab 3, dan penutup.
+- **Tujuan** muncul singkat saat pemain bebas bergerak. Penjelasannya tersimpan di Catatan.
+- **Catatan** di menu jeda memuat tujuan sekarang dan petunjuk yang sudah ditemukan.
 - **Ucapan setelah membaca surat** merangkum isinya dalam satu kalimat ("Jadi Mbah kabur. Terus Pak Suroyo yang disalahin.").
-- **Halaman penutup** menjelaskan akhirnya: siapa yang benar, siapa yang diam, apa yang pemain bereskan.
+- **Halaman penutup** memperlihatkan apa yang terjadi pada keluarga setelah kereta pulang.
 - **Bahasanya bahasa ngobrol.** Orang zaman 1974 di surat-surat tetap sedikit lebih rapi, tapi kalimatnya pendek.
 
 ### Kenapa aturan Bab 1 masuk akal
@@ -109,17 +114,39 @@ Telepon kereta berdering. Suaranya suara Mbah: "Duduk saja, Le. Sebentar lagi sa
 - **Tuas dibelokkan.** Pemain meniup peluit Mbah dan mengangkat papan hijau, gerakan yang sama seperti di Bab 1, kali ini untuk jalur yang benar. Penelepon sudah di belakangnya. Lalu ada tangan di bahu, tapi bukan bahu pemain. Kepala Stasiun berdiri di belakang Penelepon: "Peron ditutup." Kereta lewat, jendelanya terang, penumpangnya duduk tegak menatap ke depan. Setelah gerbong terakhir, keduanya tidak ada lagi.
 - **Telepon diangkat.** "Terima kasih, Le. Kursimu masih kosong." Tuasnya bergerak sendiri. Lanjut ke akhir buruk.
 
-## Penutup: 04.12
+## Bab 4 sampai 10
 
-Peron Waringin Tua, hujan sudah berhenti, langit mulai biru. KA 63 berhenti di jalur satu, pintunya terbuka, kursinya kosong. Dari pintu kereta sampai gerbang ada jejak kaki basah, banyak sekali. Di kantor, buku dinas terbuka di halaman yang sama. Topi merah tergeletak di sampingnya. Pemain menulis baris terakhir:
+**Karbon Biru.** Kereta kembali, tapi pintu masih terkunci. Anak di balik kaca membawa kotak jahit merah milik Ibu. Sehelai karbon tersangkut di dalam kain. Di bawah nomor karcis tertulis nama Ratih. Ia ikut tanpa tercatat di daftar penumpang, duduk di pangkuan ayahnya. Karsa membawa anaknya turun, lalu menitipkannya di loket. Itu bagian yang tak pernah ia ceritakan dalam suratnya.
 
-> 04.12. Enam puluh dua penumpang udah pulang.
+**Kamar Tiga.** Di gerbong, suara kunci, langkah anak, rem dan cangkir pecah membantu menyusun kembali kejadian malam itu. Dalam rekaman, Ratih bertanya siapa yang akan menduduki kursinya kalau ia pulang. Pita yang rapuh bisa disimpan sebagai kesaksian atau diputar sampai habis supaya Ibu mendengar ayahnya memanggil namanya sekali lagi.
 
-Di gerbang, pemain mengeluarkan kamera dari ransel untuk pertama kalinya dan merekam stasiun itu. Peronnya kosong. Tidak ada siapa pun di belakangnya. Gerbangnya baru mau dibuka setelah buku dinas selesai ditulis.
+**Suara di Kawat.** Panggilan pertama Darmin diselingi batuk dan suara lentera jatuh. Suara kedua tidak pernah menarik napas. Di tepi sungai, Darmin memotong kabel agar peniru suaranya tak lagi bisa memerintah stasiun. Masih ada seorang saksi yang melihat sendiri siapa yang memegang tangan Ratih.
 
-Di balik karcis Mbah, cucunya menulis, “Pak Suroyo menahan KA 63.” Besok dia akan membawa karcis itu ke kantor koran yang dulu menyalahkan Pak Suroyo.
+**Anak di Loket.** Lastri menyembunyikan anak yang kedinginan di dekat laci. Karsa meminjam satu giliran jaga supaya Penelepon melepaskan Ratih. Anak enam tahun itu belum bisa menulis. Ayahnya menekan jempolnya ke kertas. Nama yang dijanjikan sebagai pengganti ternyata belum ada malam itu. Ratih meminta kotaknya kembali utuh. Pemain bisa menyimpan cetakan jempol atau mengembalikannya.
 
-**TAMAT**
+**Kereta Pos.** Tujuh surat Lastri dibuka dan dilem kembali. Di balik nota pembayaran terselip syarat yang tak pernah Karsa sebutkan. Satu giliran berlangsung setiap malam sampai ada pengganti. Janji itu bisa dikembalikan kepada pembuatnya kalau namanya disiarkan kepada umum.
+
+**Jaga Malam.** Dari potongan percakapan di gardu, pemain mendengar Karsa menjawab pertanyaan Penelepon. “Anak pertamanya. Asal yang ini boleh pulang.” Darmin meminta agar lembar kesaksiannya dikubur. Selama masih ada orang yang membacanya, dia terus mendengar suara sungai. Kertas itu juga satu-satunya salinan yang membuktikan isi jawaban Karsa.
+
+**Atas Nama Siapa.** Pemain menelepon Ibu. Saat ditanya apa ia pernah setuju, Ratih hanya ingat ingin digendong. Suroyo menunggu di seberang loket. Pemain harus menentukan nama yang akan ditulis dalam buku dinas.
+
+Tiap bab lanjutan punya lima penyelidikan dan satu rangkaian tiga ingatan yang dimainkan langsung. Bukti utama tersimpan bersama checkpoint. Pemain dapat kembali ke peta sewaktu mengikuti bunyi ketukan. Saat membuka berkas atau panel teka-teki, pengejar berhenti. Pilihan terakhir tiap bab saksi memerlukan konfirmasi.
+
+## Penutup 04.12
+
+Setelah enam puluh dua orang turun, pemain mengisi buku dinas dan menyalakan kamera di gerbang. Rekaman dan nasib keluarga mengikuti tanda tangan terakhir.
+
+| Akhir | Keputusan dan akibat |
+|---|---|
+| Nama di Koran | Umumkan nama Karsa. Nama Suroyo bersih. Karsa menggantikan penjaga dan Ibu menurunkan fotonya dari dinding. |
+| Penjaga Baru | Tandatangani buku atas nama sendiri. Kamera sampai di rumah, pemiliknya tetap di peron. Ibu datang membawa dua bungkus nasi setiap malam. |
+| Pintu Rumah | Simpan pita, cap jempol dan lembar Darmin. Ketiganya membuktikan tak ada persetujuan yang sah. Ibu menyerahkan berkas itu ke redaksi. Ketukan terdengar lagi, kali ini dari dalam rumah. |
+
+Simpanan versi lama yang sudah berada di penutup tetap menampilkan ending lama. Setelah tamat, pilih Karbon Biru untuk memulai penyelidikan keluarga.
+
+## Menguji durasi
+
+Anggaran awal untuk 180 menit adalah 40 menit sampai wesel, 35 menit untuk perjalanan dan menghindari pengejar, 75 menit untuk 35 penyelidikan, 25 menit untuk ingatan dan percakapan, lalu 5 menit di penutup. Ini target desain. Uji otomatis mempercepat gerak dan memasukkan jawaban. Uji tersebut tidak mengukur waktu pemain memecahkan misteri. Untuk playtest, catat waktu di kredit, bab yang terasa berulang dan teka-teki yang membutuhkan bantuan.
 
 ## Akhir buruk: Kursi ke-63
 

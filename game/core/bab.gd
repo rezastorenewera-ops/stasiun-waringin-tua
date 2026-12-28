@@ -64,22 +64,84 @@ func journal() -> String:      # "Catatan" in the pause menu
 	var o := ""; if goal != "": o = "Tujuan: %s.%s\n\n" % [goal.trim_suffix("."), ("\n" + String(Words.WHY.get(goal, "")) + ".") if Words.WHY.has(goal) else ""]
 	return (o + "Yang kutahu sejauh ini:\n" + "\n".join(Told.known(part, f).map(func(x: String) -> String: return "•  " + x))).replace("?.", "?")
 static func file(testing := false) -> String: return "user://simpan_uji.cfg" if testing else "user://simpan.cfg"
-static func saved(testing := false) -> int:      # the chapter of the unfinished night, 0: none
-	var c := ConfigFile.new(); if c.load(file(testing)) != OK: return 0
-	return int(c.get_value("main", "bab", 1))
+# Validate the complete checkpoint before choosing a scene or changing the player.
+# The bad ending uses the last visit to the switch and never writes a new save.
+static func checkpoint(path: String) -> Dictionary:
+	var c := ConfigFile.new()
+	if not FileAccess.file_exists(path) or c.load(path) != OK: return {}
+	var n: Variant = c.get_value("main", "bab", 1)
+	if typeof(n) != TYPE_INT or n < 1 or n == 5 or n > 12: return {}
+	var section := "bab%d" % n
+	var data := {}
+	for key in ["f", "at", "yaw", "charge", "goal", "where", "torch"]:
+		if not c.has_section_key(section,key): return {}
+		data[key] = c.get_value(section,key)
+	if not data.f is Dictionary or not data.at is Vector3 or not data.at.is_finite(): return {}
+	if not data.goal is String or not data.where is String or not data.torch is bool: return {}
+	for key in ["yaw","charge"]:
+		if typeof(data[key]) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(data[key]): return {}
+	if n >= 6:
+		var flags: Dictionary = data.f
+		if typeof(flags.get("step")) != TYPE_INT or flags.step < 0 or flags.step >= 5: return {}
+		if flags.has("reel") and (flags.step != 3 or typeof(flags.reel) != TYPE_INT or flags.reel < 0 or flags.reel > 2): return {}
+		if not flags.get("proof") is Dictionary or not flags.get("found") is Dictionary or not flags.get("history") is Array: return {}
+	if data.charge < 0.0 or data.charge > 1.0: return {}
+	data.elapsed = c.get_value(section,"elapsed",0.0)
+	if typeof(data.elapsed) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(data.elapsed) or data.elapsed < 0.0: return {}
+	data.drain = c.get_value(section,"drain",n > 1 or data.f.has("sekring"))
+	if not data.drain is bool: return {}
+	return {"part":n, "data":data}
+
+static func latest(testing: bool) -> Dictionary:
+	var path := file(testing)
+	var primary := checkpoint(path)
+	return checkpoint(path + ".bak") if primary.is_empty() else primary
+
+static func saved(testing := false) -> int:
+	return latest(testing).get("part",0)
+
 func place() -> String: return file(Settings.testing())
+
+func write_checkpoint(path: String) -> bool:
+	var c := ConfigFile.new()
+	c.set_value("main","bab",part)
+	for k in kept: c.set_value("bab%d" % part,k,kept[k])
+	var tmp := path + ".tmp"
+	if c.save(tmp) != OK or checkpoint(tmp).is_empty(): return false
+	# Keep the previous complete save, even if the game is closed between renames.
+	var dir := DirAccess.open(path.get_base_dir())
+	if dir == null: return false
+	if not checkpoint(path).is_empty():
+		if dir.rename(path,path + ".bak") != OK: return false
+	return dir.rename(tmp,path) == OK
+
 func keep(where: String, quiet := false) -> void:
-	kept = {"f": f.duplicate(true), "at": player.global_position, "yaw": player.yaw, "charge": maxf(player.charge, 0.45), "goal": goal, "where": where, "torch": player.torch_up, "drain": player.draining}
-	var c := ConfigFile.new(); c.set_value("main", "bab", part); for k in kept: c.set_value("bab%d" % part, k, kept[k])
-	c.save(place()); if not quiet: hud.saved()
-func resume() -> bool:      # from the title page
-	var c := ConfigFile.new(); var s := "bab%d" % part; if c.load(place()) != OK: return false
-	for k in ["f", "at", "yaw", "charge", "goal", "where", "torch"]:
-		if not c.has_section_key(s, k): return false
-		kept[k] = c.get_value(s, k)
-	kept.drain = c.get_value(s, "drain", bool(kept.f.get("sekring", false))); restore(); return true
-func forget() -> void: if FileAccess.file_exists(place()): DirAccess.remove_absolute(ProjectSettings.globalize_path(place()))
+	kept = {"elapsed":game.elapsed, "f": f.duplicate(true), "at": player.global_position, "yaw": player.yaw, "charge": maxf(player.charge, 0.45), "goal": goal, "where": where, "torch": player.torch_up, "drain": player.draining}
+	if not write_checkpoint(place()):
+		hud.say("Gagal menyimpan. Periksa ruang penyimpanan.", 6.0)
+	elif not quiet: hud.saved()
+
+func resume() -> bool:
+	var record := latest(Settings.testing())
+	if record.get("part",0) != part: return false
+	kept = record.data
+	game.elapsed = maxf(game.elapsed,kept.elapsed)
+	restore()
+	return true
+
+func forget() -> void:
+	for suffix in ["", ".tmp", ".bak"]:
+		var path: String = place() + suffix
+		if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 func restore() -> void:
+	focus = {}
+	hud.offer("")
+	hud.line_t = 0.0
+	hud.hint_t = 0.0
+	beat = 0.0
+	tension = 0.0
+	player.scared = 0.0
+	sound.dread = 0.0
 	due.clear(); f = (kept.f as Dictionary).duplicate(true); told = {}; locked = false; look_to = NAN; hold = ""; falling = -1.0; master.call_off(); rebuild(); aim(kept.goal, false); player.reach(Vector3.ZERO, false); player.face_to = NAN; player.sit = 0.0; player.head_turn = player.head_turn * 0.0; player.spine_turn = player.spine_turn * 0.0; cam.post = []
 	player.global_position = kept.at; player.yaw = kept.yaw; player.rotation.y = kept.yaw; player.charge = kept.charge; player.spare_light = 0.0; player.cell = 1.0; player.cell_curve = []; player.reset_motion(); player.draining = kept.get("drain", part > 1 or kept.f.has("sekring")); player.control = true; player.shake_t = -1.0; player.torch_soon = 0.0; reading = false; leaves.clear()
 	if kept.torch: player.torch_up = true; player.arm = 1.0; player.settle = 1.0; player.raise_t = -1.0; player.lit = true; player.power = 1.0
@@ -112,61 +174,83 @@ func holding() -> void:      # something in his left hand
 		"gagang": phone_shot()
 		"peluit": player.reach(player.bone_at("head") + Basis(Vector3.UP, player.yaw) * Vector3(-0.02, -0.03, -0.20), true, 3.0)
 		"papan": var up: Vector3 = player.bone_at("upperarm01.L") + Basis(Vector3.UP, player.yaw) * Vector3(-0.06, 0.62, -0.16 + 0.03 * sin(clock * 1.3)); player.reach(up, true, 1.6); station.prop("papan_tangan").global_transform = Transform3D(Basis(Vector3.UP, player.yaw), player.bone_at("wrist.L") + Vector3.UP * (0.07 + 0.22 * player.hand_w))
+var phone_start := 0.0
+var phone_step := Vector3.ZERO
+var phone_travel := 0.0
 func answer_phone() -> void:
+	phone_start = clock
+	hold = "gagang"
 	locked = true
 	player.control = false
 	var at: Vector3 = station.prop("gagang").global_position
 	var delta: Vector3 = at - player.global_position
 	player.face_to = clamp_yaw(atan2(-delta.x, -delta.z))
+	# Align the left shoulder with the cradle. Feet follow the hips and the
+	# same collision sweep as walking stops the step at the edge of a table.
+	var stance := Basis(Vector3.UP,player.face_to) * Vector3(0.16,0.0,0.50)
+	phone_step = (Vector3(delta.x,0.0,delta.z) + stance).limit_length(0.72)
+	phone_travel = 0.0
+	player.at_phone = true
 	player.reach(at, true, 2.2)
 	hud.offer("")
 	hud.aim_t = 0.0
 	hud.hint_t = 0.0
 
 func lift_phone() -> void:
-	hold = "gagang"
-	player.take_phone(station.prop("gagang"), part == 1)
+	player.take_phone(station.prop("gagang"), part in [1,12])
 
 func lower_phone() -> void:
-	cam.post = []
 	player.raising = false
 
 func phone_shot() -> void:
-	# Cut to the receiver side once the hand has cleared the table. Use a
-	# shorter lens path in the train compartment, with a wall safety margin.
-	if not player.raising or player.lift < 0.52: return
+	# Start above the desk, travel up with the hand, then follow it back.
+	# Keep the lens on the same side of the actor throughout the call.
+	var travel := smoothstep(0.0,0.56,clock - phone_start)
+	if travel > phone_travel:
+		player.slide(phone_step * (travel - phone_travel))
+		phone_travel = travel
+	var low := 1.0 - smoothstep(0.05,0.98,player.lift)
 	var basis := Basis(Vector3.UP, player.yaw)
 	var pivot: Vector3 = player.bone_at("head") + basis * Vector3(-0.11,-0.04,0.0)
-	var offset := basis * Vector3(-0.94,0.06,0.71)
+	var offset := basis * Vector3(-0.94 - 0.17 * low,0.06 + 0.14 * low,0.71 + 0.13 * low)
 	var available: float = cam.clear(pivot, pivot + offset, 0.12)
 	if available < 0.49:
-		offset = basis * Vector3(-0.48,0.07,0.83)
+		offset = basis * Vector3(-0.48,0.07 + 0.14 * low,0.83)
 		available = cam.clear(pivot,pivot + offset,0.12)
 	if available < 0.49:
 		cam.post = []
 		return
-	var eye := pivot + offset * minf(available, 0.94)
+	# Keep the push-in within the free distance on this side of the desk.
+	var push := smoothstep(0.65,5.3,clock - phone_start)
+	var eye := pivot + offset * minf(available, 0.94 - 0.09 * push)
 	var target := pivot + basis * Vector3(0.0,-0.06,-0.16)
-	cam.post = [eye, target, 43.0]
+	var desk: Vector3 = player.cradle.origin if player.receiver else station.prop("gagang").global_position
+	target = target.lerp(desk,0.65 * low)
+	cam.post = [eye,target,44.0 - 2.0 * push + 10.0 * low]
 
 func hang_up() -> void:
+	cam.post = []
 	hold = ""
 	player.release_phone()
-	sound.at("telepon_angkat", station.prop("gagang").global_position, -8.0, 1.1)
+	sound.at("dudukan", station.prop("gagang").global_position, -6.0)
 	f.telepon = true
 	free_hands()
 
 func weak_battery() -> void: if player.draining and player.charge < 0.16 and once("baterai_lemah"): hud.say("Baterainya mau habis. Ketuk tombol kocok, atau goyangin HP-mu" if Settings.touch else "Baterainya mau habis. %s buat ngocok senter" % Settings.key_name("kocok"), 7.0, "kocok")
 func seek() -> void:      # what is within reach, straight ahead
+	var previous: String = focus.get("id","")
 	focus = {}; if locked or reading or not player.control or game.state != game.PLAY: hud.offer(""); return
 	var p: Vector3 = player.global_position; var best := 9.0; var ahead := Basis(Vector3.UP, cam.yaw) * Vector3.FORWARD
 	for t in things:
-		var d := Vector3(t.at.x - p.x, 0, t.at.z - p.z); var l := d.length(); if l > t.r + 0.35 * float(t == focus) or absf(t.at.y - p.y - 1.0) > 1.3: continue
-		var side := 0.0 if l < 0.45 else ahead.angle_to(d); if side > 1.25: continue
+		var margin := 0.10 if t.id == previous else 0.0
+		var d := Vector3(t.at.x - p.x, 0, t.at.z - p.z)
+		if d.length_squared() > (t.r + margin) * (t.r + margin) or absf(t.at.y - p.y - 1.0) > 1.3: continue
+		var l := d.length()
+		var side := 0.0 if l < 0.45 else ahead.angle_to(d); if side > 1.25 + margin: continue
 		var w: String = t.words.call(); if w == "": continue
 		if t.r > 1.0:
 			var hit := player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.35, t.at, 1)) as Dictionary; if hit and (hit.position as Vector3).distance_to(t.at) > (0.95 if t.id == "baterai_4" else 0.5): continue      # that one lies on a seat, behind its back rest
-		var s := l + side * 0.8; if s < best: best = s; focus = t; focus.word = w
+		var s := l + side * 0.8 + (3.0 if l > t.r or side > 1.25 else 0.0); if s < best: best = s; focus = t; focus.word = w
 	hud.offer(focus.word if not focus.is_empty() else "")
 func use() -> void:
 	if not leaves.is_empty(): turn_leaf(); return
@@ -197,7 +281,7 @@ func battery(i: int) -> void: var n := "baterai_%d" % i; work(station.prop(n).po
 # ---- caught: a hand on the shoulder, dark, back to the last lamp
 func fall() -> void:
 	if falling >= 0.0 or not live or film >= 0.0: return
-	if player.receiver: cam.post = []
+	if player.at_phone: cam.post = []
 	player.release_phone(); falling = 0.0; due.clear(); locked = true; player.control = false; hold = ""; player.reach(Vector3.ZERO, false); hud.offer(""); player.sit = 0.0; player.fail([[0.0, 1.0], [0.05, 0.1], [0.10, 0.7], [0.14, 0.0], [6.0, 0.0]]); sound.flat("dia_tangkap", 0.0); Settings.hum(420, 0.9)
 	var b := Basis(Vector3.UP, player.yaw); master.visible = true; master.global_position = player.global_position + b * Vector3(-0.34, 0.0, 0.52); master.face(player.global_position + b * Vector3(0, 0, -3.0)); f.jatuh = int(f.get("jatuh", 0)) + 1
 func grip(dt: float) -> void:

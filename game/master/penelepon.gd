@@ -4,6 +4,7 @@ extends "res://master/master.gd"
 var beacons: Callable = Callable()      # -> [[name, where he stands under it, seconds since it was lit], ...]: lamps that burn
 var aimed := ""                         # what draws him: "senter", "suara", a lamp, or nothing
 var goal_at := Vector3.ZERO; var wink_in := 1.0; var hear := 0.0; var heard_at := Vector3.ZERO; var arrived := false; var shy := 0.0; signal blinked(seconds: float); signal reached(what: String)
+var hiding := false   # only the later investigations allow holding still in the dark
 var deaf := false                       # the story holds him where he is
 func tick(dt: float, player: Node3D, cam: Camera3D = null) -> void:
 	if hunting: hunt(dt, player, cam)
@@ -50,7 +51,7 @@ func hunt(dt: float, player: Node3D, cam: Camera3D) -> void:
 		leap -= dt; if leap <= 0.0: go(1.25, 0.42 if aimed in ["senter", "suara"] else 0.05); face(path[0] if not path.is_empty() and path.size() > 1 else goal_at)
 		return
 	choose(dt, player); var near := global_position.distance_to(player.global_position); var level := absf(global_position.y - player.global_position.y) < 0.7
-	if level and near < 1.05 and aimed == "senter" or level and near < 0.44: hunting = false; caught.emit(); return
+	if level and near < 1.05 and aimed == "senter" or level and near < 0.44 and not hiding: hunting = false; caught.emit(); return
 	if aimed == "": return
 	var stop := 0.42 if aimed in ["senter", "suara"] else 0.05; var left := Vector2(goal_at.x - global_position.x, goal_at.z - global_position.z).length()
 	path_in -= dt; if path_in <= 0.0: path_in = 0.4; way_to(goal_at)

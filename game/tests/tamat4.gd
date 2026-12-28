@@ -17,7 +17,13 @@ func home_() -> void:
 		if i % 240 == 0: await get_tree().physics_frame
 	check(done[0], "TAMAT"); check(c.saved(true) == 0, "simpanan dihapus setelah tamat")
 func seat() -> void:
-	var f0 := ConfigFile.new(); f0.set_value("main", "bab", 3); f0.save(c.file(true)); await wait(7.5); check(p.sit > 0.9, "duduk di kursi 63"); check(c.heads.size() > 30, "%d penumpang" % c.heads.size()); check(m.visible, "dia di ujung gerbong"); var had := 0; var low := 0.0
+	# The bad ending returns to a real, resumable switch checkpoint.
+	var f0 := ConfigFile.new()
+	f0.set_value("main","bab",3)
+	var data := {"f":{"gembok":true},"at":Vector3(2.95,0,-8.9),"torch":false,"yaw":0.0,"charge":0.8,"where":"Wesel","goal":"Tarik tuas wesel"}
+	for key in data: f0.set_value("bab3",key,data[key])
+	f0.save(c.file(true))
+	await wait(7.5); check(p.sit > 0.9, "duduk di kursi 63"); check(c.heads.size() > 30, "%d penumpang" % c.heads.size()); check(m.visible, "dia di ujung gerbong"); var had := 0; var low := 0.0
 	for i in 60 * 70:
 		step(); had = maxi(had, c.bowed); low = maxf(low, p.bow); if not game.arriving.is_empty(): break
 		if i % 240 == 0: await get_tree().physics_frame

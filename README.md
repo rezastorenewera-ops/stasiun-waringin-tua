@@ -1,10 +1,18 @@
 # Stasiun Waringin Tua
 
-**[Unduh v0.8.1](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.8.1)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL memuat ketiga bab dan dua akhir cerita. APK ini memperbarui 0.7.0 dan 0.8.0 Uji. Simpanan versi 0.6.0 tetap terpisah. Ada jumpscare dan suara keras. Lihat [panduan Android](android/BACA_DULU.txt).
+**[Unduh v0.9.0 · Karcis Karsa](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.0)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL ini memuat sepuluh bab, tiga akhir keluarga dan satu akhir lebih awal. Ada jumpscare dan suara keras.
 
-Saat jeda, adegan tetap terlihat di balik menu. Pilih **Peta** untuk melihat posisi, arah hadap, jalur tertutup dan tujuan. Untuk langsung membuka peta saat bermain, tekan **M**, gunakan **Back** di gamepad atau ketuk ikon peta di samping tombol jeda. Ukuran dan latar dialog bisa diubah di **Pengaturan → Teks**.
+Di balik karcis KA 63, kakekmu meninggalkan peringatan. Malam ini kamu akan tahu kenapa.
 
-[Lihat menu utama, jeda, peta dan pengaturan](https://github.com/rezzrlnmyy/stasiun-waringin-tua/tree/unduhan#tampilan)
+Versi ini memperbarui adegan telepon, gerak karakter, efek suara dan kamera di kereta. Permainan menyimpan cadangan checkpoint. Untuk Android, pasang langsung di atas 0.8.1 Uji. Pengguna 0.6.0 punya aplikasi dan simpanan terpisah. Lihat [panduan Android](android/BACA_DULU.txt).
+
+Saat jeda, adegan tetap terlihat di balik menu. Pilih **Peta** untuk melihat posisi, arah hadap, jalur tertutup dan tujuan. Untuk langsung membuka peta saat bermain, tekan **M**, gunakan **Back** di gamepad atau ketuk ikon peta di samping tombol jeda. Dialog ditampilkan tanpa kotak latar. Atur ukurannya di **Pengaturan → Teks**.
+
+**Mulai Bab 4.** Ikuti dua penanda di peta. Cocokkan berkas, pulihkan suara para saksi dan tentukan apa yang akan dibawa pulang. Saat diburu, lempar umpan suara dengan **Q**, **R3**, atau ikon gelombang. Di kereta dan jembatan, padamkan senter dan diam untuk membiarkan Penelepon lewat. Kalau sudah tamat di versi lama, buka **Pilih bab → Karbon Biru**.
+
+**Durasi.** Target desain untuk permainan pertama sekitar tiga jam melalui jalur panjang. Waktu sebenarnya belum diukur dengan pemain baru. Kredit menampilkan waktu main sejak awal atau sejak checkpoint versi lama, termasuk membaca dan memecahkan teka-teki. Waktu jeda tidak dihitung.
+
+[Lihat cuplikan permainan, menu dan peta](https://github.com/rezzrlnmyy/stasiun-waringin-tua/tree/unduhan#tampilan)
 
 > **Status:** the project is being turned into a horror game, in `game/` (see [The game](#the-game)). One source, three builds:
 > [`android/`](android), [`linux/`](linux) and [`windows/`](windows) each hold that platform's build script and player notes.
@@ -23,10 +31,10 @@ Then the battery fails. When the light comes back, he is not where he was.
 
 ## The game
 
-Third person horror, three chapters and an epilogue, with two endings. The whole story (in Indonesian) is in [`CERITA.md`](CERITA.md). The light picture (OpenGL, `game/lite/`, the one the APK uses)
+Third person horror, ten chapters and an epilogue, with four outcomes. The whole story (in Indonesian) is in [`CERITA.md`](CERITA.md). The light picture (OpenGL, `game/lite/`, the one the APK uses)
 has all of it: the station, night train KA 63, the river Kali Lawang, and the station again at dawn. The film picture (Forward+) still has the platform and the waiting hall only.
 Both use the film's meshes, textures, cloth and walk. Open `game/` in Godot 4.8 and press Play. **WASD** and mouse to walk and look, **F** flashlight,
-**E** use, **R** shake the flashlight, **Shift** walk faster, **M** map, **Esc** menu (picture quality, mouse, volume), **F3** frame counter; gamepads work too.
+**E** use, **Q** throw a decoy during later hunts, **R** shake the flashlight, **Shift** walk faster, **M** map, **Esc** menu (picture quality, mouse, volume), **F3** frame counter; gamepads work too.
 
 | | |
 |---|---|
@@ -35,8 +43,9 @@ Both use the film's meshes, textures, cloth and walk. Open `game/` in Godot 4.8 
 | `game/world/station.gd`, `game/master/master.gd` | lamps, puddle mirror, and the station master |
 | `game/core/game.gd` | order of events within a frame |
 | `game/core/bab.gd` | what every chapter shares: things to use, checkpoints, being caught, the way on to the next chapter |
-| `game/core/chapter.gd`, `bab2.gd`, `bab3.gd`, `penutup.gd`, `buruk.gd` | the chapters, the epilogue and the bad ending; `words*.gd` hold every line of text |
+| `game/core/chapter.gd`, `bab2.gd`, `bab3.gd`, `penutup.gd`, `buruk.gd` | the opening three chapters, the epilogue and the early ending |
 | `game/master/master.gd`, `penelepon.gd` | who stands still in the light, and who comes to it |
+| `game/core/arsip.gd`, `warisan.gd`, `sandi.gd`, `game/ui/sandi.gd` | chapters 4–10, witness accounts, branching decisions, puzzle logic and controls |
 | `game/tests/` | `tamat`, `tamat2`, `tamat3`, `tamat4` play the chapters to the last word, `putar` photographs scenes that play by themselves, `walkbot` checks walking, light, camera and menus, `shots` takes stills, `clip` records a played stretch |
 
     python3 blender/g01_clips.py && python3 blender/g02_rooms.py       # clips with their folds; gate and collision
@@ -52,11 +61,13 @@ Both use the film's meshes, textures, cloth and walk. Open `game/` in Godot 4.8 
     tools/tamat.sh                                                     # a bot plays chapter one, its parts at the same time
     SCENE=bab2 BOT=tamat2 tools/tamat.sh; SCENE=bab3 BOT=tamat3 tools/tamat.sh; SCENE=penutup BOT=tamat4 PARTS=1 tools/tamat.sh; SCENE=buruk BOT=tamat4 PARTS=1 tools/tamat.sh
     LITE=1 tools/test_game.sh                                          # the light picture (OpenGL), used on Android and old GPUs, with touch controls
+    python3 blender/g12_foley.py                                       # receiver, coupling, glass and pencil sounds
     python3 blender/g11_ketuk.py                                       # window knocks and carriage door impact
     godot --headless --path game --rendering-method gl_compatibility res://lite/main.tscn -- ruang
     linux/buat.sh && windows/buat.sh                                  # both renderers, in <platform>/hasil
     godot --headless --path game --rendering-method gl_compatibility res://lite/main.tscn -- telepon  # receiver, map and subtitle checks
     RINGAN=1 linux/buat.sh && RINGAN=1 windows/buat.sh                 # OpenGL story packages only
+    tools/uji_rilis.sh                                                 # isolated OpenGL regression tests after import, needs Xvfb
     UJI_APK=1 android/buat.sh                                         # separate Android installation. See android/BACA_DULU.txt for signing
 
 For a visual check, run the following in a graphical session. The two wall shots face the window next to the notice. The ticket sequence includes a jumpscare.

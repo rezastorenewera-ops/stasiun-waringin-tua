@@ -35,7 +35,8 @@ func layout() -> void:
 # ---- start, checkpoints
 func opening() -> void:      # a new night
 	player.draining = false; player.charge = 1.0; aim("Masuk ke stasiun"); keep("Peron", true)
-	hud.veil(0.0, 2.6); after(1.2, func() -> void: hud.card("Bab 1: Kereta Terakhir", 4.2)); after(6.4, func() -> void: hud.tell("Stasiun Waringin Tua. Di sini Mbah terakhir kali lihat keretanya.", 5.0)); after(13.0, func() -> void: hud.tell("Kameranya nanti aja, masih di ransel.", 4.0)); after(21.0, func() -> void: hud.say("Lupa ceritanya? Buka Jeda, terus Catatan", 6.0))
+	hud.veil(0.0, 2.6); after(1.2, func() -> void: hud.card("Bab 1: Kereta Terakhir", 4.2)); after(6.4, func() -> void: hud.tell("Di sinilah Mbah turun. Kenapa cuma dia?", 5.0)); after(13.0, func() -> void:
+		if not has("masuk"): hud.tell("Kamera masih di tas. Cari buku dinasnya dulu.", 4.0))
 	after(3.0, func() -> void: hud.say("Jempol kiri buat jalan, geser di kanan buat lihat-lihat" if Settings.touch else "%s %s %s %s buat jalan, mouse buat lihat-lihat" % ["maju", "kiri", "mundur", "kanan"].map(Settings.key_name), 7.0))
 func after_restore() -> void:
 	lost = -1.0; crank = -1.0; if has("listrik") and not has("berdering"): ring(3.0)      # closed the game in the quiet before the telephone
@@ -149,11 +150,12 @@ func ring(t: float) -> void:
 func phone() -> void:
 	answer_phone()
 	after(0.7, func() -> void: sound.loop("telepon", Vector3.ZERO, false); sound.at("telepon_angkat", Vector3(5.62, 0.9, 9.0), -5.0); lift_phone())
-	after(0.85, func() -> void: sound.at("ketuk", player.global_position + Vector3.UP * 1.6, -10.0))
+	after(0.85, func() -> void: sound.hush(1.2))
 	after(1.7, func() -> void: sound.at("telepon_suara", player.global_position + Vector3.UP * 1.6, -5.0, 1.0, 2.0))
 	var t := 2.0; for l in Words.PHONE: after(t, func() -> void: hud.tell(l, 2.9, "Penelepon")); t += 3.1
-	after(9.2, func() -> void: sound.at("telepon_suara", player.global_position + Vector3.UP * 1.6, -7.0, 0.93, 2.0))
-	after(t + 0.2, func() -> void: hud.tell("Tunggu. Siapa ini?", 1.9, "Aku"); sound.at("telepon_putus", player.global_position + Vector3.UP * 1.6, -14.0, 1.0, 1.5))
+	after(9.0, func() -> void: sound.hush(2.4))
+	after(9.74, func() -> void: sound.at("ketuk", player.bone_at("head"), -8.0, 1.0, 2.0))
+	after(t + 0.2, func() -> void: hud.tell("Kok tahu ketukan Mbah?", 1.9, "Aku"); sound.at("telepon_putus", player.global_position + Vector3.UP * 1.6, -14.0, 1.0, 1.5))
 	after(t + 2.2 - 0.84, lower_phone)
 	after(t + 2.2, func() -> void: hang_up(); aim("Baca buku dinas di meja"); keep("Kantor Kepala Stasiun"))
 func close() -> void:
@@ -168,7 +170,15 @@ func pull() -> void:
 func blackout() -> void:
 	f.padam = true; sound.at("genset_mati", Vector3(2.7, 0.6, -17.9), 5.0, 1.0, 9.0); sound.loop("genset", Vector3.ZERO, false); station.engine_to = 0.0
 	for n in [["hall", 0.5], ["gudang", 0.9], ["lorong", 1.7]]: after(n[1], func() -> void: station.lamp(n[0], false); sound.flat("contact_1", -14.0))
-	after(3.0, func() -> void: station.lamp("kantor", false); station.darken(true); sound.flat("padam", -4.0))
+	after(2.1, func() -> void: sound.hush(2.1))
+	after(3.0, func() -> void: station.lamp("kantor", false); station.darken(true); sound.flat("padam", -9.0))
+	# The response comes from just behind the player, even if they left the office.
+	after(4.02, func() -> void:
+		var ear: Vector3 = player.bone_at("head")
+		sound.at("kaca",ear + cam.global_basis.z * 0.54 - cam.global_basis.x * 0.41,-6.0)
+		player.flinch()
+		cam.kick = 0.013
+		Settings.hum(90,0.45))
 	after(5.2, func() -> void: hud.tell("Mati semua. Peluitnya ada di gerbong jalur dua.", 5.0); aim("Ambil peluit di gerbong jalur 2"); if not has("pintu_peron"): hud.say("Ada pintu ke peron di samping kantor", 6.0)); follow_up(8.5)
 	after(6.4, func() -> void: sound.at("dia_kunci_0", Vector3(7.5, 1.0, 4.4), 0.0))
 
@@ -192,10 +202,13 @@ func send() -> void:
 	after(4.7, func() -> void: hold = "papan"; station.prop("papan_tangan").visible = true); after(6.5, func() -> void: look_to = PI / 2 + 0.95; sound.at("klakson", Vector3(-4.3, 2.5, 60.0), 8.0, 1.0, 30.0))
 	after(8.0, func() -> void: station.rush(96.0, 11.5); sound.loop("kereta", Vector3(-4.35, 1.5, 96.0), true, 9.0, 3.0)); after(9.0, func() -> void: hud.card("23.47", 3.0))
 	after(14.8, func() -> void: look_to = PI / 2 + 0.25; sound.at("klakson", Vector3(-4.3, 2.5, 8.0), 6.0, 0.98, 16.0))
+	after(15.9, func() -> void:
+		sound.at("kopling",Vector3(-4.3,0.6,2.8),-3.0,1.04,5.0)
+		cam.kick = 0.008)
 	after(17.0, func() -> void: hud.tell("Lampunya nyala. Di dalamnya penuh orang...", 4.0)); after(20.2, func() -> void: look_to = PI / 2 - 0.35)
 	after(21.0, func() -> void: master.stand(Vector3(-5.75, 0, 2.2), Vector3(-1.3, 0, 2.9)); master.visible = true; look_to = PI / 2 - 0.10)      # on the other side of the track, when the last carriage has gone by
 	after(23.0, func() -> void: player.release_phone(); hold = ""; station.prop("papan_tangan").visible = false; player.reach(Vector3.ZERO, false, 1.6))
-	after(25.0, func() -> void: hud.tell("Itu kepala stasiunnya. Dia hormat ke keretanya.", 3.6)); after(28.6, func() -> void: station.darken(false); station.door_t = -1.0; station.door_level = 1.0; station.lamp_dipped.emit("door", 1.0); sound.flat("saklar", -6.0)); after(28.7, func() -> void: master.leave())
+	after(25.0, func() -> void: hud.tell("Pak Suroyo? Kenapa Bapak masih di sini?", 3.6, "Aku")); after(28.6, func() -> void: station.darken(false); station.door_t = -1.0; station.door_level = 1.0; station.lamp_dipped.emit("door", 1.0); sound.flat("saklar", -6.0)); after(28.7, func() -> void: master.leave())
 	after(31.0, func() -> void: sound.loop("kereta", Vector3.ZERO, false); sound.at("rantai_jatuh", Vector3(0.55, 1.0, 14.8), 4.0, 1.0, 7.0); station.prop("rantai").visible = false); after(32.4, func() -> void: station.open("gerbang", 3.4); sound.at("gerbang_buka", Vector3(0.55, 1.2, 14.9), 1.0, 1.0, 6.0))
 	after(33.5, func() -> void: look_to = NAN; free_hands(); aim("Gerbangnya kebuka. Pulang!"); hud.tell("Gerbangnya kebuka!", 3.0); keep("Peron"))
 
@@ -223,10 +236,14 @@ func replay(dt: float) -> void:
 			for l in ["lorong", "kantor", "gudang", "hall"]: station.lamp(l, l in q.lit, true)
 			if n == 5: sound.at("rantai_jatuh", Vector3(0.55, 1.0, 14.8), -16.0)
 			station.darken(n == 4); station.prop("rantai").visible = true; station.set_open("gerbang", 0.0); station.park(n == 6, true); station.door_t = -1.0; station.door_level = 1.0 if n in [0, 6] else 0.0; if player.torch_up: player.torch_up = false; player.lit = false; player.arm = 0.0; player.raise_t = -1.0
+			player.reset_motion()
+			player.rotation.y = q.yaw
 			player.global_position = Vector3(q.p[0], 0, q.p[1]); player.yaw = q.yaw; player.cam_yaw = q.yaw; cam.yaw = q.yaw; player.walk = 1.0 if q.walk else 0.0; master.hunting = false; master.visible = true; master.stand(Vector3(q.m[0], 0, q.m[1]), player.global_position); cam.post = [Vector3(q.eye[0], q.eye[1] + station.height(player.global_position), q.eye[2]), Vector3(q.at[0], q.at[1], q.at[2]), q.fov]
 			player.release_phone(); hold = ""; station.prop("papan_tangan").visible = false; player.reach(Vector3.ZERO, false, 100.0); if n == 2: player.reach(Vector3(1.69, 0.75, -17.9), true, 100.0)
 			elif n == 3: hold = "gagang"; player.take_phone(station.prop("gagang"), true, true)
 			elif n == 4: hold = "papan"; station.prop("papan_tangan").visible = true
+			if n == 2: player.hand_w = 1.0
+			player.pose(0.0)
 		if hold == "papan": player.reach(player.bone_at("upperarm01.L") + Basis(Vector3.UP, player.yaw) * Vector3(-0.06, 0.62, -0.16), true, 100.0); station.prop("papan_tangan").global_transform = Transform3D(Basis(Vector3.UP, player.yaw), player.bone_at("wrist.L") + Vector3.UP * 0.29)
 		hud.rec_time(FILM[n].s, fmod(t, CLIP)); master.seen = 0.0
 		if n == 0 or n == 6: player.stroll = true

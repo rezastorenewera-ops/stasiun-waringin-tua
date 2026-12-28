@@ -107,8 +107,8 @@ func thumbs(p) -> void:
 		get_window().size = size; if game.state == game.PAUSED: game.pause(false)
 		for i in 3: await get_tree().process_frame
 		var full := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size); var at := func(q: Vector2) -> Vector2: return t.get_global_transform_with_canvas() * q
-		for n in ["senter", "kocok", "aksi", "jeda", "peta"]: check(full.encloses(Rect2(at.call(t.spot(n)) - Vector2.ONE * t.radius(n) * hud.scale.x, Vector2.ONE * 2.0 * t.radius(n) * hud.scale.x)), "%s: tombol %s di dalam layar" % [size, n])
-		for a in ["senter", "kocok", "aksi", "jeda", "peta"]: for b in ["senter", "kocok", "aksi", "jeda", "peta"]: if a < b: check(t.spot(a).distance_to(t.spot(b)) > t.radius(a) + t.radius(b) + 6.0, "%s: %s tidak menimpa %s" % [size, a, b])
+		for n in ["senter", "kocok", "aksi", "jeda", "peta", "umpan"]: check(full.encloses(Rect2(at.call(t.spot(n)) - Vector2.ONE * t.radius(n) * hud.scale.x, Vector2.ONE * 2.0 * t.radius(n) * hud.scale.x)), "%s: tombol %s di dalam layar" % [size, n])
+		for a in ["senter", "kocok", "aksi", "jeda", "peta", "umpan"]: for b in ["senter", "kocok", "aksi", "jeda", "peta", "umpan"]: if a < b: check(t.spot(a).distance_to(t.spot(b)) > t.radius(a) + t.radius(b) + 6.0, "%s: %s tidak menimpa %s" % [size, a, b])
 		var s: Vector2 = at.call(t.home()); finger(0, s, true); slide(0, s, s + Vector2(0, -t.RING * 0.95 * hud.scale.x)); check(t.walk.y > 0.95 and absf(t.walk.x) < 0.05 and not t.brisk, "%s: stik maju %s" % [size, t.walk]); slide(0, s, s + Vector2(0, -t.RING * 1.5 * hud.scale.x)); check(t.brisk, "%s: dorong penuh = jalan cepat" % size)
 		var l := Vector2(full.size.x * 0.7, full.size.y * 0.45); finger(1, l, true); slide(1, l, l + Vector2(full.size.y * 0.25, 0)); check(absf(t.take().x - 0.25) < 0.01 and t.walk.y > 0.95, "%s: melihat sambil berjalan" % size); finger(1, l, false)
 		var up: bool = p.torch_up; finger(2, at.call(t.spot("senter")), true); finger(2, at.call(t.spot("senter")), false); check(p.torch_up != up or p.raise_t >= 0.0, "%s: tombol senter" % size); finger(0, s, false); check(t.walk == Vector2.ZERO, "%s: lepas = berhenti" % size); go(3.0, Vector2.ZERO)

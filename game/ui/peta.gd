@@ -29,7 +29,7 @@ func refresh(c: Node) -> void:
 	paths.clear()
 	targets.clear()
 	if not c: return
-	area = 1 if c.part == 4 else 2 if c.part == 5 else c.part
+	area = 1 if c.part == 4 else 2 if c.part == 5 else c.area if c.part >= 6 else c.part
 	heading = ["", "Waringin Tua", "Kereta 63", "Kali Lawang"][area]
 	task = c.goal
 	here = project(c.player.global_position)
@@ -45,6 +45,7 @@ func refresh(c: Node) -> void:
 	queue_redraw()
 
 func objective(c: Node) -> Array:
+	if c.part >= 6: return c.targets()
 	match task:
 		"Masuk ke stasiun": return ["ambang"]
 		"Intip ruang tunggu": return ["hall_m"]

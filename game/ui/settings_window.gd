@@ -28,9 +28,8 @@ func _ready() -> void:
 	foot.add_child(fh); v.add_child(foot)
 	# ---- Grafis
 	choice("grafis", "mode", "Mode grafis", "", Settings.PHONE if Settings.touch else Settings.MODES); choice("grafis", "height", "Resolusi", "", []); toggle("grafis", "full", "Layar penuh", "Mati: game berjalan di dalam jendela biasa."); toggle("grafis", "vsync", "Sinkron vertikal (VSync)", "Mencegah gambar terlihat sobek saat bergerak."); choice("grafis", "cap", "Batas FPS", "Membatasi FPS membuat %s lebih dingin dan baterainya lebih awet." % ("HP" if Settings.touch else "laptop"), ["Tanpa batas", "30", "45", "60", "90", "120", "144"])
-	slide("grafis", "bright", "Kecerahan", "Atur sampai sudut tergelap masih samar terlihat.", 0.6, 1.6, 100.0, "%"); choice("grafis", "smooth", "Penghalus tepi", "Menghaluskan garis bergerigi. Sedikit lebih berat.", ["Mati", "MSAA 2x", "MSAA 4x"]); toggle("grafis", "steady", "Jaga kelancaran", "Resolusi turun sendiri saat %s kewalahan, lalu naik lagi saat sudah ringan." % ("HP" if Settings.touch else "komputer")); toggle("grafis", "show_fps", "Tampilkan FPS", "Angka di pojok kiri atas." if Settings.touch else "Angka di pojok kiri atas. Tombol cepat: F3.")
+	slide("grafis", "bright", "Kecerahan", "Atur sampai sudut tergelap masih samar terlihat.", 0.6, 1.6, 100.0, "%"); choice("grafis", "smooth", "Penghalus tepi", "Menghaluskan garis bergerigi. Sedikit lebih berat.", ["Mati", "MSAA 2x", "MSAA 4x"]); toggle("grafis", "steady", "Jaga kelancaran", "Saat FPS rendah, resolusi 3D dan penghalus tepi turun sementara." if Settings.touch else "Resolusi turun sementara saat FPS rendah."); toggle("grafis", "show_fps", "Tampilkan FPS", "Angka di pojok kiri atas." if Settings.touch else "Angka di pojok kiri atas. Tombol cepat: F3.")
 	choice("teks","subtitle","Ukuran dialog","Ukuran nama pembicara dan teks percakapan.",["Kecil","Sedang","Besar"])
-	toggle("teks","backdrop","Latar dialog","Tambahkan bayangan gelap di belakang dialog agar lebih mudah dibaca.")
 	toggle("teks","guidance","Tampilkan tujuan","Jika dimatikan, tujuan tetap tersedia di peta dan menu jeda.")
 	# ---- Suara
 	slide("suara", "master", "Volume utama", "Semua suara.", 0.0, 1.0, 100.0, "%"); slide("suara", "ambience", "Suasana", "Hujan, dengung lampu, dan nada tegang.", 0.0, 1.0, 100.0, "%"); slide("suara", "effects", "Efek", "Langkah kaki, senter, pintu, dan bunyi di sekitarmu.", 0.0, 1.0, 100.0, "%")
@@ -83,7 +82,7 @@ func fill() -> void:      # show what is set now
 	var r: OptionButton = fields.height; r.clear(); var a := Settings.auto_size(); r.add_item("%s (%d × %d)" % ["Otomatis" if light or Settings.window else "Sesuai layar", a.x, a.y]); r.set_item_metadata(0, 0); var sel := 0
 	for v in Settings.sizes(): r.add_item("%d × %d" % [v.x, v.y]); r.set_item_metadata(r.item_count - 1, v.y); if v.y == Settings.height: sel = r.item_count - 1
 	r.select(sel); r.get_parent().get_parent().set_meta("help", "Ukuran jendela game." if Settings.window else "Gambar 3D dibuat sebesar ini lalu dipaskan ke layar. Tulisan tetap tajam. Makin kecil, makin ringan.")
-	fields.full.button_pressed = not Settings.window; for k in ["vsync", "steady", "show_fps", "backdrop", "guidance", "invert", "shake", "buzz"]: fields[k].button_pressed = Settings.get_value(k)
+	fields.full.button_pressed = not Settings.window; for k in ["vsync", "steady", "show_fps", "guidance", "invert", "shake", "buzz"]: fields[k].button_pressed = Settings.get_value(k)
 	fields.subtitle.select(Settings.subtitle); fields.cap.select(maxi(Settings.CAPS.find(Settings.cap), 0)); fields.smooth.select(Settings.smooth)
 	for k in ["bright", "master", "ambience", "effects", "mouse", "stick", "swipe", "thumb"]: var s: HSlider = fields[k]; s.set_value_no_signal(Settings.get_value(k)); s.value_changed.emit(s.value)
 	for k in ["smooth", "steady"]: fields[k].get_parent().get_parent().visible = light      # the other modes have both built in
@@ -91,6 +90,8 @@ func fill() -> void:      # show what is set now
 	for k in fields: if fields[k] is Button: fields[k].queue_redraw()
 	filling = false
 func picked(key: String, i: int) -> void:
+	if key in ["height","cap","smooth"] or (Settings.touch and key == "mode"):
+		Settings.reset_scale()
 	match key:
 		"mode" when Settings.touch: Settings.phone = i; Settings.height = 0; Settings.smooth = 1 if i == 0 else 0
 		"mode":

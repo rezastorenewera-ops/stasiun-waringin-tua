@@ -1,9 +1,9 @@
 extends RefCounted
 ## Everything that is written or said in chapter one.
-const PHONE := ["\"Halo? Waringin Tua?\"", "\"Kereta enam tiga masih menunggu di sinyal masuk.\"", "\"Penumpangnya sudah lama sekali di dalam.\"", "\"Beri tanda berangkat. Nanti semua bisa pulang. Kamu juga.\""]
+const PHONE := ["\"Halo? Waringin Tua?\"", "\"Kereta enam tiga masih menunggu di sinyal masuk.\"", "\"Ada yang titip pesan. Katanya kamu kenal ketukan ini.\"", "\"Beri tanda berangkat. Nanti semua bisa pulang. Kamu juga.\""]
 const CAUGHT := ["Tangan di bahumu. Dingin.", "\"Peron ditutup, Nak.\"", "Dia sudah berdiri di belakangmu.", "\"Pulang, Nak. Belum waktunya.\""]
 const FIRST := "Dia nggak nyakitin aku. Dia cuma nganterin aku balik ke tempat terang."
-const FILM_IN := "Di rumah, kamu buka kamera yang semalaman ada di ransel.\nAda tujuh rekaman. Padahal kamu nggak pernah ngerekam."
+const FILM_IN := "Kamu ingat sampai di rumah dan membuka ransel.\nDi kameramu ada tujuh rekaman yang tak pernah kamu ambil."
 const FILM_OUT := "Gerbangnya nggak pernah kebuka."
 const FILM_LAST := "Kamu nggak pernah pulang.\nKamu naik ke kereta itu."
 const WHY := {

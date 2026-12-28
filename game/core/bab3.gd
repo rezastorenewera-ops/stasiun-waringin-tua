@@ -39,6 +39,15 @@ func after_restore() -> void:
 	if not has("sorot"): begin()
 func danger() -> Vector2: return Vector2(0.10 if has("belok") else 0.34 if has("kunci") else 0.18, 0.0)
 func events(dt: float) -> void:
+	if last >= 0.0:
+		last += dt
+		# Keep the gap between the two figures visible as the train clears.
+		var close := smoothstep(0.0,7.5,last)
+		var leave := smoothstep(11.4,19.0,last)
+		cam.post = [Vector3(6.7 - close * 0.54,1.75 - close * 0.18 + leave * 0.42,-12.0 + close * 0.38),
+			Vector3(2.4 - close * 0.25,1.30 + close * 0.12,-8.9 - close * 0.65 + leave * 1.8),
+			46.0 - close * 6.0 + leave * 12.0]
+		return
 	var p: Vector3 = player.global_position; if pulling >= 0.0: lever(dt)
 	if master.deaf and master.visible and has("sorot") and not has("kunci") and master.global_position.distance_to(p) < 0.85: master.deaf = false; fall(); return
 	if him.visible and not has("kunci"): guide(dt)
@@ -101,15 +110,21 @@ func phone() -> void:
 
 # ---- the train goes home
 func send() -> void:
-	f.kirim = true; aim("", false); due.clear(); locked = true; player.control = false; player.collision_mask = 0; hud.offer(""); player.torch_up = false; look_to = 2.75; player.face_to = 2.75; last = 0.0; sound.dread = 0.0; var spot := Vector3(2.95, 0, -8.9); var go_: Vector3 = player.global_position; go_ = go_.lerp(spot, 1.0 if go_.distance_to(spot) < 0.3 else 0.0)
+	f.kirim = true; aim("", false); due.clear(); locked = true; player.control = false; player.collision_mask = 0; hud.offer(""); look_to = 2.75; player.face_to = 2.75; sound.dread = 0.0
+	player.torch_up = false
+	player.raise_t = -1.0
+	player.lit = false
+	player.torch_soon = 0.0
 	after(1.0, func() -> void: hold = "peluit"); after(2.0, func() -> void: sound.at("peluit", player.global_position + Vector3.UP * 1.6, 0.0)); after(4.0, func() -> void: hold = "papan"; station.prop("papan_tangan").visible = true)
 	after(6.4, func() -> void: sound.at("klakson", Vector3(0, 2.5, 1.0), 6.0, 1.0, 14.0)); after(7.6, func() -> void: station.roll(true); sound.flat("saklar", -8.0))
 	after(8.2, func() -> void: hud.veil(1.0, 0.25)); after(8.6, scene)
 func behind(back: float, side := 0.0) -> Vector3: var b := Basis(Vector3.UP, 2.75); return Vector3(2.95, 0, -8.9) + b * Vector3(side, 0, back)
 func scene() -> void:      # from behind and to the side: three people and a train
+	last = 0.0
 	look_to = NAN; player.global_position = behind(0.0); player.yaw = 2.75; player.rotation.y = 2.75; cam.post = [Vector3(6.7, 1.75, -12.0), Vector3(2.4, 1.30, -8.9), 46.0]; hud.veil(0.0, 0.3)
+	sound.hush(3.2)
 	after(1.6, func() -> void: sound.at("dia_basah_0", behind(1.8), 4.0)); after(2.6, func() -> void: sound.at("dia_basah_1", behind(1.4), 5.0)); after(3.2, func() -> void: strike(); master.deaf = true; master.hunting = false; master.visible = true; master.stand(behind(1.15, 0.10), behind(-2.0)))
 	after(5.8, func() -> void: strike(); him.visible = true; him.stand(behind(1.95, 0.38), behind(-2.0))); after(6.6, func() -> void: hud.tell("\"Peron ditutup.\"", 3.6, "Pak Suroyo"))
 	after(11.4, func() -> void: strike(); master.visible = false; him.visible = false); after(13.0, func() -> void: hold = ""; station.prop("papan_tangan").visible = false; player.reach(Vector3.ZERO, false, 1.6))
-	after(14.4, func() -> void: hud.tell("Keretanya pulang. 62 orang, semuanya duduk tegak.", 4.4)); after(19.0, func() -> void: hud.veil(1.0, 2.4); sound.at("klakson", Vector3(-24, 2.5, -27.0), -2.0, 0.96, 14.0)); after(23.0, func() -> void: finished.emit(); next_chapter(4, {"charge": player.charge}))
+	after(14.4, func() -> void: hud.tell("Lewat rel sebelah. Mereka pulang, Mbah.", 4.4)); after(19.0, func() -> void: hud.veil(1.0, 2.4); sound.at("klakson", Vector3(-24, 2.5, -27.0), -2.0, 0.96, 14.0)); after(23.0, func() -> void: finished.emit(); next_chapter(6, {"charge": player.charge}))
 func strike() -> void: station.blink(0.12); after(0.10, func() -> void: station.flash = 1.0; sound.flat("petir", -4.0))

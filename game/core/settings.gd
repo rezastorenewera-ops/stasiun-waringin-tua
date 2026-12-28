@@ -9,8 +9,8 @@ const PHONE := ["Tinggi", "Sedang", "Hemat"]; const PHONE_LINES := [1080, 800, 6
 const PHONE_ABOUT := ["Paling tajam, tepi dihaluskan. Untuk HP yang kencang.", "Ketajaman dan kelancaran seimbang. Untuk kebanyakan HP kelas menengah.", "Paling ringan dan paling hemat baterai. Cahayanya tetap sama."]
 const CAPS := [0, 30, 45, 60, 90, 120, 144]
 const HEIGHTS := [2160, 1600, 1440, 1200, 1080, 1050, 900, 800, 768, 720, 600, 540, 480]
-const KEYS := {"maju": [KEY_W, "Maju"], "mundur": [KEY_S, "Mundur"], "kiri": [KEY_A, "Kiri"], "kanan": [KEY_D, "Kanan"], "cepat": [KEY_SHIFT, "Jalan cepat"], "senter": [KEY_F, "Senter"], "aksi": [KEY_E, "Aksi: ambil, buka, baca"], "kocok": [KEY_R, "Kocok senter"], "peta": [KEY_M, "Peta"], "jeda": [KEY_ESCAPE, "Menu jeda"]}
-const FIRST := {"phone": 1, "height": 0, "window": false, "vsync": true, "cap": 0, "bright": 1.0, "show_fps": false, "subtitle": 1, "backdrop": true, "guidance": true, "steady": true, "smooth": 0, "master": 1.0, "ambience": 1.0, "effects": 1.0, "mouse": 1.0, "stick": 1.0, "invert": false, "swipe": 1.0, "thumb": 1.0, "buzz": true, "shake": true}
+const KEYS := {"maju": [KEY_W, "Maju"], "mundur": [KEY_S, "Mundur"], "kiri": [KEY_A, "Kiri"], "kanan": [KEY_D, "Kanan"], "cepat": [KEY_SHIFT, "Jalan cepat"], "senter": [KEY_F, "Senter"], "aksi": [KEY_E, "Aksi: ambil, buka, baca"], "kocok": [KEY_R, "Kocok senter"], "umpan": [KEY_Q, "Lempar umpan"], "peta": [KEY_M, "Peta"], "jeda": [KEY_ESCAPE, "Menu jeda"]}
+const FIRST := {"phone": 1, "height": 0, "window": false, "vsync": true, "cap": 0, "bright": 1.0, "show_fps": false, "subtitle": 1, "guidance": true, "steady": true, "smooth": 0, "master": 1.0, "ambience": 1.0, "effects": 1.0, "mouse": 1.0, "stick": 1.0, "invert": false, "swipe": 1.0, "thumb": 1.0, "buzz": true, "shake": true}
 static var quality := LITE
 static var chosen := false          # false until a mode has been picked, by the player or for the graphics card
 static var note := ""               # something to tell on the title page
@@ -21,7 +21,6 @@ static var cap := 0
 static var bright := 1.0
 static var show_fps := false
 static var subtitle := 1
-static var backdrop := true
 static var guidance := true
 static var steady := true           # light mode: give up resolution before smoothness
 static var smooth := 0              # light mode: multisampling 0 / 2x / 4x
@@ -45,7 +44,6 @@ static func read() -> void:
 	var c := ConfigFile.new(); if c.load(FILE) != OK: return
 	phone = clampi(int(c.get_value("gambar", "hp", phone)), 0, 2); swipe = clampf(float(c.get_value("kontrol", "geser", swipe)), 0.2, 3.0); thumb = clampf(float(c.get_value("kontrol", "ukuran", thumb)), 0.8, 1.4); buzz = bool(c.get_value("kontrol", "getar", buzz)); shake = bool(c.get_value("kontrol", "goyang", shake))
 	subtitle = clampi(int(c.get_value("teks","ukuran",1)),0,2)
-	backdrop = bool(c.get_value("teks","latar",true))
 	guidance = bool(c.get_value("teks","tujuan",true))
 	chosen = c.has_section_key("gambar", "mode"); quality = clampi(int(c.get_value("gambar", "mode", LITE)), 0, LITE)
 	height = maxi(int(c.get_value("gambar", "tinggi", 0)), 0); window = bool(c.get_value("gambar", "jendela", window)); vsync = bool(c.get_value("gambar", "vsync", vsync)); cap = int(c.get_value("gambar", "batas_fps", cap)); cap = cap if cap in CAPS else 0; bright = clampf(float(c.get_value("gambar", "terang", bright)), 0.6, 1.6); show_fps = bool(c.get_value("gambar", "fps", show_fps)); steady = bool(c.get_value("gambar", "jaga_lancar", steady)); smooth = clampi(int(c.get_value("gambar", "penghalus", smooth)), 0, 2)
@@ -56,7 +54,6 @@ static func read() -> void:
 static func write() -> void:
 	var c := ConfigFile.new(); c.load(FILE); c.set_value("gambar", "mode", quality); c.set_value("gambar", "tinggi", height); c.set_value("gambar", "jendela", window); c.set_value("gambar", "vsync", vsync); c.set_value("gambar", "batas_fps", cap); c.set_value("gambar", "terang", bright); c.set_value("gambar", "fps", show_fps); c.set_value("gambar", "jaga_lancar", steady); c.set_value("gambar", "penghalus", smooth)
 	c.set_value("teks","ukuran",subtitle)
-	c.set_value("teks","latar",backdrop)
 	c.set_value("teks","tujuan",guidance)
 	c.set_value("suara", "utama", master); c.set_value("suara", "suasana", ambience); c.set_value("suara", "efek", effects); c.set_value("kontrol", "mouse", mouse); c.set_value("kontrol", "stik", stick); c.set_value("kontrol", "balik", invert)
 	c.set_value("gambar", "hp", phone); c.set_value("kontrol", "geser", swipe); c.set_value("kontrol", "ukuran", thumb); c.set_value("kontrol", "getar", buzz); c.set_value("kontrol", "goyang", shake)
@@ -100,12 +97,18 @@ static func place(root: Window) -> void:      # full screen or window, and the w
 		var h := height if height > 0 else auto_size().y; root.size = Vector2i(roundi(h * 16.0 / 9.0 / 2.0) * 2, h); root.move_to_center()
 static func rescale(root: Window) -> void:
 	var full := float(maxi(root.size.y, 1)); var want := float(height) if height > 0 else (float(lines()) if quality == LITE else full); var k := clampf(want / full, 0.2, 1.0)
-	if lite(): root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; root.scaling_3d_scale = maxf(k * ease, 0.2); root.mesh_lod_threshold = 0.9 / root.scaling_3d_scale      # a lighter shape only where it is less than one drawn pixel off (the engine counts in window pixels)
+	if lite():
+		root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+		root.scaling_3d_scale = maxf(k * ease, 0.2)
+		# Leave UI and the stored quality preset untouched when the GPU is late.
+		var budget := touch and steady and ease <= 0.77
+		root.mesh_lod_threshold = (1.25 if budget else 0.9) / root.scaling_3d_scale
+		root.msaa_3d = Viewport.MSAA_DISABLED if budget else [Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X][smooth]
 	else: root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2; root.scaling_3d_scale = clampf(k * [1.0, 0.77, 0.67, 0.50, 0.50][quality], 0.25, 1.0)
 static func apply(root: Window, station: Node3D) -> void:
 	var rs := RenderingServer; Engine.max_fps = cap if cap < 120 or not touch else 0; if not testing(): DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	rescale(root); sound(); station.brightness(bright)
-	if lite(): root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][smooth]; return
+	if lite(): return
 	# FSR 2 also supplies the anti-aliasing: at scale 1.0 every pixel is drawn, and it only gathers them over time
 	root.fsr_sharpness = 0.6; root.use_debanding = true
 	# the softness of the shadows is fixed in project.godot: changing it rebuilds every shader and the picture stands still meanwhile
@@ -116,23 +119,35 @@ static func apply(root: Window, station: Node3D) -> void:
 
 # ---- smoothness first (light mode): lower the resolution when the machine cannot keep up, raise it again when it can
 static var seen := 0.0; static var frames := 0; static var wait := 3.0; static var before := 0.0; static var calm := 0.0
+static func reset_scale() -> void:
+	ease = 1.0
+	before = 0.0
+	calm = 0.0
+	wait = 3.0
+	seen = 0.0
+	frames = 0
+
 static func watch(dt: float, root: Window) -> void:
 	if not lite() or not steady: return
 	seen += dt; frames += 1; if seen < 1.5: return
 	var fps := frames / seen; seen = 0.0; frames = 0; wait -= 1.5; if wait > 0.0: return
 	var top := 60.0 if cap == 0 else minf(cap, 60.0); var goal := top * 0.80
-	if before > 0.0:      # a step down was just tried: if it bought nothing, the processor is the limit and the sharper picture comes back
-		# A single slow sample during a room transition used to lock phones
-		# at high resolution for a minute. Allow a second step at very low FPS.
-		var struggling := touch and fps < minf(24.0, goal)
-		if fps < before * 1.03 and (not struggling or ease < 0.77):
-			ease = minf(ease + 0.12, 1.0)
-			rescale(root)
-			wait = 6.0 if struggling else 60.0
-			before = 0.0
-			return
+	# On low-end phones, a 14 FPS scene can take several reductions to
+	# catch up. Do not oscillate between two scales when both are too slow.
+	var struggling := touch and fps < minf(24.0,goal)
+	if before > 0.0 and not struggling and fps < before * 1.03:
+		ease = minf(ease + 0.12, 1.0)
+		rescale(root)
+		wait = 12.0
 		before = 0.0
-	if fps < goal and ease > 0.60: before = fps; ease = maxf(ease - 0.12, 0.60); rescale(root); wait = 1.5; calm = 0.0
+		return
+	before = 0.0
+	if fps < goal and ease > 0.60:
+		before = fps
+		ease = maxf(ease - (0.24 if struggling and ease > 0.88 else 0.12),0.60)
+		rescale(root)
+		wait = 1.5
+		calm = 0.0
 	elif fps > top * 0.97 and ease < 1.0:
 		calm += 1.5; if calm > 20.0: calm = 0.0; ease = minf(ease + 0.12, 1.0); rescale(root); wait = 3.0
 	else: calm = 0.0
@@ -159,7 +174,7 @@ static func bind(a: String, k: int) -> void:      # a key that is already taken 
 static func put(a: String, k: int) -> void:
 	keys[a] = k; if k == KEYS[a][0]: keys.erase(a)
 static func reset(tab: String) -> void:
-	for k in {"teks":["subtitle","backdrop","guidance"], "grafis": ["height", "window", "vsync", "cap", "bright", "show_fps", "steady", "smooth", "phone"], "suara": ["master", "ambience", "effects"], "kontrol": ["mouse", "stick", "invert", "swipe", "thumb", "buzz", "shake"]}[tab]: set_value(k, 60 if k == "cap" and touch else FIRST[k])
+	for k in {"teks":["subtitle","guidance"], "grafis": ["height", "window", "vsync", "cap", "bright", "show_fps", "steady", "smooth", "phone"], "suara": ["master", "ambience", "effects"], "kontrol": ["mouse", "stick", "invert", "swipe", "thumb", "buzz", "shake"]}[tab]: set_value(k, 60 if k == "cap" and touch else FIRST[k])
 	if tab == "kontrol": keys = {}; actions()
 static func set_value(k: String, v: Variant) -> void:
 	match k:
@@ -170,9 +185,8 @@ static func set_value(k: String, v: Variant) -> void:
 		"bright": bright = v
 		"show_fps": show_fps = v
 		"subtitle": subtitle = v
-		"backdrop": backdrop = v
 		"guidance": guidance = v
-		"steady": steady = v; ease = 1.0; before = 0.0; calm = 0.0; wait = 3.0; seen = 0.0; frames = 0
+		"steady": steady = v; reset_scale()
 		"smooth": smooth = v
 		"master": master = v
 		"ambience": ambience = v
@@ -185,7 +199,7 @@ static func set_value(k: String, v: Variant) -> void:
 		"thumb": thumb = v
 		"buzz": buzz = v
 		"shake": shake = v
-static func get_value(k: String) -> Variant: return {"subtitle":subtitle,"backdrop":backdrop,"guidance":guidance,"height": height, "window": window, "vsync": vsync, "cap": cap, "bright": bright, "show_fps": show_fps, "steady": steady, "smooth": smooth, "master": master, "ambience": ambience, "effects": effects, "mouse": mouse, "stick": stick, "invert": invert, "phone": phone, "swipe": swipe, "thumb": thumb, "buzz": buzz, "shake": shake}[k]
+static func get_value(k: String) -> Variant: return {"subtitle":subtitle,"guidance":guidance,"height": height, "window": window, "vsync": vsync, "cap": cap, "bright": bright, "show_fps": show_fps, "steady": steady, "smooth": smooth, "master": master, "ambience": ambience, "effects": effects, "mouse": mouse, "stick": stick, "invert": invert, "phone": phone, "swipe": swipe, "thumb": thumb, "buzz": buzz, "shake": shake}[k]
 static func actions() -> void:
 	var more := {"maju": [KEY_UP], "mundur": [KEY_DOWN], "kiri": [KEY_LEFT], "kanan": [KEY_RIGHT], "jeda": [KEY_P], "fps": [KEY_F3]}
 	for a in KEYS.keys() + ["fps", "lihat_kiri", "lihat_kanan", "lihat_atas", "lihat_bawah"]:
@@ -196,5 +210,5 @@ static func actions() -> void:
 		if a == "jeda" and not KEY_ESCAPE in all and not KEYS.keys().any(func(b: String) -> bool: return key(b) == KEY_ESCAPE): all.append(KEY_ESCAPE)      # there is always a way out
 		for k in all: var e := InputEventKey.new(); e.physical_keycode = k; InputMap.action_add_event(a, e)
 	for x in [["kiri", JOY_AXIS_LEFT_X, -1.0], ["kanan", JOY_AXIS_LEFT_X, 1.0], ["maju", JOY_AXIS_LEFT_Y, -1.0], ["mundur", JOY_AXIS_LEFT_Y, 1.0], ["lihat_kiri", JOY_AXIS_RIGHT_X, -1.0], ["lihat_kanan", JOY_AXIS_RIGHT_X, 1.0], ["lihat_atas", JOY_AXIS_RIGHT_Y, -1.0], ["lihat_bawah", JOY_AXIS_RIGHT_Y, 1.0], ["cepat", JOY_AXIS_TRIGGER_LEFT, 1.0]]: var e := InputEventJoypadMotion.new(); e.axis = x[1]; e.axis_value = x[2]; InputMap.action_add_event(x[0], e)
-	for x in [["senter", JOY_BUTTON_Y], ["aksi", JOY_BUTTON_A], ["kocok", JOY_BUTTON_X], ["peta", JOY_BUTTON_BACK], ["jeda", JOY_BUTTON_START]]: var e := InputEventJoypadButton.new(); e.button_index = x[1]; InputMap.action_add_event(x[0], e)
+	for x in [["senter", JOY_BUTTON_Y], ["aksi", JOY_BUTTON_A], ["kocok", JOY_BUTTON_X], ["umpan", JOY_BUTTON_RIGHT_STICK], ["peta", JOY_BUTTON_BACK], ["jeda", JOY_BUTTON_START]]: var e := InputEventJoypadButton.new(); e.button_index = x[1]; InputMap.action_add_event(x[0], e)
 	var m := InputEventMouseButton.new(); m.button_index = MOUSE_BUTTON_RIGHT; InputMap.action_add_event("senter", m)

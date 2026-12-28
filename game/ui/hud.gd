@@ -12,6 +12,7 @@ var speaker: Label
 var narration: Label
 var captions := VBoxContainer.new()
 var cinematic := false
+var puzzle := preload("res://ui/sandi.gd").new()
 var before_pause: Array[Control] = []
 signal resume_asked; signal closed; signal home_asked; signal began; signal resumed; signal changed(what: String); signal quit_asked; signal restart_wanted
 const Settings = preload("res://core/settings.gd"); const Look = preload("res://ui/look.gd"); const SettingsWindow = preload("res://ui/settings_window.gd"); const Touch = preload("res://ui/touch.gd")
@@ -42,8 +43,8 @@ func _ready() -> void:
 	title.option(button("judul","Keluar",func() -> void: quit_asked.emit()))
 	chooser.hide()
 	page.add_child(chooser)
-	for i in 3:
-		chooser.option(button("bab",["Kereta Terakhir","Penumpang ke-63","Kali Lawang"][i],func() -> void: choose(false); chapter_asked.emit(i+1)))
+	for i in 4:
+		chooser.option(button("bab",["Kereta Terakhir","Penumpang ke-63","Kali Lawang","Karbon Biru"][i],func() -> void: choose(false); chapter_asked.emit(6 if i == 3 else i+1)))
 	chooser.option(button("bab","Kembali",func() -> void: choose(false)))
 	message.text = Settings.note
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -51,6 +52,7 @@ func _ready() -> void:
 	message.add_theme_color_override("font_color",Look.DIM)
 	logo.add_child(message)
 	story_page()
+	page.add_child(puzzle)
 	full(menu)
 	menu.color = Color.TRANSPARENT
 	menu.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -107,15 +109,17 @@ func fit() -> void:
 	message.position = Vector2(page.size.x*0.08,page.size.y*0.84)
 	message.size = Vector2(page.size.x*0.48,85)
 	logo.queue_redraw()
+	place_dialogue()
 	if not Settings.touch: return
 	var full_ := DisplayServer.window_get_size(); var safe := DisplayServer.get_display_safe_area() if OS.has_feature("mobile") else Rect2i(Vector2i.ZERO, full_); var l := maxf(safe.position.x, 0.0); var r := maxf(full_.x - safe.end.x, 0.0)
 	if l + r > full_.x * 0.25: l = 0.0; r = 0.0
 	touch.margin = Vector2(maxf(l * v.x / maxf(full_.x, 1.0) / scale.x + 8.0, 24.0), maxf(r * v.x / maxf(full_.x, 1.0) / scale.x + 8.0, 24.0)); fps.position = Vector2(touch.margin.x, 12); touch.queue_redraw()
+	place_dialogue()
 # ---- one place decides when the thumbs have buttons: never over a menu, a paper, a page of the story or a recording
 var awake := false; var quiet := false      # the game has begun; a film is running
 func thumbs() -> void:
 	touch.cinematic = cinematic
-	var on: bool = Settings.touch and awake and not (quiet or menu.visible or sheet.visible or tapper.visible or film.visible or last.visible or title.visible or chooser.visible)
+	var on: bool = Settings.touch and awake and not (quiet or puzzle.visible or menu.visible or sheet.visible or tapper.visible or film.visible or last.visible or title.visible or chooser.visible)
 	if touch.visible != on: touch.visible = on; touch.calm()
 ## A tap that closes something counts when the finger is lifted, and after everything that belongs to it has been handed out: a phone sends each tap twice, as a touch and as a mouse, and the second one would press whatever lies underneath
 func tap_on(c: Control, what: Callable) -> void:
@@ -127,7 +131,7 @@ func start() -> void: awake = true; logo.hide(); backdrop.hide(); title.visible 
 func arrive() -> void: awake = false; logo.hide(); backdrop.hide(); touch.visible = false; title.visible = false; settings.visible = false; fade = 1.0; fade_to = 1.0      # from another chapter: no title page
 func pause(on: bool) -> void:
 	if on and not menu.visible:
-		for item in [prompt, film, sheet, last, tapper, captions, aim_box, hint, kept, dot, middle, more, narration, cell, fps]:
+		for item in [puzzle, prompt, film, sheet, last, tapper, captions, aim_box, hint, kept, dot, middle, more, narration, cell, fps]:
 			if item.visible:
 				before_pause.append(item)
 				item.hide()
@@ -156,20 +160,24 @@ var sheet := ColorRect.new(); var sheet_head: Label; var sheet_body: Label; var 
 func shadowed(l: Label) -> Label: l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85)); l.add_theme_constant_override("shadow_outline_size", 8); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; return l
 func story_page() -> void:
 	var t: bool = Settings.touch; var at := black.get_index()
-	captions.draw.connect(draw_subtitle_bg)
 	captions.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	captions.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	captions.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	captions.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	captions.offset_bottom = -78 if t else -86
-	captions.add_theme_constant_override("separation",3)
+	captions.add_theme_constant_override("separation",2)
 	captions.modulate.a = 0.0
 	page.add_child(captions)
 	speaker = shadowed(text("",18,strong))
 	line = shadowed(text("",26,body))
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	line.custom_minimum_size.x = 640 if t else 810
+	speaker.add_theme_font_override("font",Look.TRACKED)
+	speaker.add_theme_color_override("font_color", Look.AMBER)
+	line.add_theme_color_override("font_color", Color.WHITE)
 	for l in [speaker,line]:
+		l.add_theme_constant_override("shadow_outline_size", 3)
+		l.add_theme_constant_override("outline_size", 4)
+		l.add_theme_color_override("font_outline_color", Color(0,0,0,0.78))
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		captions.add_child(l)
 	aim_box.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -210,22 +218,28 @@ func story_page() -> void:
 	middle.add_theme_font_override("font",body)
 	more = text("Ketuk buat lanjut" if t else "%s buat lanjut" % Settings.key_name("aksi"), 18, body, 0.6); more.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); more.offset_top = -70; more.offset_bottom = -40; more.modulate.a = 0.0; page.add_child(more); full(tapper); tapper.mouse_filter = Control.MOUSE_FILTER_STOP; tapper.visible = false; tap_on(tapper, func() -> void: closed.emit()); page.add_child(tapper)
 	full(last); last.alignment = BoxContainer.ALIGNMENT_CENTER; last.add_theme_constant_override("separation", 8); last.visible = false; page.add_child(last); at += 0
-func draw_subtitle_bg() -> void:
-	if not Settings.backdrop: return
-	var fs := line.get_theme_font_size("font_size")
-	var width := minf(line.size.x, maxf(230.0, body.get_string_size(line.text,HORIZONTAL_ALIGNMENT_CENTER,-1,fs).x))
-	captions.draw_rect(Rect2((captions.size.x-width)/2-22,-9,width+44,captions.size.y+19),Color(0.01,0.023,0.028,0.69))
+# Keep the baseline anchored when a sentence wraps or the safe area changes.
+func place_dialogue() -> void:
+	var gutter := 170.0
+	if Settings.touch:
+		gutter = maxf(285.0, 342.0 * Settings.thumb) + maxf(touch.margin.x,touch.margin.y)
+	var w := clampf(page.size.x - 2.0*gutter, 380.0, 740.0 if Settings.touch else 920.0)
+	line.custom_minimum_size.x = w
+	captions.offset_left = -w*0.5
+	captions.offset_right = w*0.5
+	captions.offset_bottom = -roundf(page.size.y*0.072)
+	captions.offset_top = captions.offset_bottom
 
 func style_captions() -> void:
-	line.add_theme_font_size_override("font_size",[22,26,32][Settings.subtitle])
+	line.add_theme_font_size_override("font_size",[23,28,33][Settings.subtitle])
 	speaker.add_theme_font_size_override("font_size",[16,18,21][Settings.subtitle])
-	captions.queue_redraw()
+	captions.reset_size()
 
 func tell(s: String, seconds := 4.0, who := "Aku · dalam hati") -> void:
 	line.text = s.strip_edges().trim_prefix('"').trim_suffix('"')
 	speaker.text = who.to_upper()
-	speaker.add_theme_color_override("font_color", Color("9fe2dc") if who.begins_with("Aku") else Look.AMBER)
-	captions.queue_redraw()
+	place_dialogue()
+	captions.reset_size()
 	line_t = seconds
 func goal(s: String, show := true, why := "") -> void: aim_on = s != ""; aim_t = 4.0 if show and s != "" else 0.0; if s != "": aim_text.text = s; aim_why.text = why
 var aim_on := false; var aim_why: Label; var more: Label; var tapper := Control.new(); var notebook := ColorRect.new(); var notebook_text: Label
@@ -314,7 +328,7 @@ func story_tick(dt: float) -> void:
 func veil(to: float, seconds: float) -> void: fade_to = to; fade_rate = 1.0 / maxf(seconds, 0.01)
 func tick(dt: float, aiming: float) -> void:
 	thumbs()
-	if menu.visible or sheet.visible: return
+	if menu.visible or sheet.visible or puzzle.visible: return
 	if not awake and (title.visible or chooser.visible or settings.visible):
 		# Warm-up returns before tick, so no shader preparation shots leak into the title.
 		fade_to = 0.0

@@ -57,9 +57,15 @@ func run() -> void:
 	c.forget()
 	var settings = game.Settings
 	settings.touch = true
+	settings.smooth = 1
 	settings.set_value("steady", true)
 	for i in 67: settings.watch(1.0 / 14.0, get_window())
 	check(settings.ease < 0.8, "resolusi turun dua tahap pada 14 FPS")
+	check(get_window().msaa_3d == Viewport.MSAA_DISABLED and settings.smooth == 1, "MSAA ditangguhkan tanpa menimpa pilihan")
+	for i in 280: settings.watch(1.0/14.0,get_window())
+	check(is_equal_approx(settings.ease,0.60),"resolusi stabil saat HP tetap kewalahan")
+	for i in 4000: settings.watch(1.0/60.0,get_window())
+	check(settings.ease > 0.77 and get_window().msaa_3d == Viewport.MSAA_2X, "kualitas pulih saat FPS stabil")
 	settings.set_value("steady", false)
 	for i in 67: settings.watch(1.0 / 14.0, get_window())
 	check(settings.ease == 1.0, "resolusi tetap saat pengaturan otomatis mati")

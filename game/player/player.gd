@@ -132,10 +132,17 @@ func reset_motion() -> void:
 	backwards = false
 	strides = false
 	feet.fresh = true
+	stride_pitch = 0.0
+	reach_pitch = 0.0
+	glance = Vector2.ZERO
 	phase = START_PHASE
 	flinch_time = 0.0
 	brisk_weight = 0.0
 
+var stride_pitch := 0.0
+var reach_pitch := 0.0
+var glance := Vector2.ZERO
+var beam_ray := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ONE, 9)
 var brisk_weight := 0.0
 var flinch_time := 0.0
 func flinch() -> void:
@@ -252,7 +259,13 @@ func pose(dt := 0.0) -> void:
 		for b in b_spine: turn_bone(b, Quaternion(Vector3.RIGHT, 0.027 * weight))
 		for b in b_neck: turn_bone(b, Quaternion(Vector3.RIGHT, -0.045 * weight))
 	point(dt, a * smoothstep(0.55, 1.0, tr / c_raise.length) if raise_t >= 0.0 else a); drape(ws, a, s, tr, tw)
-	free_hand(dt); var from := beam_from(); var q := PhysicsRayQueryParameters3D.create(from, from + beam_dir() * 16.0, 9); var hit := get_world_3d().direct_space_state.intersect_ray(q); beam_hit = hit.position + hit.normal * 0.30 if hit else from + beam_dir() * 9.0
+	free_hand(dt)
+	if lit or power > 0.0 or raise_t >= 0.0:
+		var dir := beam_dir()
+		beam_ray.from = beam_from()
+		beam_ray.to = beam_ray.from + dir * 16.0
+		var hit := get_world_3d().direct_space_state.intersect_ray(beam_ray)
+		beam_hit = hit.position + hit.normal * 0.30 if hit else beam_ray.from + dir * 9.0
 
 var stand_y := 0.0
 func stand(dt: float, ws: float) -> void:      # boots on the ground, hips over them
@@ -273,7 +286,25 @@ func point(dt: float, k: float) -> void:
 	to = to.normalized(); var side := clampf(angle_difference(atan2(-beam.x, -beam.z), atan2(-to.x, -to.z)), -1.25, 1.25); var up := clampf(asin(clampf(to.y, -1, 1)) - asin(clampf(beam.y, -1, 1)), -0.9, 0.8)
 	var ahead := angle_difference(yaw, cam_yaw); ahead = clampf(ahead, -1.1, 1.1) * 0.36 * (1.0 - sit) if absf(ahead) < 2.2 and bow <= 0.0 else 0.0      # first the eyes, then the chest, the hips last
 	spine_turn = spine_turn.lerp(Vector2(side * 0.62, up * 0.24) * k + Vector2(ahead * (1.0 - k), 0.0), soft if k > 0.5 else 1.0 - exp(-dt * 5.0) if dt > 0.0 else 1.0)
-	for b in b_spine: turn_bone(b, Quaternion(Vector3.UP, spine_turn.x / 5.0) * Quaternion(Vector3.RIGHT, spine_turn.y / 5.0) * Quaternion(Vector3.BACK, lean / 5.0))
+	# Shift weight as the feet accelerate or brake. Keep the pelvis anchored.
+	var weight := (pace - walk) * 0.06 + (0.065 * brisk_weight + 0.035 * float(strides)) * walk
+	stride_pitch = lerpf(stride_pitch, weight * (-0.6 if backwards else 1.0), 1.0 - exp(-dt * 7.0))
+	# The eyes find a handle before the arm fully extends. Bend from the
+	# waist on low targets and ease upright as the receiver reaches the ear.
+	var gaze := Vector2.ZERO
+	var bend := 0.0
+	if hand_to > 0.0 and sit == 0.0 and bow <= 0.0:
+		var local := inv * hand_at - skel.get_bone_global_pose(b_neck.back()).origin
+		var dist := Vector2(local.x,local.z).length()
+		var interest := (1.0 - ease_w(lift)) * smoothstep(0.10,0.35,dist)
+		gaze = Vector2(clampf(atan2(-local.x,-local.z),-0.44,0.44),clampf(atan2(local.y,dist),-0.44,0.15)) * interest
+		bend = smoothstep(0.22,1.1,-local.y) * interest * 0.24
+		if at_phone:
+			bend = smoothstep(0.015,0.58,-local.y) * interest * 0.57
+	glance = glance.lerp(gaze, 1.0 - exp(-dt * 12.0))
+	reach_pitch = lerpf(reach_pitch,bend,1.0 - exp(-dt * 8.0))
+	var trunk := Quaternion(Vector3.UP,spine_turn.x * 0.2) * Quaternion(Vector3.RIGHT,(spine_turn.y - reach_pitch - stride_pitch) * 0.2) * Quaternion(Vector3.BACK,lean * 0.2)
+	for b in b_spine: turn_bone(b,trunk)
 	if k > 0.001:
 		# turning the arm also carries the lens along, so the direction is worked out again from where it ends up
 		var sway := Vector3(sin(clock * 1.7) * 0.0030 + sin(clock * 0.63 + 1.0) * 0.0040, sin(clock * 2.1 + 0.6) * 0.0028 + sin(clock * 0.81) * 0.0036, 0.0) + Vector3(sin(clock * 27.0) * sin(clock * 5.0), sin(clock * 31.0 + 1.0) * sin(clock * 6.3), 0.0) * 0.007 * scared; var goal := inv * aim_soft; var b := b_arm[2]; var keep := skel.get_bone_pose_rotation(b); var all := Quaternion.IDENTITY
@@ -285,15 +316,17 @@ func point(dt: float, k: float) -> void:
 	# the head looks where the camera looks, before the body has come round
 	var look := Vector2(clampf(angle_difference(yaw, cam_yaw), -1.2, 1.2) - spine_turn.x, clampf(cam_pitch, -0.5, 0.4) - spine_turn.y) * (0.75 if k > 0.3 else 0.5)
 	if absf(angle_difference(yaw, cam_yaw)) > 2.2: look = Vector2.ZERO
-	if lift > 0.0: look = look.lerp(Vector2(0.09, -0.13), ease_w(lift))
+	look = look.lerp(glance, clampf(hand_w * 1.6,0.0,0.85))
+	if lift > 0.0: look = look.lerp(Vector2(0.09, -0.13 + 0.025 * sin(clock * 1.8)), ease_w(lift))
 	if bow > 0.0: look = Vector2(0.0, -0.80 * bow)
 	head_turn = head_turn.lerp(look, 1.0 - exp(-dt * 5.0) if dt > 0.0 else 0.0)
-	for b in b_neck: turn_bone(b, Quaternion(Vector3.UP, head_turn.x / 4.0) * Quaternion(Vector3.RIGHT, head_turn.y / 4.0))
+	for b in b_neck: turn_bone(b, Quaternion(Vector3.UP, head_turn.x / 4.0) * Quaternion(Vector3.RIGHT, head_turn.y / 4.0) * Quaternion(Vector3.BACK, 0.025 * ease_w(lift)))
 # ---- the free hand reaches for things: shoulder and elbow worked out from where the hand should be
 func reach(at: Vector3, on := true, rate := 4.0, up := Vector3.ZERO) -> void: hand_to = 1.0 if on else 0.0; hand_rate = rate; hand_up = up; if on: hand_at = at
 func bone_at(n: String) -> Vector3: return (skel.global_transform * skel.get_bone_global_pose(skel.find_bone(n))).origin
 # Phone props have different local axes. Aim their earpiece at the animated
 # head, then solve the wrist and fingers in the very same skeleton pose.
+var at_phone := false
 var receiver: Node3D
 var cradle: Transform3D
 var desk_phone := false
@@ -312,6 +345,7 @@ func take_phone(prop: Node3D, desk: bool, instant := false) -> void:
 func release_phone() -> void:
 	if is_instance_valid(receiver): receiver.global_transform = cradle
 	receiver = null
+	at_phone = false
 	lift = 0.0
 	raising = false
 
@@ -325,7 +359,7 @@ func phone_pose(dt: float) -> void:
 	var ear := head * Vector3(-0.112, 0.065, -0.015)
 	var end := Transform3D(frame * basis, ear - frame * axis * (0.092 if desk_phone else 0.11))
 	var pose := cradle.interpolate_with(end, u)
-	pose.origin += frame * Vector3(-0.105, 0.095, -0.16) * (4.0 * u * (1.0 - u))
+	pose.origin += frame * Vector3(-0.055, 0.095, 0.035) * (4.0 * u * (1.0 - u))
 	receiver.global_transform = pose
 	hand_at = pose.origin + pose.basis.y * (0.022 if desk_phone else 0.0)
 
@@ -336,7 +370,7 @@ func free_hand(dt: float) -> void:
 		var k := sin(PI * clampf(shake_t / SHAKE, 0.0, 1.0)); var s := sin(shake_t * 34.0) * 0.20 * k; turn_bone(b_arm[2], Quaternion(Vector3.RIGHT, 0.35 * k)); turn_bone(skel.find_bone("lowerarm01.R"), Quaternion(Vector3.RIGHT, 0.45 * k + s)); turn_bone(skel.find_bone("wrist.R"), Quaternion(Vector3.RIGHT, s * 1.4))
 	if hand_w < 0.001: return
 	var w := ease_w(hand_w); var a := skel.find_bone("upperarm01.L"); var b := skel.find_bone("lowerarm01.L"); var c := skel.find_bone("wrist.L"); var keep := [skel.get_bone_pose_rotation(a), skel.get_bone_pose_rotation(b), skel.get_bone_pose_rotation(c)]
-	var pa := skel.get_bone_global_pose(a).origin; var pb := skel.get_bone_global_pose(b).origin; var pc := skel.get_bone_global_pose(c).origin; var to := skel.global_transform.affine_inverse() * hand_at; var d := to - pa; var palm := 0.11; var grip := ease_w(lift)
+	var pa := skel.get_bone_global_pose(a).origin; var pb := skel.get_bone_global_pose(b).origin; var pc := skel.get_bone_global_pose(c).origin; var to := skel.global_transform.affine_inverse() * hand_at; var d := to - pa; var palm := 0.11; var grip := smoothstep(0.0,0.72,lift)
 	# The wrist stays below and in front of the ear, so the forearm folds
 	# upward instead of forcing the elbow through the shoulder.
 	var palm_dir := d.normalized().lerp(Vector3(0.18, 0.88, 0.44), grip).normalized()
@@ -348,9 +382,12 @@ func free_hand(dt: float) -> void:
 	# let the elbow hang below the line from shoulder to hand
 	var ax := (pc - pa).normalized(); var e := (pb - pa) - ax * (pb - pa).dot(ax); var down := Vector3(-0.35, -1.0, 0.1).lerp(Vector3(-0.28, -1.0, -0.3), grip); down -= ax * down.dot(ax)
 	if e.length() > 0.02 and down.length() > 0.1: turn_bone(a, Quaternion(ax, e.signed_angle_to(down, ax)))
-	if grip > 0.0:
+	# Close around the handle before it leaves the cradle. The wrist must
+	# also line up on the return path, while the lift weight goes to zero.
+	var curl := smoothstep(0.50,0.96,hand_w) if at_phone else grip
+	if curl > 0.0:
 		var finger := skel.get_bone_global_pose(skel.find_bone("finger3-1.L")).origin
-		turn_bone(c, Quaternion.IDENTITY.slerp(Quaternion((finger - pc).normalized(), palm_dir), grip))
+		turn_bone(c, Quaternion.IDENTITY.slerp(Quaternion((finger - pc).normalized(), palm_dir), curl))
 		# Curl the four fingertips towards the handle rather than into the hood.
 		for i in range(1, 6):
 			var knuckle := skel.find_bone("finger%d-1.L" % i)
@@ -361,7 +398,7 @@ func free_hand(dt: float) -> void:
 			if i == 1: aim = to + Vector3(0.012,-0.022,-0.008) - root
 			if aim.length() > 0.006:
 				var turn := Quaternion(finger_dir, aim.normalized())
-				turn_bone(knuckle, Quaternion.IDENTITY.slerp(turn, grip * minf(1.0, 1.1 / maxf(turn.get_angle(), 0.01))))
+				turn_bone(knuckle, Quaternion.IDENTITY.slerp(turn, curl * minf(1.0, 1.1 / maxf(turn.get_angle(), 0.01))))
 	for i in 3: var bone: int = [a, b, c][i]; skel.set_bone_pose_rotation(bone, (keep[i] as Quaternion).slerp(skel.get_bone_pose_rotation(bone), w))
 func palm() -> Transform3D: return skel.global_transform * skel.get_bone_global_pose(skel.find_bone("wrist.L"))
 func drape(ws: float, a: float, s: float, tr: float, tw: float) -> void:
