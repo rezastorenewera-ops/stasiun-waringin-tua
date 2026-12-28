@@ -68,10 +68,10 @@ func events(dt: float) -> void:
 			Vector3(0.86 - u * 0.44,1.06 + u * 0.29,-2.9 - u * 1.25),50.0 + 5.0 * u]
 	if reveal_time >= 0.0:
 		reveal_time += dt
-		var u := smoothstep(0.0, 0.48, reveal_time)
+		var u := smoothstep(0.0, 0.90, reveal_time)
 		var target: Vector3 = master.head.global_position + Vector3.UP * 0.10
-		var eye := target + Vector3(0.06 * (1.0 - u), 0.02 + 0.04 * u, -0.49 - 0.40 * u)
-		cam.post = [eye, target, lerpf(45.0, 52.0, u)]
+		var eye := target + Vector3(0.11, 0.04, -1.25 + 0.07 * u)
+		cam.post = [eye, target - Vector3.UP*0.20, 48.0]
 	if has("pintu_tiga") and not has("makan") and p.z < -15.35: f.makan = true; shut("pintu_tiga"); master.call_off(); follow_up(1.2); aim("Cari jalan ke gerbong depan"); keep("Gerbong makan"); after(1.6, func() -> void: hud.tell("Itu dia. Pas di bawah lampu.", 4.0)); after(6.4, func() -> void: hud.tell("Kakinya basah. Lantainya kok kering?", 4.4))
 	if has("pintu_makan") and not has("satu") and p.z < -32.35: f.satu = true; shut("pintu_makan"); master.call_off(); aim("Cari jalan ke lokomotif"); keep("Kelas satu"); after(1.4, func() -> void: hud.tell("Mereka semua ngadep kaca.", 3.6))
 	if has("pintu_satu") and not has("loko") and p.z < -49.6: f.loko = true; shut("pintu_satu"); aim("Pasang engkol di rem tangan"); keep("Lokomotif"); cab()
@@ -133,15 +133,15 @@ func punch() -> void:
 	# Cut to the other end of the aisle. He never moves while lit, and
 	# cannot hunt until the over-the-shoulder camera is back in place.
 	after(4.28, func() -> void: sound.hush(1.2))
-	after(5.24, func() -> void:
+	after(5.04, func() -> void:
 		reveal_time = 0.0
-		sound.flat("gebrak", -6.0)
-		Settings.hum(100, 0.45))
-	after(5.90, func() -> void:
+		sound.at("gebrak", master.global_position, -11.0)
+		Settings.hum(60, 0.24))
+	after(6.02, func() -> void:
 		end_reveal()
 		player.flinch()
-		cam.kick = 0.015)
-	after(6.6, func() -> void: hud.tell("Yang ngetuk tadi... dia.", 4.0))
+		cam.kick = 0.005)
+	after(6.6, func() -> void: sound.at("creak_0",master.global_position,-13.0))
 	after(7.4, func() -> void:
 		look_to = NAN
 		free_hands()

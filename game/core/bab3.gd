@@ -44,9 +44,9 @@ func events(dt: float) -> void:
 		# Keep the gap between the two figures visible as the train clears.
 		var close := smoothstep(0.0,7.5,last)
 		var leave := smoothstep(11.4,19.0,last)
-		cam.post = [Vector3(6.7 - close * 0.54,1.75 - close * 0.18 + leave * 0.42,-12.0 + close * 0.38),
+		cam.post = [Vector3(6.7 - close * 0.30,1.75 - close * 0.085 + leave * 0.19,-12.0 + close * 0.38),
 			Vector3(2.4 - close * 0.25,1.30 + close * 0.12,-8.9 - close * 0.65 + leave * 1.8),
-			46.0 - close * 6.0 + leave * 12.0]
+			46.0 - close * 1.5 + leave * 3.0]
 		return
 	var p: Vector3 = player.global_position; if pulling >= 0.0: lever(dt)
 	if master.deaf and master.visible and has("sorot") and not has("kunci") and master.global_position.distance_to(p) < 0.85: master.deaf = false; fall(); return
@@ -122,8 +122,8 @@ func scene() -> void:      # from behind and to the side: three people and a tra
 	last = 0.0
 	look_to = NAN; player.global_position = behind(0.0); player.yaw = 2.75; player.rotation.y = 2.75; cam.post = [Vector3(6.7, 1.75, -12.0), Vector3(2.4, 1.30, -8.9), 46.0]; hud.veil(0.0, 0.3)
 	sound.hush(3.2)
-	after(1.6, func() -> void: sound.at("dia_basah_0", behind(1.8), 4.0)); after(2.6, func() -> void: sound.at("dia_basah_1", behind(1.4), 5.0)); after(3.2, func() -> void: strike(); master.deaf = true; master.hunting = false; master.visible = true; master.stand(behind(1.15, 0.10), behind(-2.0)))
+	after(1.6, func() -> void: sound.at("dia_basah_0", behind(1.8), 4.0)); after(2.6, func() -> void: sound.at("dia_basah_1", behind(1.4), 5.0)); after(3.2, func() -> void: station.blink(0.13); master.deaf = true; master.hunting = false; master.visible = true; master.stand(behind(1.15, 0.10), behind(-2.0)))
 	after(5.8, func() -> void: strike(); him.visible = true; him.stand(behind(1.95, 0.38), behind(-2.0))); after(6.6, func() -> void: hud.tell("\"Peron ditutup.\"", 3.6, "Pak Suroyo"))
-	after(11.4, func() -> void: strike(); master.visible = false; him.visible = false); after(13.0, func() -> void: hold = ""; station.prop("papan_tangan").visible = false; player.reach(Vector3.ZERO, false, 1.6))
+	after(11.4, func() -> void: station.blink(0.22); master.visible = false; him.visible = false); after(13.0, func() -> void: hold = ""; station.prop("papan_tangan").visible = false; player.reach(Vector3.ZERO, false, 1.6))
 	after(14.4, func() -> void: hud.tell("Lewat rel sebelah. Mereka pulang, Mbah.", 4.4)); after(19.0, func() -> void: hud.veil(1.0, 2.4); sound.at("klakson", Vector3(-24, 2.5, -27.0), -2.0, 0.96, 14.0)); after(23.0, func() -> void: finished.emit(); next_chapter(6, {"charge": player.charge}))
-func strike() -> void: station.blink(0.12); after(0.10, func() -> void: station.flash = 1.0; sound.flat("petir", -4.0))
+func strike() -> void: station.blink(0.12); after(0.10, func() -> void: station.flash = 0.46; sound.flat("petir", -10.0))

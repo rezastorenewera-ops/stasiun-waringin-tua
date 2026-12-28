@@ -105,8 +105,8 @@ func replay(dt: float) -> void:
 		var q: Array = FINAL_SHOT.get(ending(),SHOTS[i]) if i == 2 else SHOTS[i]
 		if i != shot: cut_to(i)
 		var w := Vector3(sin(film * 1.1) * 0.012, sin(film * 1.7) * 0.009, 0.0); var push := smoothstep(0.0, q[3], t)
-		var dolly: Vector3 = (q[1] - q[0]).normalized() * (0.35 if i == 1 else 0.55) * push
-		cam.post = [q[0] + w + dolly, q[1] + w * 4.0, q[2] - 2.0 * push]; hud.rec_time("04:26:10", film)
+		var dolly: Vector3 = (q[1] - q[0]).normalized() * (0.14 if i == 1 else 0.22) * push
+		cam.post = [q[0] + w + dolly, q[1] + w * 1.5, q[2]]; hud.rec_time("04:26:10", film)
 	elif shot < 99:
 		shot = 99
 		hud.rec(false,"")

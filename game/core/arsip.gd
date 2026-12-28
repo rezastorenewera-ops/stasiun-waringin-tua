@@ -312,10 +312,10 @@ func events(_dt: float) -> void:
 	if area != 1 and player.brisk and player.walk > 0.5 and master.hear <= 1.6:
 		master.heard_at = player.global_position
 		master.hear = 2.0
-	if player.global_position.distance_to(master.global_position) < 3.3 and once("takut%d"%f.step):
+	if player.global_position.distance_to(master.global_position) < 3.3 and once("takut"):
 		sound.at("kaca",master.global_position+Vector3.UP,-7.0)
-		cam.kick = 0.013
-		Settings.hum(100,0.4)
+		cam.kick = 0.004
+		Settings.hum(65,0.25)
 
 func lure() -> void:
 	if not player.control or locked or reading or not master.hunting: return

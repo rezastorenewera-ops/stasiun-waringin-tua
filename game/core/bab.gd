@@ -35,6 +35,7 @@ func setup(g: Node3D) -> void:
 	player.ground = station.height; cam.ground = station.height; master.height = station.height; master.safe = station.safe_at
 	var p := {}; for n in spots: var q := Vector3(spots[n][0], 0, spots[n][1]); q.y = station.height(q); p[n] = q
 	master.chart(p, links()); master.caught.connect(fall); player.shaken.connect(func() -> void: sound.at("kocok", player.beam_from(), -6.0))
+	preload("res://core/props.gd").new().fit(station)
 	layout(); fresh()
 func thing(id: String, at: Vector3, words: Callable, act: Callable, r := 1.35) -> void: things.append({"id": id, "at": at, "words": words, "act": act, "r": r})
 func find(id: String) -> Dictionary:
@@ -220,11 +221,11 @@ func phone_shot() -> void:
 		return
 	# Keep the push-in within the free distance on this side of the desk.
 	var push := smoothstep(0.65,5.3,clock - phone_start)
-	var eye := pivot + offset * minf(available, 0.94 - 0.09 * push)
+	var eye := pivot + offset * minf(available, 0.94 - 0.035 * push)
 	var target := pivot + basis * Vector3(0.0,-0.06,-0.16)
 	var desk: Vector3 = player.cradle.origin if player.receiver else station.prop("gagang").global_position
 	target = target.lerp(desk,0.65 * low)
-	cam.post = [eye,target,44.0 - 2.0 * push + 10.0 * low]
+	cam.post = [eye,target,45.0 + 5.0 * low]
 
 func hang_up() -> void:
 	cam.post = []
@@ -282,7 +283,7 @@ func fall() -> void:
 	player.release_phone(); falling = 0.0; due.clear(); locked = true; player.control = false; hold = ""; player.reach(Vector3.ZERO, false); hud.offer(""); player.sit = 0.0; player.fail([[0.0, 1.0], [0.05, 0.1], [0.10, 0.7], [0.14, 0.0], [6.0, 0.0]]); sound.flat("dia_tangkap", 0.0); Settings.hum(420, 0.9)
 	var b := Basis(Vector3.UP, player.yaw); master.visible = true; master.global_position = player.global_position + b * Vector3(-0.34, 0.0, 0.52); master.face(player.global_position + b * Vector3(0, 0, -3.0)); f.jatuh = int(f.get("jatuh", 0)) + 1
 func grip(dt: float) -> void:
-	var was := falling; falling += dt; cam.kick = 0.014 * exp(-falling * 3.0)
+	var was := falling; falling += dt; cam.kick = 0.006 * exp(-falling * 3.0)
 	if was < 0.75 and falling >= 0.75: hud.veil(1.0, 0.35)
 	if was < 1.7 and falling >= 1.7: hud.card(Words.CAUGHT[(int(f.jatuh) - 1) % Words.CAUGHT.size()], 2.8, true)
 	if was < 4.8 and falling >= 4.8: var n: int = f.jatuh; kept.f.jatuh = n; restore(); hud.veil(0.0, 1.8); sound.flat("breath_2", -8.0); if n == 1: after(2.6, func() -> void: hud.tell(Words.FIRST, 5.0))

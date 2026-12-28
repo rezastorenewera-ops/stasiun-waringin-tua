@@ -1,10 +1,12 @@
 # Stasiun Waringin Tua
 
-**[Unduh v0.9.0 · Karcis Karsa](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.0)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL ini memuat sepuluh bab, tiga akhir keluarga dan satu akhir lebih awal. Ada jumpscare dan suara keras.
+**[Unduh v0.9.1 · Hujan di Peron](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.1)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL ini memuat sepuluh bab, tiga akhir keluarga dan satu akhir lebih awal. Ada jumpscare dan suara keras.
+
+[Tonton prolog vertikal](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Waringin-Tua.mp4) · [Cara merekam adegan](promo/README.md)
 
 Di balik karcis KA 63, kakekmu meninggalkan peringatan. Malam ini kamu akan tahu kenapa.
 
-Versi ini memperbarui adegan telepon, gerak karakter, efek suara dan kamera di kereta. Permainan menyimpan cadangan checkpoint. Untuk Android, pasang langsung di atas 0.8.1 Uji. Pengguna 0.6.0 punya aplikasi dan simpanan terpisah. Lihat [panduan Android](android/BACA_DULU.txt).
+Kamera lebih dekat ke bahu saat mendongak dan kembali ke posisi bermain setelah melewati pintu. Ada detail baru pada telepon putar dan sekring, hujan yang berubah mengikuti angin, serta [rekaman hujan lapangan](game/audio/REKAMAN.md). Permainan menyimpan cadangan checkpoint. Untuk Android, pasang langsung di atas 0.9.0 Uji. Pengguna 0.6.0 punya aplikasi dan simpanan terpisah. Lihat [panduan Android](android/BACA_DULU.txt).
 
 Layar pembuka menampilkan peringatan tentang kilatan cahaya, suara keras dan kejutan. Di menu utama, dengarkan **Peron Malam**, musik instrumental orisinal yang dibuat dengan Sound dan dipadukan dengan efek kereta dari game. Volume musik dan hujan bisa diatur terpisah di **Pengaturan → Suara**.
 

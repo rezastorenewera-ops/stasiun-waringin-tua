@@ -7,7 +7,11 @@ def save(n,y,peak=None,loud=None):
     y=np.asarray(y,float)
     if loud is not None: y=y*10**(loud/20)/np.sqrt((y**2).mean()); y=np.tanh(y)
     if peak is not None: y=y*peak/np.abs(y).max()
-    wavfile.write(O+n+'.wav',SR,(np.clip(y,-1,1)*32767+rng.uniform(-.5,.5,y.shape)).astype(np.int16)); return y
+    # Preserve the field recordings and the RNG sequence of the other cues.
+    dither = rng.uniform(-.5, .5, y.shape)
+    if n not in ('rain_yard', 'rain_roof'):
+        wavfile.write(O+n+'.wav', SR, (np.clip(y,-1,1)*32767+dither).astype(np.int16))
+    return y
 def loop(y,n):      # the tail melts into the head at equal power, so the join cannot be heard
     f=len(y)-n; k=np.linspace(0,np.pi/2,f)[:,None]; z=y[:n].copy(); z[:f]=y[:f]*np.sin(k)+y[n:n+f]*np.cos(k); return z
 L=24*SR; M=L+3*SR; wn=lambda:rng.standard_normal((M,2)); wob=lambda st:np.interp(np.arange(M)/SR,np.arange(0,M/SR+st,st),rng.standard_normal(int(np.ceil((M/SR+st)/st))+1)[:len(np.arange(0,M/SR+st,st))])

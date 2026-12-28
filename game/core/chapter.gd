@@ -90,7 +90,7 @@ func first_steps(dt: float) -> void:
 				f.hilang = true
 				master.leave()
 				player.flinch()
-				cam.kick = 0.012
+				cam.kick = 0.005
 				sound.flat("breath_4", -10.0)
 				after(3.4, func() -> void: hud.tell("Tadi ada orang di situ. Pakai seragam kepala stasiun.", 4.5))
 				after(8.5, func() -> void:
@@ -169,7 +169,7 @@ func blackout() -> void:
 		var ear: Vector3 = player.bone_at("head")
 		sound.at("kaca",ear + cam.global_basis.z * 0.54 - cam.global_basis.x * 0.41,-6.0)
 		player.flinch()
-		cam.kick = 0.013
+		cam.kick = 0.006
 		Settings.hum(90,0.45))
 	after(5.2, func() -> void: hud.tell("Mati semua. Tadi ada yang meniup peluit.", 5.0); aim("Ambil peluit di gerbong jalur 2")); follow_up(8.5)
 	after(6.4, func() -> void: sound.at("dia_kunci_0", Vector3(7.5, 1.0, 4.4), 0.0))

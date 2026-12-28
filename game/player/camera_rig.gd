@@ -1,8 +1,8 @@
 extends Camera3D
 ## Over-the-shoulder camera with the film's framing: height, distance and lens are the film's own.
 const PIVOT := 1.47
-const FREE := Vector3(0.50, 0.0, 3.70)       # right, up, back: the walk along the platform
-const AIM := Vector3(0.80, 0.03, 2.05)       # closer once the flashlight is up
+const FREE := Vector3(0.54, 0.0, 2.72)       # right, up, back: the walk along the platform
+const AIM := Vector3(0.68, 0.03, 1.94)       # closer once the flashlight is up
 var yaw := 0.0
 var pitch := -0.05
 var aim_w := 0.0
@@ -20,7 +20,7 @@ var last_player := Vector3.ZERO
 var tracking := false
 var rock := Vector3.ZERO                      # the floor moves: sideways lean, height, turn
 
-func snap(at: Vector3, y: float) -> void: tracking = false; pivot = at + Vector3.UP * PIVOT; yaw = y; pitch = -0.05; room = 1.0; side = 1.0; owed = 0.0; kick = 0.0; chosen = 1.0; choose_in = 0.0; aim_point = Vector3.ZERO
+func snap(at: Vector3, y: float) -> void: tracking = false; gone = FREE.z; pivot = at + Vector3.UP * PIVOT; yaw = y; pitch = -0.05; room = 1.0; side = 1.0; owed = 0.0; kick = 0.0; chosen = 1.0; choose_in = 0.0; aim_point = Vector3.ZERO
 func turn(d: Vector2) -> void: yaw = wrapf(yaw - d.x, -PI, PI); pitch = clampf(pitch - d.y, -0.62, 0.55)
 const LEAD := 1.36                            # always from behind, his face is never seen: this far the camera may be ahead of the hips
 var gone := 3.0; var owed := 0.0                               # what a quick swipe asked for beyond that; paid as he comes round
@@ -63,9 +63,20 @@ func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 	aim_w = lerpf(aim_w, 1.0 if raised else 0.0, 1.0 - exp(-dt * 3.2)); var want := who.global_position + Vector3.UP * PIVOT; pivot = pivot.lerp(want, 1.0 - exp(-dt * 13.0))
 	var drift := Vector2(sin(clock * 0.53) * 0.0022 + sin(clock * 1.31 + 1.0) * 0.0012, sin(clock * 0.61 + 2.0) * 0.0020 + sin(clock * 1.47) * 0.0011) + Vector2(sin(clock * 5.34) * 0.0009, cos(clock * 10.68) * 0.0008) * moving
 	if kick > 0.0: drift += Vector2(sin(clock * 61.0), sin(clock * 47.0 + 1.0)) * kick; kick = maxf(kick - dt * 0.05, 0.0)
-	var b := Basis.from_euler(Vector3(pitch + drift.y, yaw + drift.x + rock.z * 0.35, 0.0)); var o := FREE.lerp(AIM, aim_w); o.z *= 1.0 - 0.22 * smoothstep(0.0, 0.5, pitch)
+	# The lens can look up without orbiting down into the platform. Move
+	# toward the shoulder as elevation rises, keeping the player in shot.
+	var up := smoothstep(0.0,0.55,pitch)
+	var facing := yaw + drift.x + rock.z * 0.35
+	var lens := Basis.from_euler(Vector3(pitch + drift.y,facing,0.0))
+	var b := Basis.from_euler(Vector3(pitch * (1.0 - 0.28*up) + drift.y,facing,0.0))
+	var o := FREE.lerp(AIM,aim_w)
+	o.z = lerpf(o.z,lerpf(1.46,1.28,aim_w),up)
+	o.x += 0.08*up
+	o.y += 0.065*up
 	# choose the shoulder a moment ahead and with room to spare, so the camera is already lined up when a doorway comes
-	var best := -1.0; var pick := chosen; var soon: Vector3 = who.velocity * 0.40; var going := soon.length_squared() > 0.0016; space = get_world_3d().direct_space_state; choose_in -= dt
+	var best := -1.0; var pick := chosen; var soon: Vector3 = (who.velocity * 0.35).limit_length(0.46); var going := soon.length_squared() > 0.0016; space = get_world_3d().direct_space_state; choose_in -= dt
+	# Ignore impossible future shoulder positions across a wall.
+	if going: soon *= clear(want,want + 2.0*soon,0.18)
 	if choose_in <= 0.0 or dt <= 0.0: choose_in = 0.10; pick = 0.0
 	for i in (5 if choose_in == 0.10 else 0):
 		var f := 1.0 - i * 0.25; if best + 0.02 >= 0.60 + 0.40 * f: break      # this one could not win any more
@@ -85,16 +96,15 @@ func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 	var shut := false; if room > now and dt > 0.0: line.from = pivot; line.to = sh + b.z * o.z * room; shut = not space.intersect_ray(line).is_empty()      # a wall between him and the lens: come in quickly
 	if dt <= 0.0: room = now
 	elif shut: room = now
-	elif r >= room: room += minf((r - room) * (1.0 - exp(-dt * 3.0)), most)
+	elif r >= room: room += minf((r - room) * (1.0 - exp(-dt * 6.5)), most)
 	else: room -= minf((room - r) * (1.0 - exp(-dt * 14.0)), most)
 	if room > now and inside_wall(sh + b.z * o.z * room): room = now      # only a wall in the lens is worth a sudden move
 	gone = o.z * room; var p := sh + b.z * o.z * room; p.y = maxf(p.y, 0.16 + (ground.call(p) if ground.is_valid() else 0.0))
-	# A shoulder cast can start inside a doorframe. Sweep from the last
-	# safe lens position too, and ease the change of shoulder near a wall.
+	# Ease shoulder changes only while the old view still has a clear path.
 	if tracking and dt > 0.0 and global_position.distance_squared_to(p) < 1.0:
 		var previous := global_position - Vector3.UP * rock.y
 		var carried := previous + who.global_position - last_player
-		if b.z.dot(global_basis.z) > 0.9999:
+		if lens.z.dot(global_basis.z) > 0.9999:
 			var limited := carried.move_toward(p,5.4 * dt)
 			# A previous shot can be behind a thin wall while neither end
 			# overlaps it. Never ease back across a blocked line of sight.
@@ -102,11 +112,25 @@ func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 				line.from = pivot
 				line.to = limited
 				if space.intersect_ray(line).is_empty(): p = limited
-		if inside_wall(p, 0.11):
-			p = previous.lerp(p, clear(previous, p, 0.10))
-			if inside_wall(p, 0.10): p = previous if not inside_wall(previous) else pivot.lerp(p, clear(pivot, p))
+	# Resolve from this frame's pivot, never from the last lens position.
+	# A moving door can enclose the previous safe point. Restoring it here
+	# would pin the view even after the player had turned the corner.
+	line.from = pivot
+	line.to = p
+	var obstruction := space.intersect_ray(line)
+	if not obstruction.is_empty() or inside_wall(p,0.10):
+		var limit := clear(pivot,p,0.11)
+		if not obstruction.is_empty():
+			var hit_distance := pivot.distance_to(obstruction.position)
+			limit = minf(limit, maxf(hit_distance-0.115,0.0)/maxf(0.001,pivot.distance_to(p)))
+		p = pivot.lerp(p,limit)
+		if inside_wall(p,0.08):
+			p = want.lerp(p,clear(want,p,0.105))
+			if inside_wall(p,0.08): p = want
+		choose_in = 0.0
+	gone = maxf(0.0,(p-sh).dot(b.z))
 	tracking = true
 	last_player = who.global_position
-	global_transform = Transform3D(b * Basis(Vector3.BACK, rock.x), p + Vector3.UP * rock.y); fov = lerpf(42.0, 40.0, aim_w)
-	var fwd := -b.z; var start := p + fwd * maxf(o.z * room + 0.35, 0.6); aim_ray.from = start; aim_ray.to = start + fwd * 30.0; var hit := space.intersect_ray(aim_ray); aim_point = hit.position if hit else start + fwd * 30.0
-	focus = lerpf(focus, lerpf(o.z * room + 0.6, clampf(p.distance_to(aim_point), 2.5, 12.0), 0.35 + 0.65 * aim_w), 1.0 - exp(-dt * 4.0)); if attributes: var at: CameraAttributesPractical = attributes; at.dof_blur_far_distance = focus * 1.25 + 1.4; at.dof_blur_far_transition = focus * 3.4 + 2.0
+	global_transform = Transform3D(lens * Basis(Vector3.BACK, rock.x), p + Vector3.UP * rock.y); fov = lerpf(42.0, 40.0, aim_w)
+	var fwd := -lens.z; var start := p + fwd * maxf(gone + 0.35, 0.6); aim_ray.from = start; aim_ray.to = start + fwd * 30.0; var hit := space.intersect_ray(aim_ray); aim_point = hit.position if hit else start + fwd * 30.0
+	focus = lerpf(focus, lerpf(gone + 0.6, clampf(p.distance_to(aim_point), 2.5, 12.0), 0.35 + 0.65 * aim_w), 1.0 - exp(-dt * 4.0)); if attributes: var at: CameraAttributesPractical = attributes; at.dof_blur_far_distance = focus * 1.25 + 1.4; at.dof_blur_far_transition = focus * 3.4 + 2.0

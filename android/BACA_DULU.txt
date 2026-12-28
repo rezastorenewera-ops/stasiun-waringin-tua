@@ -11,6 +11,12 @@ terpasang. Simpanan dan pengaturannya tidak ikut disalin ke aplikasi Uji.
 
 Butuh Android 7 ke atas, prosesor 64-bit (arm64), OpenGL ES 3.0.
 
+Baru di versi 0.9.1 (build 12)
+  - Bisa dipasang langsung di atas 0.9.0 Uji.
+  - Kamera mendekat saat mendongak dan lebih mudah keluar dari sudut.
+  - Gerak kamera dan kilatan cahaya di beberapa adegan dikurangi.
+  - Detail telepon dan sekring, percikan dan rekaman hujan baru.
+
 Baru di versi 0.9.0 (build 11)
   - Peta menampilkan posisi, arah hadap, dan jalur tanpa penanda tujuan.
   - Layar permainan bebas dari daftar tugas dan bantuan teka-teki.

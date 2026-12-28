@@ -47,6 +47,37 @@ func foot_height(i: int, ph: float) -> float: var p = game.player; var a: float 
 
 # through the doorway and along the walls: the picture must never jump
 func cameras(p) -> void:
+	# Look all the way up at spawn, spin near a jamb and walk clear again.
+	var rig = game.cam
+	var here: Vector3 = p.global_position
+	for lit in [false,true]:
+		rig.snap(here,0.0)
+		rig.aim_w = float(lit)
+		for i in 36:
+			rig.turn(Vector2(0,-0.02))
+			rig.tick(DT,p,lit,0.0)
+		check(rig.global_position.y > here.y+0.84 and rig.gone < 1.6,
+			"peron saat melihat ke atas, tinggi %.2f m jarak %.2f m" % [rig.global_position.y-here.y,rig.gone])
+		var clipped := 0
+		var pinned := 0
+		var ray := PhysicsRayQueryParameters3D.create(here,here,1)
+		for at in [Vector3(0.30,0,-2.16),Vector3(1.02,0,-2.44),Vector3(7.45,0,2.85),Vector3(5.7,0,8.15)]:
+			p.global_position = at
+			rig.snap(at,0.0)
+			for i in 180:
+				rig.turn(Vector2(0.035,sin(i*0.08)*0.044))
+				rig.tick(DT,p,lit,0.0)
+				ray.from = rig.pivot
+				ray.to = rig.global_position
+				if rig.inside_wall(ray.to) or not rig.space.intersect_ray(ray).is_empty(): clipped += 1
+			p.global_position = here
+			rig.yaw = 0.0
+			rig.pitch = 0.0
+			for i in 60: rig.tick(DT,p,lit,0.0)
+			if rig.room < 0.96 or rig.gone < 1.79: pinned += 1
+		check(clipped == 0,"putar di kusen dan lorong, %d frame terhalang" % clipped)
+		check(pinned == 0,"kamera bebas lagi di peron, %d kali tersangkut" % pinned)
+	rig.snap(here,0.0)
 	var worst := 0.0; var where := Vector3.ZERO; var walls := 0; var close := 9.0; var frames := 0; var blocked := 0; var big: Array[String] = []
 	for torch in [true, false]:
 		if p.torch_up != torch: p.toggle_torch(); go(3.0, Vector2.ZERO)
