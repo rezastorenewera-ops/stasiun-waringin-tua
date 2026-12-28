@@ -109,10 +109,53 @@ func tick(dt: float) -> void:
 	seek(); suspense(dt)
 func holding() -> void:      # something in his left hand
 	match hold:
-		"gagang": handset(); player.reach(player.bone_at("head") + Basis(Vector3.UP, player.yaw) * Vector3(-0.16, -0.01, -0.04))
+		"gagang": phone_shot()
 		"peluit": player.reach(player.bone_at("head") + Basis(Vector3.UP, player.yaw) * Vector3(-0.02, -0.03, -0.20), true, 3.0)
 		"papan": var up: Vector3 = player.bone_at("upperarm01.L") + Basis(Vector3.UP, player.yaw) * Vector3(-0.06, 0.62, -0.16 + 0.03 * sin(clock * 1.3)); player.reach(up, true, 1.6); station.prop("papan_tangan").global_transform = Transform3D(Basis(Vector3.UP, player.yaw), player.bone_at("wrist.L") + Vector3.UP * (0.07 + 0.22 * player.hand_w))
-func handset() -> void: station.prop("gagang").global_transform = Transform3D(Basis(Vector3.UP, player.yaw) * Basis(Vector3.FORWARD, 1.35), player.bone_at("head") + Basis(Vector3.UP, player.yaw) * Vector3(-0.13, 0.03, -0.02))
+func answer_phone() -> void:
+	locked = true
+	player.control = false
+	var at: Vector3 = station.prop("gagang").global_position
+	var delta: Vector3 = at - player.global_position
+	player.face_to = clamp_yaw(atan2(-delta.x, -delta.z))
+	player.reach(at, true, 2.2)
+	hud.offer("")
+	hud.aim_t = 0.0
+	hud.hint_t = 0.0
+
+func lift_phone() -> void:
+	hold = "gagang"
+	player.take_phone(station.prop("gagang"), part == 1)
+
+func lower_phone() -> void:
+	cam.post = []
+	player.raising = false
+
+func phone_shot() -> void:
+	# Cut to the receiver side once the hand has cleared the table. Use a
+	# shorter lens path in the train compartment, with a wall safety margin.
+	if not player.raising or player.lift < 0.52: return
+	var basis := Basis(Vector3.UP, player.yaw)
+	var pivot: Vector3 = player.bone_at("head") + basis * Vector3(-0.11,-0.04,0.0)
+	var offset := basis * Vector3(-0.94,0.06,0.71)
+	var available: float = cam.clear(pivot, pivot + offset, 0.12)
+	if available < 0.49:
+		offset = basis * Vector3(-0.48,0.07,0.83)
+		available = cam.clear(pivot,pivot + offset,0.12)
+	if available < 0.49:
+		cam.post = []
+		return
+	var eye := pivot + offset * minf(available, 0.94)
+	var target := pivot + basis * Vector3(0.0,-0.06,-0.16)
+	cam.post = [eye, target, 43.0]
+
+func hang_up() -> void:
+	hold = ""
+	player.release_phone()
+	sound.at("telepon_angkat", station.prop("gagang").global_position, -8.0, 1.1)
+	f.telepon = true
+	free_hands()
+
 func weak_battery() -> void: if player.draining and player.charge < 0.16 and once("baterai_lemah"): hud.say("Baterainya mau habis. Ketuk tombol kocok, atau goyangin HP-mu" if Settings.touch else "Baterainya mau habis. %s buat ngocok senter" % Settings.key_name("kocok"), 7.0, "kocok")
 func seek() -> void:      # what is within reach, straight ahead
 	focus = {}; if locked or reading or not player.control or game.state != game.PLAY: hud.offer(""); return
@@ -154,7 +197,8 @@ func battery(i: int) -> void: var n := "baterai_%d" % i; work(station.prop(n).po
 # ---- caught: a hand on the shoulder, dark, back to the last lamp
 func fall() -> void:
 	if falling >= 0.0 or not live or film >= 0.0: return
-	falling = 0.0; due.clear(); locked = true; player.control = false; hold = ""; player.reach(Vector3.ZERO, false); hud.offer(""); player.sit = 0.0; player.fail([[0.0, 1.0], [0.05, 0.1], [0.10, 0.7], [0.14, 0.0], [6.0, 0.0]]); sound.flat("dia_tangkap", 0.0); Settings.hum(420, 0.9)
+	if player.receiver: cam.post = []
+	player.release_phone(); falling = 0.0; due.clear(); locked = true; player.control = false; hold = ""; player.reach(Vector3.ZERO, false); hud.offer(""); player.sit = 0.0; player.fail([[0.0, 1.0], [0.05, 0.1], [0.10, 0.7], [0.14, 0.0], [6.0, 0.0]]); sound.flat("dia_tangkap", 0.0); Settings.hum(420, 0.9)
 	var b := Basis(Vector3.UP, player.yaw); master.visible = true; master.global_position = player.global_position + b * Vector3(-0.34, 0.0, 0.52); master.face(player.global_position + b * Vector3(0, 0, -3.0)); f.jatuh = int(f.get("jatuh", 0)) + 1
 func grip(dt: float) -> void:
 	var was := falling; falling += dt; cam.kick = 0.014 * exp(-falling * 3.0)

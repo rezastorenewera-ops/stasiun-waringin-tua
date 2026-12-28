@@ -147,14 +147,15 @@ func ring(t: float) -> void:
 
 # ---- 5: the office
 func phone() -> void:
-	locked = true; player.control = false; player.face_to = clamp_yaw(PI); player.reach(Vector3(5.62, 0.93, 9.03), true, 3.6)
-	after(0.7, func() -> void: sound.loop("telepon", Vector3.ZERO, false); sound.at("telepon_angkat", Vector3(5.62, 0.9, 9.0), -5.0); hold = "gagang")
+	answer_phone()
+	after(0.7, func() -> void: sound.loop("telepon", Vector3.ZERO, false); sound.at("telepon_angkat", Vector3(5.62, 0.9, 9.0), -5.0); lift_phone())
 	after(0.85, func() -> void: sound.at("ketuk", player.global_position + Vector3.UP * 1.6, -10.0))
 	after(1.7, func() -> void: sound.at("telepon_suara", player.global_position + Vector3.UP * 1.6, -5.0, 1.0, 2.0))
-	var t := 2.0; for l in Words.PHONE: after(t, func() -> void: hud.tell(l, 2.9, true)); t += 3.1
+	var t := 2.0; for l in Words.PHONE: after(t, func() -> void: hud.tell(l, 2.9, "Penelepon")); t += 3.1
 	after(9.2, func() -> void: sound.at("telepon_suara", player.global_position + Vector3.UP * 1.6, -7.0, 0.93, 2.0))
-	after(t + 0.2, func() -> void: sound.at("telepon_putus", player.global_position + Vector3.UP * 1.6, -14.0, 1.0, 1.5))
-	after(t + 2.2, func() -> void: hold = ""; var g: Node3D = station.prop("gagang"); g.position = Vector3(5.62, 0.915, 9.035); g.rotation = Vector3(0, deg_to_rad(176.0), 0); sound.at("telepon_angkat", g.position, -8.0, 1.1); f.telepon = true; free_hands(); aim("Baca buku dinas di meja"); keep("Kantor Kepala Stasiun"))
+	after(t + 0.2, func() -> void: hud.tell("Tunggu. Siapa ini?", 1.9, "Aku"); sound.at("telepon_putus", player.global_position + Vector3.UP * 1.6, -14.0, 1.0, 1.5))
+	after(t + 2.2 - 0.84, lower_phone)
+	after(t + 2.2, func() -> void: hang_up(); aim("Baca buku dinas di meja"); keep("Kantor Kepala Stasiun"))
 func close() -> void:
 	super.close(); if has("buku") and not has("tuas") and once("rencana"): after(0.6, func() -> void: hud.tell("Jadi keretanya ditahan. Nggak pernah diberangkatkan.", 4.6)); after(5.8, func() -> void: hud.tell("Kalau tiga tandanya kukasih, mungkin gerbangnya kebuka.", 5.0))
 func disc() -> void: work(Vector3(3.74, 1.40, 8.9), 1.1, func() -> void: f.papan = true; station.prop("papan").visible = false; sound.at("ambil", player.global_position + Vector3.UP, -6.0); hud.tell("Papan hijau. Ini buat tanda yang terakhir.", 3.5); aim("Tarik tuas sinyal di pojok kantor"))
@@ -193,7 +194,7 @@ func send() -> void:
 	after(14.8, func() -> void: look_to = PI / 2 + 0.25; sound.at("klakson", Vector3(-4.3, 2.5, 8.0), 6.0, 0.98, 16.0))
 	after(17.0, func() -> void: hud.tell("Lampunya nyala. Di dalamnya penuh orang...", 4.0)); after(20.2, func() -> void: look_to = PI / 2 - 0.35)
 	after(21.0, func() -> void: master.stand(Vector3(-5.75, 0, 2.2), Vector3(-1.3, 0, 2.9)); master.visible = true; look_to = PI / 2 - 0.10)      # on the other side of the track, when the last carriage has gone by
-	after(23.0, func() -> void: hold = ""; station.prop("papan_tangan").visible = false; player.reach(Vector3.ZERO, false, 1.6))
+	after(23.0, func() -> void: player.release_phone(); hold = ""; station.prop("papan_tangan").visible = false; player.reach(Vector3.ZERO, false, 1.6))
 	after(25.0, func() -> void: hud.tell("Itu kepala stasiunnya. Dia hormat ke keretanya.", 3.6)); after(28.6, func() -> void: station.darken(false); station.door_t = -1.0; station.door_level = 1.0; station.lamp_dipped.emit("door", 1.0); sound.flat("saklar", -6.0)); after(28.7, func() -> void: master.leave())
 	after(31.0, func() -> void: sound.loop("kereta", Vector3.ZERO, false); sound.at("rantai_jatuh", Vector3(0.55, 1.0, 14.8), 4.0, 1.0, 7.0); station.prop("rantai").visible = false); after(32.4, func() -> void: station.open("gerbang", 3.4); sound.at("gerbang_buka", Vector3(0.55, 1.2, 14.9), 1.0, 1.0, 6.0))
 	after(33.5, func() -> void: look_to = NAN; free_hands(); aim("Gerbangnya kebuka. Pulang!"); hud.tell("Gerbangnya kebuka!", 3.0); keep("Peron"))
@@ -223,11 +224,10 @@ func replay(dt: float) -> void:
 			if n == 5: sound.at("rantai_jatuh", Vector3(0.55, 1.0, 14.8), -16.0)
 			station.darken(n == 4); station.prop("rantai").visible = true; station.set_open("gerbang", 0.0); station.park(n == 6, true); station.door_t = -1.0; station.door_level = 1.0 if n in [0, 6] else 0.0; if player.torch_up: player.torch_up = false; player.lit = false; player.arm = 0.0; player.raise_t = -1.0
 			player.global_position = Vector3(q.p[0], 0, q.p[1]); player.yaw = q.yaw; player.cam_yaw = q.yaw; cam.yaw = q.yaw; player.walk = 1.0 if q.walk else 0.0; master.hunting = false; master.visible = true; master.stand(Vector3(q.m[0], 0, q.m[1]), player.global_position); cam.post = [Vector3(q.eye[0], q.eye[1] + station.height(player.global_position), q.eye[2]), Vector3(q.at[0], q.at[1], q.at[2]), q.fov]
-			hold = ""; station.prop("papan_tangan").visible = false; player.reach(Vector3.ZERO, false, 100.0); if n == 2: player.reach(Vector3(1.69, 0.75, -17.9), true, 100.0)
-			elif n == 3: hold = "gagang"
+			player.release_phone(); hold = ""; station.prop("papan_tangan").visible = false; player.reach(Vector3.ZERO, false, 100.0); if n == 2: player.reach(Vector3(1.69, 0.75, -17.9), true, 100.0)
+			elif n == 3: hold = "gagang"; player.take_phone(station.prop("gagang"), true, true)
 			elif n == 4: hold = "papan"; station.prop("papan_tangan").visible = true
-		if hold == "gagang": player.reach(player.bone_at("head") + Basis(Vector3.UP, player.yaw) * Vector3(-0.16, -0.01, -0.04), true, 100.0); station.prop("gagang").global_transform = Transform3D(Basis(Vector3.UP, player.yaw) * Basis(Vector3.FORWARD, 1.35), player.bone_at("head") + Basis(Vector3.UP, player.yaw) * Vector3(-0.13, 0.03, -0.02))
-		elif hold == "papan": player.reach(player.bone_at("upperarm01.L") + Basis(Vector3.UP, player.yaw) * Vector3(-0.06, 0.62, -0.16), true, 100.0); station.prop("papan_tangan").global_transform = Transform3D(Basis(Vector3.UP, player.yaw), player.bone_at("wrist.L") + Vector3.UP * 0.29)
+		if hold == "papan": player.reach(player.bone_at("upperarm01.L") + Basis(Vector3.UP, player.yaw) * Vector3(-0.06, 0.62, -0.16), true, 100.0); station.prop("papan_tangan").global_transform = Transform3D(Basis(Vector3.UP, player.yaw), player.bone_at("wrist.L") + Vector3.UP * 0.29)
 		hud.rec_time(FILM[n].s, fmod(t, CLIP)); master.seen = 0.0
 		if n == 0 or n == 6: player.stroll = true
 		else: player.stroll = false

@@ -95,8 +95,8 @@ func lever(dt: float) -> void:
 func phone() -> void:
 	var at := Vector3(5.80, 0.95, -13.6)
 	if not has("gembok"): work(at, 1.0, func() -> void: hud.tell("Gagangnya ngegantung. Masih ada suara napas..." if has("log") else "Gagangnya ngegantung. Kabelnya putus di luar.", 3.8); sound.at("dia_napas", at, -12.0)); return
-	f.angkat = true; due.clear(); master.call_off(); locked = true; player.control = false; aim("", false); player.face_to = clamp_yaw(PI); player.reach(at, true, 3.6)
-	after(0.8, func() -> void: sound.loop("telepon", Vector3.ZERO, false); sound.at("telepon_angkat", at, -4.0); hold = "gagang"); after(2.0, func() -> void: sound.at("telepon_suara", player.global_position + Vector3.UP * 1.6, -5.0, 0.9, 2.0)); after(2.4, func() -> void: hud.tell(Words.PHONE[0], 3.2, true)); after(6.2, func() -> void: hud.tell(Words.PHONE[1], 3.6, true))
+	f.angkat = true; due.clear(); master.call_off(); aim("", false); answer_phone()
+	after(0.8, func() -> void: sound.loop("telepon", Vector3.ZERO, false); sound.at("telepon_angkat", at, -4.0); lift_phone()); after(2.0, func() -> void: sound.at("telepon_suara", player.global_position + Vector3.UP * 1.6, -5.0, 0.9, 2.0)); after(2.4, func() -> void: hud.tell(Words.PHONE[0], 3.2, "Penelepon")); after(6.2, func() -> void: hud.tell(Words.PHONE[1], 3.6, "Penelepon"))
 	after(9.4, func() -> void: sound.at("besi_0", Vector3(2.05, 1.0, -10.0), 8.0, 0.9, 8.0)); after(11.0, func() -> void: sound.at("besi_1", Vector3(2.05, 1.0, -10.0), 8.0, 0.9, 8.0); hud.tell("Tuas weselnya gerak sendiri!", 3.4)); after(14.0, func() -> void: hud.veil(1.0, 0.4); sound.flat("dia_tangkap", 0.0)); after(17.4, func() -> void: next_chapter(5))
 
 # ---- the train goes home
@@ -109,7 +109,7 @@ func behind(back: float, side := 0.0) -> Vector3: var b := Basis(Vector3.UP, 2.7
 func scene() -> void:      # from behind and to the side: three people and a train
 	look_to = NAN; player.global_position = behind(0.0); player.yaw = 2.75; player.rotation.y = 2.75; cam.post = [Vector3(6.7, 1.75, -12.0), Vector3(2.4, 1.30, -8.9), 46.0]; hud.veil(0.0, 0.3)
 	after(1.6, func() -> void: sound.at("dia_basah_0", behind(1.8), 4.0)); after(2.6, func() -> void: sound.at("dia_basah_1", behind(1.4), 5.0)); after(3.2, func() -> void: strike(); master.deaf = true; master.hunting = false; master.visible = true; master.stand(behind(1.15, 0.10), behind(-2.0)))
-	after(5.8, func() -> void: strike(); him.visible = true; him.stand(behind(1.95, 0.38), behind(-2.0))); after(6.6, func() -> void: hud.tell("\"Peron ditutup.\"", 3.6, true))
+	after(5.8, func() -> void: strike(); him.visible = true; him.stand(behind(1.95, 0.38), behind(-2.0))); after(6.6, func() -> void: hud.tell("\"Peron ditutup.\"", 3.6, "Pak Suroyo"))
 	after(11.4, func() -> void: strike(); master.visible = false; him.visible = false); after(13.0, func() -> void: hold = ""; station.prop("papan_tangan").visible = false; player.reach(Vector3.ZERO, false, 1.6))
 	after(14.4, func() -> void: hud.tell("Keretanya pulang. 62 orang, semuanya duduk tegak.", 4.4)); after(19.0, func() -> void: hud.veil(1.0, 2.4); sound.at("klakson", Vector3(-24, 2.5, -27.0), -2.0, 0.96, 14.0)); after(23.0, func() -> void: finished.emit(); next_chapter(4, {"charge": player.charge}))
 func strike() -> void: station.blink(0.12); after(0.10, func() -> void: station.flash = 1.0; sound.flat("petir", -4.0))

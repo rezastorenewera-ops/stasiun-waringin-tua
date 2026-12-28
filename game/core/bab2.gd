@@ -168,12 +168,13 @@ func second_door() -> void:
 
 # ---- first class
 func phone() -> void:
-	locked = true; player.control = false; player.face_to = clamp_yaw(PI); player.reach(find("telepon").at, true, 3.6)
-	after(0.7, func() -> void: sound.loop("telepon", Vector3.ZERO, false); sound.at("telepon_angkat", find("telepon").at, -5.0); hold = "gagang")
+	answer_phone()
+	after(0.7, func() -> void: sound.loop("telepon", Vector3.ZERO, false); sound.at("telepon_angkat", find("telepon").at, -5.0); lift_phone())
 	after(1.6, func() -> void: sound.at("telepon_suara", player.global_position + Vector3.UP * 1.6, -5.0, 1.12, 2.0)); var t := 2.0
-	for l in Words.PHONE: after(t, func() -> void: hud.tell(l, 3.0, true)); t += 3.4
+	for l in Words.PHONE: after(t, func() -> void: hud.tell(l, 3.0, "Suara Mbah Karsa")); t += 3.4
 	after(t + 0.2, func() -> void: hud.tell("Mbah kan udah meninggal. Itu yang nelepon tadi.", 3.4); sound.at("telepon_putus", player.global_position + Vector3.UP * 1.6, -14.0, 1.0, 1.5))
-	after(t + 2.8, func() -> void: hold = ""; station.prop("gagang").position = Vector3(-0.945, 1.28, -36.2); station.prop("gagang").rotation = Vector3.ZERO; sound.at("telepon_angkat", find("telepon").at, -8.0, 1.1); f.telepon = true; free_hands(); aim("Ambil engkol rem di dinding" if not has("engkol") else goal); keep("Kelas satu"))
+	after(t + 2.8 - 0.84, lower_phone)
+	after(t + 2.8, func() -> void: hang_up(); aim("Ambil engkol rem di dinding" if not has("engkol") else goal); keep("Kelas satu"))
 func take_crank() -> void:
 	if not has("telepon"): hud.tell("Itu engkol remnya." if not has("berdering") else "Teleponnya bunyi.", 2.5); return
 	work(find("engkol").at, 1.0, func() -> void: f.engkol = true; station.prop("engkol").visible = false; sound.at("sekring_masuk", player.global_position + Vector3.UP, -6.0, 0.7); hud.tell("Dapat engkolnya. Sekarang ke lokomotif.", 3.4); aim("Pergi ke lokomotif"); keep("Kelas satu"); follow_up(3.4); after(2.2, func() -> void: sound.at("pintu_1", Vector3(0, 1.0, -31.2), 2.0, 0.9)); after(4.4, func() -> void: hud.tell("Dia nyusul ke sini.", 3.0)))

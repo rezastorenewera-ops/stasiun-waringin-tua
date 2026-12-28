@@ -116,6 +116,9 @@ var path := 0.0                          # the direction his way takes: it bends
 var itch := 0.0                          # standing: the longer and the further the camera has turned away, the sooner the feet follow
 # A checkpoint is a hard cut. No momentum or queued turn survives the cut.
 func reset_motion() -> void:
+	release_phone()
+	hand_w = 0.0
+	hand_to = 0.0
 	wish = Vector2.ZERO
 	velocity = Vector3.ZERO
 	walk = 0.0
@@ -282,25 +285,83 @@ func point(dt: float, k: float) -> void:
 	# the head looks where the camera looks, before the body has come round
 	var look := Vector2(clampf(angle_difference(yaw, cam_yaw), -1.2, 1.2) - spine_turn.x, clampf(cam_pitch, -0.5, 0.4) - spine_turn.y) * (0.75 if k > 0.3 else 0.5)
 	if absf(angle_difference(yaw, cam_yaw)) > 2.2: look = Vector2.ZERO
+	if lift > 0.0: look = look.lerp(Vector2(0.09, -0.13), ease_w(lift))
 	if bow > 0.0: look = Vector2(0.0, -0.80 * bow)
 	head_turn = head_turn.lerp(look, 1.0 - exp(-dt * 5.0) if dt > 0.0 else 0.0)
 	for b in b_neck: turn_bone(b, Quaternion(Vector3.UP, head_turn.x / 4.0) * Quaternion(Vector3.RIGHT, head_turn.y / 4.0))
 # ---- the free hand reaches for things: shoulder and elbow worked out from where the hand should be
 func reach(at: Vector3, on := true, rate := 4.0, up := Vector3.ZERO) -> void: hand_to = 1.0 if on else 0.0; hand_rate = rate; hand_up = up; if on: hand_at = at
 func bone_at(n: String) -> Vector3: return (skel.global_transform * skel.get_bone_global_pose(skel.find_bone(n))).origin
+# Phone props have different local axes. Aim their earpiece at the animated
+# head, then solve the wrist and fingers in the very same skeleton pose.
+var receiver: Node3D
+var cradle: Transform3D
+var desk_phone := false
+var lift := 0.0
+var raising := false
+
+func take_phone(prop: Node3D, desk: bool, instant := false) -> void:
+	receiver = prop
+	cradle = prop.global_transform
+	desk_phone = desk
+	lift = 1.0 if instant else 0.0
+	raising = true
+	reach(cradle.origin, true, 3.8)
+	if instant: hand_w = 1.0
+
+func release_phone() -> void:
+	if is_instance_valid(receiver): receiver.global_transform = cradle
+	receiver = null
+	lift = 0.0
+	raising = false
+
+func phone_pose(dt: float) -> void:
+	lift = move_toward(lift, 1.0 if raising else 0.0, dt / 0.76)
+	var u := ease_w(lift)
+	var head := skel.global_transform * skel.get_bone_global_pose(b_neck.back())
+	var frame := head.basis.orthonormalized()
+	var axis := Vector3(0.0, 0.80, 0.60)
+	var basis := Basis(-axis, Vector3.LEFT, (-axis).cross(Vector3.LEFT)) if desk_phone else Basis(Vector3.RIGHT, axis, Vector3.RIGHT.cross(axis))
+	var ear := head * Vector3(-0.112, 0.065, -0.015)
+	var end := Transform3D(frame * basis, ear - frame * axis * (0.092 if desk_phone else 0.11))
+	var pose := cradle.interpolate_with(end, u)
+	pose.origin += frame * Vector3(-0.105, 0.095, -0.16) * (4.0 * u * (1.0 - u))
+	receiver.global_transform = pose
+	hand_at = pose.origin + pose.basis.y * (0.022 if desk_phone else 0.0)
+
 func free_hand(dt: float) -> void:
+	if receiver: phone_pose(dt)
 	hand_w = move_toward(hand_w, hand_to, dt * hand_rate)
 	if shake_t >= 0.0:      # the torch hand rattles it next to the ear
 		var k := sin(PI * clampf(shake_t / SHAKE, 0.0, 1.0)); var s := sin(shake_t * 34.0) * 0.20 * k; turn_bone(b_arm[2], Quaternion(Vector3.RIGHT, 0.35 * k)); turn_bone(skel.find_bone("lowerarm01.R"), Quaternion(Vector3.RIGHT, 0.45 * k + s)); turn_bone(skel.find_bone("wrist.R"), Quaternion(Vector3.RIGHT, s * 1.4))
 	if hand_w < 0.001: return
 	var w := ease_w(hand_w); var a := skel.find_bone("upperarm01.L"); var b := skel.find_bone("lowerarm01.L"); var c := skel.find_bone("wrist.L"); var keep := [skel.get_bone_pose_rotation(a), skel.get_bone_pose_rotation(b), skel.get_bone_pose_rotation(c)]
-	var pa := skel.get_bone_global_pose(a).origin; var pb := skel.get_bone_global_pose(b).origin; var pc := skel.get_bone_global_pose(c).origin; var to := skel.global_transform.affine_inverse() * hand_at; var d := to - pa; var palm := 0.11; d -= d.normalized() * palm
+	var pa := skel.get_bone_global_pose(a).origin; var pb := skel.get_bone_global_pose(b).origin; var pc := skel.get_bone_global_pose(c).origin; var to := skel.global_transform.affine_inverse() * hand_at; var d := to - pa; var palm := 0.11; var grip := ease_w(lift)
+	# The wrist stays below and in front of the ear, so the forearm folds
+	# upward instead of forcing the elbow through the shoulder.
+	var palm_dir := d.normalized().lerp(Vector3(0.18, 0.88, 0.44), grip).normalized()
+	palm = lerpf(palm, 0.098, grip)
+	d -= palm_dir * palm
 	var l1 := pa.distance_to(pb); var l2 := pb.distance_to(pc); var len_ := clampf(d.length(), 0.18, l1 + l2 - 0.012); var bend := (pb - pa).cross(pc - pb); bend = bend.normalized() if bend.length() > 0.001 else Vector3.RIGHT
 	var now := (pa - pb).angle_to(pc - pb); var want := acos(clampf((l1 * l1 + l2 * l2 - len_ * len_) / (2.0 * l1 * l2), -1.0, 1.0)); turn_bone(b, Quaternion(bend, now - want))
 	pc = skel.get_bone_global_pose(c).origin; turn_bone(a, Quaternion((pc - pa).normalized(), d.normalized())); pb = skel.get_bone_global_pose(b).origin; pc = skel.get_bone_global_pose(c).origin
 	# let the elbow hang below the line from shoulder to hand
-	var ax := (pc - pa).normalized(); var e := (pb - pa) - ax * (pb - pa).dot(ax); var down := Vector3(-0.35, -1.0, 0.1); down -= ax * down.dot(ax)
+	var ax := (pc - pa).normalized(); var e := (pb - pa) - ax * (pb - pa).dot(ax); var down := Vector3(-0.35, -1.0, 0.1).lerp(Vector3(-0.28, -1.0, -0.3), grip); down -= ax * down.dot(ax)
 	if e.length() > 0.02 and down.length() > 0.1: turn_bone(a, Quaternion(ax, e.signed_angle_to(down, ax)))
+	if grip > 0.0:
+		var finger := skel.get_bone_global_pose(skel.find_bone("finger3-1.L")).origin
+		turn_bone(c, Quaternion.IDENTITY.slerp(Quaternion((finger - pc).normalized(), palm_dir), grip))
+		# Curl the four fingertips towards the handle rather than into the hood.
+		for i in range(1, 6):
+			var knuckle := skel.find_bone("finger%d-1.L" % i)
+			var tip := skel.find_bone("finger%d-3.L" % i)
+			var root := skel.get_bone_global_pose(knuckle).origin
+			var finger_dir := (skel.get_bone_global_pose(tip).origin - root).normalized()
+			var aim := to + Vector3(0.018, (3.5 - i) * 0.018, 0.0) - root
+			if i == 1: aim = to + Vector3(0.012,-0.022,-0.008) - root
+			if aim.length() > 0.006:
+				var turn := Quaternion(finger_dir, aim.normalized())
+				turn_bone(knuckle, Quaternion.IDENTITY.slerp(turn, grip * minf(1.0, 1.1 / maxf(turn.get_angle(), 0.01))))
 	for i in 3: var bone: int = [a, b, c][i]; skel.set_bone_pose_rotation(bone, (keep[i] as Quaternion).slerp(skel.get_bone_pose_rotation(bone), w))
 func palm() -> Transform3D: return skel.global_transform * skel.get_bone_global_pose(skel.find_bone("wrist.L"))
 func drape(ws: float, a: float, s: float, tr: float, tw: float) -> void:

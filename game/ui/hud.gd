@@ -1,5 +1,12 @@
 extends CanvasLayer
 ## Opening title, hints, pause menu, settings window and frame counter. Everything is built here, so it scales with the window.
+signal map_asked
+var pause_view := preload("res://ui/pause_screen.gd").new()
+var speaker: Label
+var narration: Label
+var captions := VBoxContainer.new()
+var cinematic := false
+var prompt_before_pause := false
 signal resume_asked; signal closed; signal home_asked; signal began; signal resumed; signal changed(what: String); signal quit_asked; signal restart_wanted
 const Settings = preload("res://core/settings.gd"); const Look = preload("res://ui/look.gd"); const SettingsWindow = preload("res://ui/settings_window.gd"); const Touch = preload("res://ui/touch.gd")
 var body: Font = load("res://ui/fonts/Inter-Regular.otf"); var strong: Font = load("res://ui/fonts/Inter-Medium.otf"); var thin: Font = load("res://ui/fonts/InterDisplay-Light.otf")
@@ -22,8 +29,19 @@ func _ready() -> void:
 	for i in 3: chooser.add_child(button("bab", ["Kereta Terakhir", "Penumpang ke-63", "Kali Lawang"][i], func() -> void: choose(false); chapter_asked.emit(i + 1)))
 	chooser.add_child(gap(14)); chooser.add_child(button("bab", "Kembali", func() -> void: choose(false))); page.add_child(chooser)
 	story_page()
-	full(menu); menu.color = Color(0.0, 0.004, 0.008, 0.72); menu.mouse_filter = Control.MOUSE_FILTER_STOP; menu.visible = false; var v := VBoxContainer.new(); full(v); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_theme_constant_override("separation", 6); menu.add_child(v)
-	v.add_child(text("Jeda", 44, thin)); v.add_child(gap(26)); v.add_child(button("jeda", "Lanjutkan", func() -> void: resumed.emit())); v.add_child(button("jeda", "Catatan", func() -> void: journal_asked.emit())); v.add_child(button("jeda", "Pengaturan", settings.open)); v.add_child(button("jeda", "Keluar", func() -> void: quit_asked.emit())); page.add_child(menu); book_page()
+	full(menu)
+	menu.color = Color(0.013,0.037,0.043,0.93)
+	menu.mouse_filter = Control.MOUSE_FILTER_STOP
+	menu.visible = false
+	page.add_child(menu)
+	menu.add_child(pause_view)
+	pause_view.close_map.connect(func() -> void: map_asked.emit())
+	pause_view.add_option(button("jeda","Lanjutkan",func() -> void: resumed.emit()))
+	pause_view.add_option(button("jeda","Peta",func() -> void: map_asked.emit()))
+	pause_view.add_option(button("jeda","Catatan",func() -> void: journal_asked.emit()))
+	pause_view.add_option(button("jeda","Pengaturan",settings.open))
+	pause_view.add_option(button("jeda","Keluar",func() -> void: quit_asked.emit()))
+	book_page()
 	page.add_child(settings); settings.changed.connect(func(w: String) -> void: changed.emit(w)); settings.restart_wanted.connect(func() -> void: restart_wanted.emit()); settings.closed.connect(func() -> void: buttons[("jeda" if menu.visible else "judul") + "/Pengaturan"].grab_focus())
 	fps = text("", 18, strong); fps.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; fps.position = Vector2(20, 16); fps.mouse_filter = Control.MOUSE_FILTER_IGNORE; fps.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9)); fps.add_theme_constant_override("shadow_outline_size", 6); page.add_child(fps); get_viewport().size_changed.connect(fit); fit(); buttons["judul/Lanjutkan" if resumable else "judul/Mulai"].grab_focus()
 func fit() -> void: 
@@ -35,6 +53,7 @@ func fit() -> void:
 # ---- one place decides when the thumbs have buttons: never over a menu, a paper, a page of the story or a recording
 var awake := false; var quiet := false      # the game has begun; a film is running
 func thumbs() -> void:
+	touch.cinematic = cinematic
 	var on: bool = Settings.touch and awake and not (quiet or menu.visible or sheet.visible or tapper.visible or film.visible or last.visible or title.visible or chooser.visible)
 	if touch.visible != on: touch.visible = on; touch.calm()
 ## A tap that closes something counts when the finger is lifted, and after everything that belongs to it has been handed out: a phone sends each tap twice, as a touch and as a mouse, and the second one would press whatever lies underneath
@@ -46,8 +65,17 @@ func tap_on(c: Control, what: Callable) -> void:
 func start() -> void: awake = true; title.visible = false; settings.visible = false; veil(0.0, 2.6); thumbs()
 func arrive() -> void: awake = false; touch.visible = false; title.visible = false; settings.visible = false; fade = 1.0; fade_to = 1.0      # from another chapter: no title page
 func pause(on: bool) -> void:
-	menu.visible = on; hint.visible = not on; thumbs(); touch.calm()
-	if on: buttons["jeda/Lanjutkan"].grab_focus()
+	if on and not menu.visible: prompt_before_pause = prompt.visible
+	prompt.visible = not on and prompt_before_pause
+	menu.visible = on
+	for item in [captions, aim_box, hint, kept, dot, middle, more, narration]: item.visible = not on
+	cell.visible = not on and not Settings.touch
+	thumbs()
+	touch.calm()
+	if on:
+		pause_view.update_page(get_parent().chapter, maxf(touch.margin.x,touch.margin.y) if Settings.touch else 0.0)
+		pause_view.show_map(false)
+		buttons["jeda/Lanjutkan"].grab_focus()
 	else:
 		settings.visible = false; notebook.visible = false; var f := get_viewport().gui_get_focus_owner(); if f: f.release_focus()
 func say(s: String, seconds := 5.0, key := "") -> void: hint.text = s; hint_t = seconds; hint_key = key
@@ -63,10 +91,35 @@ var sheet := ColorRect.new(); var sheet_head: Label; var sheet_body: Label; var 
 func shadowed(l: Label) -> Label: l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85)); l.add_theme_constant_override("shadow_outline_size", 8); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; return l
 func story_page() -> void:
 	var t: bool = Settings.touch; var at := black.get_index()
-	line = shadowed(text("", 25, body)); line.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); line.offset_top = -206 if t else -186; line.offset_bottom = -156 if t else -130; line.modulate.a = 0.0; page.add_child(line)
-	aim_box.set_anchors_preset(Control.PRESET_TOP_WIDE); aim_box.offset_top = 54 if t else 64; aim_box.modulate.a = 0.0; aim_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; aim_box.add_theme_constant_override("separation", 2); aim_box.add_child(shadowed(text("TUJUAN", 14, strong, 0.55))); aim_text = shadowed(text("", 24, strong)); aim_box.add_child(aim_text); aim_why = shadowed(text("", 19, body, 0.82)); aim_box.add_child(aim_why); page.add_child(aim_box)
+	captions.draw.connect(draw_subtitle_bg)
+	captions.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	captions.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	captions.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	captions.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	captions.offset_bottom = -78 if t else -86
+	captions.add_theme_constant_override("separation",3)
+	captions.modulate.a = 0.0
+	page.add_child(captions)
+	speaker = shadowed(text("",18,strong))
+	line = shadowed(text("",26,body))
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.custom_minimum_size.x = 640 if t else 810
+	for l in [speaker,line]:
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		captions.add_child(l)
+	aim_box.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	aim_box.offset_top = 49
+	aim_box.modulate.a = 0.0
+	aim_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	aim_text = shadowed(text("",23,strong))
+	aim_text.add_theme_color_override("font_color",Look.AMBER)
+	aim_box.add_child(aim_text)
+	aim_why = shadowed(text("",18,body))
+	aim_why.visible = false
+	aim_box.add_child(aim_why)
+	page.add_child(aim_box)
 	prompt = shadowed(text("", 24, strong)); prompt.set_anchors_preset(Control.PRESET_CENTER); prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH; prompt.offset_top = 70; prompt.visible = false; page.add_child(prompt)
-	kept = shadowed(text("Tersimpan", 18, body, 0.75)); kept.set_anchors_preset(Control.PRESET_TOP_RIGHT); kept.grow_horizontal = Control.GROW_DIRECTION_BEGIN; kept.offset_right = -96 if t else -40; kept.offset_top = 34; kept.modulate.a = 0.0; page.add_child(kept)
+	kept = shadowed(text("Tersimpan", 18, body, 0.75)); kept.set_anchors_preset(Control.PRESET_TOP_RIGHT); kept.grow_horizontal = Control.GROW_DIRECTION_BEGIN; kept.offset_right = -222 if t else -40; kept.offset_top = 34; kept.modulate.a = 0.0; page.add_child(kept)
 	cell.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); cell.offset_left = 44; cell.offset_top = -64; cell.mouse_filter = Control.MOUSE_FILTER_IGNORE; cell.draw.connect(draw_cell); cell.visible = not t; page.add_child(cell)
 	# paper
 	full(sheet); sheet.color = Color(0, 0, 0, 0.55); sheet.mouse_filter = Control.MOUSE_FILTER_STOP; sheet.visible = false; tap_on(sheet, func() -> void: closed.emit())
@@ -77,10 +130,39 @@ func story_page() -> void:
 	# the recording
 	full(film); film.visible = false; film.draw.connect(draw_film); film_dot.color = Color(0.95, 0.12, 0.08); film_dot.size = Vector2(16, 16); film_dot.position = Vector2(64, 58); film.add_child(film_dot); var r := shadowed(text("REC", 26, strong)); r.position = Vector2(90, 48); film.add_child(r); film_time = shadowed(text("", 26, strong)); film_time.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); film_time.offset_left = 64; film_time.offset_top = -84; film.add_child(film_time); page.add_child(film)
 	middle = shadowed(text("", 32, thin)); full(middle); middle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; middle.modulate.a = 0.0; middle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; middle.offset_left = 90; middle.offset_right = -90; page.add_child(middle)
+	narration = shadowed(text("NARASI",18,strong))
+	narration.add_theme_color_override("font_color",Look.AMBER)
+	narration.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	narration.anchor_top = 0.5
+	narration.anchor_bottom = 0.5
+	narration.offset_top = -144
+	narration.offset_bottom = -112
+	narration.modulate.a = 0.0
+	page.add_child(narration)
+	middle.offset_left = 150
+	middle.offset_right = -150
+	middle.add_theme_font_size_override("font_size",29)
+	middle.add_theme_font_override("font",body)
 	more = text("Ketuk buat lanjut" if t else "%s buat lanjut" % Settings.key_name("aksi"), 18, body, 0.6); more.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); more.offset_top = -70; more.offset_bottom = -40; more.modulate.a = 0.0; page.add_child(more); full(tapper); tapper.mouse_filter = Control.MOUSE_FILTER_STOP; tapper.visible = false; tap_on(tapper, func() -> void: closed.emit()); page.add_child(tapper)
 	full(last); last.alignment = BoxContainer.ALIGNMENT_CENTER; last.add_theme_constant_override("separation", 8); last.visible = false; page.add_child(last); at += 0
-func tell(s: String, seconds := 4.0, _voice := false) -> void: line.text = s; line_t = seconds; line.add_theme_color_override("font_color", Color(1.0, 0.90, 0.72) if _voice else Color(0.92, 0.94, 0.95))
-func goal(s: String, show := true, why := "") -> void: aim_on = s != ""; aim_t = (9.0 if why != "" else 6.5) if show and s != "" else 0.0; if s != "": aim_text.text = s; aim_why.text = why
+func draw_subtitle_bg() -> void:
+	if not Settings.backdrop: return
+	var fs := line.get_theme_font_size("font_size")
+	var width := minf(line.size.x, maxf(230.0, body.get_string_size(line.text,HORIZONTAL_ALIGNMENT_CENTER,-1,fs).x))
+	captions.draw_rect(Rect2((captions.size.x-width)/2-22,-9,width+44,captions.size.y+19),Color(0.01,0.023,0.028,0.69))
+
+func style_captions() -> void:
+	line.add_theme_font_size_override("font_size",[22,26,32][Settings.subtitle])
+	speaker.add_theme_font_size_override("font_size",[16,18,21][Settings.subtitle])
+	captions.queue_redraw()
+
+func tell(s: String, seconds := 4.0, who := "Aku · dalam hati") -> void:
+	line.text = s.strip_edges().trim_prefix('"').trim_suffix('"')
+	speaker.text = who.to_upper()
+	speaker.add_theme_color_override("font_color", Color("9fe2dc") if who.begins_with("Aku") else Look.AMBER)
+	captions.queue_redraw()
+	line_t = seconds
+func goal(s: String, show := true, why := "") -> void: aim_on = s != ""; aim_t = 4.0 if show and s != "" else 0.0; if s != "": aim_text.text = s; aim_why.text = why
 var aim_on := false; var aim_why: Label; var more: Label; var tapper := Control.new(); var notebook := ColorRect.new(); var notebook_text: Label
 func story(s: String) -> void:      # a page of the story on black; "" when it is over
 	tapper.visible = s != ""; middle.modulate.a = 0.0; middle.text = s; middle_t = 999.0 if s != "" else 0.0; middle_over = true; more.modulate.a = 0.0
@@ -116,19 +198,39 @@ func draw_film() -> void:      # tape: dark lines, a tear that wanders down, cor
 	for i in 14: var q := Vector2(randf() * s.x, randf() * s.y); film.draw_line(q, q + Vector2(randf_range(10, 70), 0), Color(1, 1, 1, randf() * 0.16), 1.5)
 	for c in [Vector2(40, 34), Vector2(s.x - 40, 34), Vector2(40, s.y - 34), Vector2(s.x - 40, s.y - 34)]: var d := Vector2(1 if c.x < s.x * 0.5 else -1, 1 if c.y < s.y * 0.5 else -1); film.draw_line(c, c + Vector2(44 * d.x, 0), Color(1, 1, 1, 0.55), 2.0); film.draw_line(c, c + Vector2(0, 44 * d.y), Color(1, 1, 1, 0.55), 2.0)
 func story_tick(dt: float) -> void:
-	line_t -= dt; line.modulate.a = move_toward(line.modulate.a, 0.95 if line_t > 0.0 else 0.0, dt * 3.0); aim_t -= dt; aim_box.modulate.a = move_toward(aim_box.modulate.a, 0.9 if aim_t > 0.0 else 0.42 if aim_on and fade < 0.5 and not film.visible else 0.0, dt * 1.6); aim_why.modulate.a = move_toward(aim_why.modulate.a, 1.0 if aim_t > 0.0 else 0.0, dt * 1.6); more.modulate.a = move_toward(more.modulate.a, 1.0 if tapper.visible and middle_t < 997.0 else 0.0, dt * 1.2); kept_t -= dt; kept.modulate.a = move_toward(kept.modulate.a, 0.9 if kept_t > 0.0 else 0.0, dt * 2.0)
-	middle_t -= dt; middle.modulate.a = move_toward(middle.modulate.a, (0.92 if middle_over or fade < 0.5 else 0.0) if middle_t > 0.0 else 0.0, dt * 1.1); cell.queue_redraw()
+	var page_open := sheet.visible or tapper.visible or last.visible or middle_t > 0.0
+	if not page_open: line_t -= dt
+	var speaking := line_t > 0.0 and not page_open
+	captions.modulate.a = move_toward(captions.modulate.a, 1.0 if speaking else 0.0, dt * 6.0)
+	var free := not (page_open or speaking or film.visible or cinematic or fade > 0.45)
+	if free and hint_t <= 0.0: aim_t -= dt
+	aim_box.modulate.a = move_toward(aim_box.modulate.a, 1.0 if Settings.guidance and free and aim_t > 0.0 and hint_t <= 0.0 else 0.0, dt * 5.0)
+	kept_t -= dt
+	kept.modulate.a = move_toward(kept.modulate.a, 0.85 if free and kept_t > 0.0 and aim_t <= 0.0 else 0.0, dt * 3.0)
+	if free: hint_t -= dt
+	hint.modulate.a = move_toward(hint.modulate.a, 0.85 if free and hint_t > 0.0 else 0.0, dt * 5.0)
+	more.modulate.a = move_toward(more.modulate.a, 0.85 if tapper.visible and middle_t < 997.0 else 0.0, dt * 1.2)
+	middle_t -= dt
+	middle.modulate.a = move_toward(middle.modulate.a, (0.95 if middle_over or fade < 0.5 else 0.0) if middle_t > 0.0 else 0.0, dt * 2.0)
+	narration.modulate.a = middle.modulate.a if tapper.visible else 0.0
+	cell.queue_redraw()
 func veil(to: float, seconds: float) -> void: fade_to = to; fade_rate = 1.0 / maxf(seconds, 0.01)
 func tick(dt: float, aiming: float) -> void:
-	thumbs(); story_tick(dt); fade = move_toward(fade, fade_to, dt * fade_rate); black.color.a = fade * fade * (3.0 - 2.0 * fade); hint_t -= dt; hint.modulate.a = move_toward(hint.modulate.a, 0.85 if hint_t > 0.0 else 0.0, dt * 1.6); dot.color.a = move_toward(dot.color.a, 0.38 * aiming, dt * 2.0)
-func count(dt: float) -> void:      # real time between two pictures, before the game shortens long ones
-	fps.visible = Settings.show_fps; times.append(dt)
-	if times.size() > 240: times.remove_at(0)
+	thumbs()
+	if menu.visible or sheet.visible: return
+	story_tick(dt)
+	fade = move_toward(fade, fade_to, dt * fade_rate)
+	black.color.a = fade * fade * (3.0 - 2.0 * fade)
+	dot.color.a = move_toward(dot.color.a, 0.0 if cinematic else 0.38 * aiming, dt * 2.0)
+
+func count(dt: float) -> void:
+	fps.visible = Settings.show_fps and not (menu.visible or settings.visible or cinematic or film.visible or tapper.visible)
+	if not fps.visible: return
+	times.append(dt)
+	if times.size() > 60: times.remove_at(0)
 	fps_in -= dt
 	if fps_in <= 0.0 and times.size() > 4:
-		fps_in = 0.5; var s := 0.0; for x in times: s += x
-		var t := times.duplicate(); t.sort(); var slow := t[maxi(int(t.size() * 0.99) - 1, 0)]; var r := Settings.drawn(get_window()); var w := get_window().size
-		fps.text = "%s FPS   (terendah %s)   %s   3D %d × %d, layar %d × %d\n%s   %s" % [num(times.size() / s), num(1.0 / maxf(slow, 0.0001)), Settings.mode_name(), r.x, r.y, w.x, w.y, RenderingServer.get_video_adapter_name(), "OpenGL" if Settings.lite() else "Vulkan"]
-		var id := get_viewport().get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(id, Settings.show_fps); var rd := RenderingServer      # where the time goes: the game itself, handing the picture over, what is in it
-		fps.text += "\nlogika %.1f ms   kirim %.1f ms   %d ribu segitiga   %d benda" % [Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, rd.viewport_get_measured_render_time_cpu(id), rd.get_rendering_info(rd.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, rd.get_rendering_info(rd.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
-func num(x: float) -> String: return str(roundi(x)) if x >= 10.0 else "%.1f" % x
+		fps_in = 0.5
+		var elapsed := 0.0
+		for duration in times: elapsed += duration
+		fps.text = "%d FPS" % roundi(times.size() / maxf(elapsed,0.001))

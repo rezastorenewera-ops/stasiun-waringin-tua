@@ -1,6 +1,10 @@
 # Stasiun Waringin Tua
 
-**[Unduh v0.7.0 · Tiga Ketukan](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.7.0)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL memuat ketiga bab dan dua akhir cerita. APK `-uji` bisa dipasang di samping 0.6.0 dan memakai simpanan sendiri. Ada jumpscare dan suara keras. Lihat [panduan Android](android/BACA_DULU.txt).
+**[Unduh v0.8.0 · Suara di Ujung Telepon](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.8.0)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL memuat ketiga bab dan dua akhir cerita. APK ini memperbarui 0.7.0 Uji dan memakai simpanan terpisah dari 0.6.0. Ada jumpscare dan suara keras. Lihat [panduan Android](android/BACA_DULU.txt).
+
+Tekan **M** atau ketuk ikon peta di sebelah tombol jeda. Di gamepad gunakan **Back**. Menu jeda menampilkan posisi, arah hadap, jalur tertutup dan tujuan saat ini. Ukuran dan latar dialog bisa diubah di **Pengaturan → Teks**.
+
+[Lihat tampilan telepon, menu jeda, dan peta](https://github.com/rezzrlnmyy/stasiun-waringin-tua/tree/unduhan#tampilan)
 
 > **Status:** the project is being turned into a horror game, in `game/` (see [The game](#the-game)). One source, three builds:
 > [`android/`](android), [`linux/`](linux) and [`windows/`](windows) each hold that platform's build script and player notes.
@@ -22,7 +26,7 @@ Then the battery fails. When the light comes back, he is not where he was.
 Third person horror, three chapters and an epilogue, with two endings. The whole story (in Indonesian) is in [`CERITA.md`](CERITA.md). The light picture (OpenGL, `game/lite/`, the one the APK uses)
 has all of it: the station, night train KA 63, the river Kali Lawang, and the station again at dawn. The film picture (Forward+) still has the platform and the waiting hall only.
 Both use the film's meshes, textures, cloth and walk. Open `game/` in Godot 4.8 and press Play. **WASD** and mouse to walk and look, **F** flashlight,
-**E** use, **R** shake the flashlight, **Shift** walk faster, **Esc** menu (picture quality, mouse, volume), **F3** frame counter; gamepads work too.
+**E** use, **R** shake the flashlight, **Shift** walk faster, **M** map, **Esc** menu (picture quality, mouse, volume), **F3** frame counter; gamepads work too.
 
 | | |
 |---|---|
@@ -51,6 +55,7 @@ Both use the film's meshes, textures, cloth and walk. Open `game/` in Godot 4.8 
     python3 blender/g11_ketuk.py                                       # window knocks and carriage door impact
     godot --headless --path game --rendering-method gl_compatibility res://lite/main.tscn -- ruang
     linux/buat.sh && windows/buat.sh                                  # both renderers, in <platform>/hasil
+    godot --headless --path game --rendering-method gl_compatibility res://lite/main.tscn -- telepon  # receiver, map and subtitle checks
     RINGAN=1 linux/buat.sh && RINGAN=1 windows/buat.sh                 # OpenGL story packages only
     UJI_APK=1 android/buat.sh                                         # separate Android installation. See android/BACA_DULU.txt for signing
 

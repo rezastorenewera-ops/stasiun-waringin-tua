@@ -8,22 +8,28 @@ var brisk := false                   # the thumb is well past the ring
 var drag := Vector2.ZERO             # how far the looking thumb has moved since it was last asked, in screen heights
 var fingers := {}                    # finger -> what it is doing: "walk", "look" or the name of a button
 var base := Vector2.ZERO; var knob := Vector2.ZERO; var margin := Vector2(24, 24)      # left, right: keep clear of the camera hole
-var shown := {"senter": true, "jeda": true, "kocok": false, "aksi": false}; var glow := {}; var label := ""; var charge := 1.0; var lit := false; var alpha := 0.0
+var cinematic := false:
+	set(value):
+		if cinematic == value: return
+		cinematic = value
+		calm()
+var shown := {"peta": true, "senter": true, "jeda": true, "kocok": false, "aksi": false}; var glow := {}; var label := ""; var charge := 1.0; var lit := false; var alpha := 0.0
 func _init() -> void: name = "Touch"; mouse_filter = MOUSE_FILTER_IGNORE; visible = false; set_anchors_preset(PRESET_FULL_RECT)
 func spot(n: String) -> Vector2:
 	var k: float = Settings.thumb; var r := size.x - margin.y
-	return {"senter": Vector2(r - 112 * k, size.y - 128 * k), "kocok": Vector2(r - 112 * k, size.y - 292 * k), "aksi": Vector2(r - 272 * k, size.y - 100 * k), "jeda": Vector2(r - 46, 50)}[n]
-func radius(n: String) -> float: return {"senter": 60.0, "kocok": 50.0, "aksi": 54.0, "jeda": 27.0}[n] * (Settings.thumb if n != "jeda" else 1.0)
+	return {"senter": Vector2(r - 112 * k, size.y - 128 * k), "kocok": Vector2(r - 112 * k, size.y - 292 * k), "aksi": Vector2(r - 272 * k, size.y - 100 * k), "peta": Vector2(r-148,50), "jeda": Vector2(r - 46, 50)}[n]
+func radius(n: String) -> float: return {"senter": 60.0, "kocok": 50.0, "aksi": 54.0, "peta": 27.0, "jeda": 27.0}[n] * (Settings.thumb if n not in ["jeda","peta"] else 1.0)
 func home() -> Vector2: return Vector2(margin.x + 168, size.y - 168)
 func calm() -> void: fingers.clear(); walk = Vector2.ZERO; brisk = false; drag = Vector2.ZERO; queue_redraw()
 func button_at(p: Vector2) -> String:
-	for n in shown: if shown[n] and p.distance_to(spot(n)) < maxf(radius(n) * 1.18, 48.0): return n
+	for n in shown: if (not cinematic or n == "jeda") and shown[n] and p.distance_to(spot(n)) < maxf(radius(n) * 1.18, 48.0): return n
 	return ""
 func _input(e: InputEvent) -> void:
 	if not is_visible_in_tree() or not (e is InputEventScreenTouch or e is InputEventScreenDrag): return
 	var inv := get_global_transform_with_canvas().affine_inverse(); var p := inv * (e.position as Vector2)
 	if e is InputEventScreenTouch and e.pressed and not e.canceled:
 		var n := button_at(p)
+		if cinematic and n != "jeda": return
 		if n != "": fingers[e.index] = n; glow[n] = 1.0; pressed.emit(n)
 		elif p.x < size.x * 0.44:
 			if not "walk" in fingers.values(): fingers[e.index] = "walk"; base = Vector2(clampf(p.x, margin.x + RING * 0.7, size.x), clampf(p.y, RING * 0.7, size.y - RING * 0.7)); push(p)
@@ -55,9 +61,9 @@ func offer(what: String) -> void:      # what the context button would do now, "
 func ring(c: Vector2, r: float, fill: Color, line: Color, w := 2.0) -> void: draw_circle(c, r, fill, true, -1.0, true); draw_arc(c, r, 0.0, TAU, 56, line, w, true)
 func _draw() -> void:
 	var a := alpha; var on := "walk" in fingers.values(); var c := base if on else home(); var k := (knob - base) if on else Vector2.ZERO; k = k.limit_length(RING)
-	ring(c, RING, Color(1, 1, 1, (0.05 if on else 0.025) * a), Color(AMBER, 0.5 * a) if brisk else Color(1, 1, 1, (0.26 if on else 0.13) * a)); ring(c + k, 36.0, Color(1, 1, 1, (0.26 if on else 0.10) * a), Color(1, 1, 1, (0.45 if on else 0.18) * a))
+	if not cinematic: ring(c, RING, Color(1, 1, 1, (0.05 if on else 0.025) * a), Color(AMBER, 0.5 * a) if brisk else Color(1, 1, 1, (0.26 if on else 0.13) * a)); ring(c + k, 36.0, Color(1, 1, 1, (0.26 if on else 0.10) * a), Color(1, 1, 1, (0.45 if on else 0.18) * a))
 	for n in shown:
-		if not shown[n]: continue
+		if not shown[n] or (cinematic and n != "jeda"): continue
 		var p := spot(n); var r := radius(n); var g: float = glow.get(n, 0.0); ring(p, r, Color(0.02, 0.03, 0.04, 0.34 * a).lerp(Color(AMBER, 0.38), g), Color(1, 1, 1, 0.30 * a).lerp(Color(AMBER, 0.9), g)); var ink := Color(0.93, 0.94, 0.94, 0.85 * a)
 		match n:
 			"senter":
@@ -65,9 +71,15 @@ func _draw() -> void:
 				if lit: ink = Color(AMBER, 0.95 * a)
 				flashlight(p, r * 0.52, ink)
 			"kocok": shaken(p, r * 0.50, ink)
+			"peta":
+				var path := PackedVector2Array()
+				for v in [Vector2(-13,-9),Vector2(-4,-13),Vector2(5,-9),Vector2(13,-13),Vector2(13,9),Vector2(5,13),Vector2(-4,9),Vector2(-13,13),Vector2(-13,-9)]: path.append(p+v)
+				draw_polyline(path,ink,2.4,true)
+				draw_line(path[1],path[6],ink,2.0,true)
+				draw_line(path[2],path[5],ink,2.0,true)
 			"jeda": for s in [-1, 1]: draw_rect(Rect2(p.x + s * 6.5 - 2.8, p.y - 9, 5.6, 18), ink)
 			"aksi": hand(p, r * 0.46, ink)
-	if shown.aksi and label != "":
+	if not cinematic and shown.aksi and label != "":
 		var f := get_theme_default_font(); var p := spot("aksi"); var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x; var at := Vector2(clampf(p.x - w * 0.5, 10.0, size.x - margin.y - w), p.y - radius("aksi") - 14.0)
 		draw_string_outline(f, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0, 0, 0, 0.7 * a)); draw_string(f, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.95, 0.95, 0.94, 0.95 * a))
 func flashlight(p: Vector2, s: float, c: Color) -> void:
