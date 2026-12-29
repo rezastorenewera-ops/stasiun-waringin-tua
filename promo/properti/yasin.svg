@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="2100" viewBox="0 0 1440 2100">
+<defs>
+<g id="leaf" fill="#124035"><path d="M0 0Q-106 -116 0 -194Q106 -116 0 0M0 -30Q-65 -128 0 -172Q65 -128 0 -30" fill-rule="evenodd"/>
+<path d="M0 -53 Q-37 -130 0 -143 Q37 -130 0 -53"/><circle cy="-211" r="10"/></g>
+<g id="petal"><use xlink:href="#leaf"/><use xlink:href="#leaf" transform="rotate(45)"/><use xlink:href="#leaf" transform="rotate(90)"/><use xlink:href="#leaf" transform="rotate(135)"/></g>
+<g id="rosette"><use xlink:href="#petal"/><use xlink:href="#petal" transform="scale(-1)"/><circle r="32" fill="#154e40"/><circle r="19" fill="#d1cfac"/></g>
+<pattern id="p" width="104" height="104" patternUnits="userSpaceOnUse"><use xlink:href="#rosette" transform="translate(52 52) scale(.205)"/><path d="M0 0L52 52L104 0M0 104 L52 52L104 104" stroke="#124035" fill="none" stroke-width="4"/></pattern>
+<path id="frame" d="M142 1000V596Q253 596 253 480 Q414 410 460 365 Q573 349 722 221 Q874 358 987 365 Q1022 422 1190 480 Q1190 596 1302 596 V1002 H142Z"/>
+<g id="branch" fill="none" stroke="#124035" stroke-width="6"><path d="M0 0Q-103 6 -176 -33 Q-310 -100 -429 -11Q-485 44 -514 -46 M-38 -13Q-192 -110 -289 -64 M-71 4Q-226 38 -332 4 Q-385 -10 -430 16"/>
+<path d="M-385 -46 q-52 -74 -93 -25 q-49 43 -13 66 q44 19 41 -28 q-11 -26 -42 -2 M-230 -12q-65 32 -122 -17q72 -26 122 17Z"/></g>
+</defs>
+<rect width="1440" height="2100" fill="#bfc4a3"/>
+<rect x="34" y="35" width="1374" height="2030" fill="url(#p)"/>
+<g stroke="#124035" fill="none"><rect x="35" y="35" width="1370" height="2030" stroke-width="12"/><rect x="56" y="56" width="1328" height="1988" stroke-width="5"/><rect x="102" y="102" width="1236" height="1896" stroke-width="7" fill="#c7c6a3"/><rect x="120" y="120" width="1200" height="1858" stroke-width="5" fill="url(#p)" opacity=".24"/></g>
+<g fill="#e5dec1" stroke="#1b473c" stroke-width="7"><use xlink:href="#frame"/><use xlink:href="#frame" transform="translate(0 1997) scale(1 -1)"/><rect x="146" y="932" width="1152" height="140" stroke="none"/></g>
+<use xlink:href="#rosette" transform="translate(720 451) scale(.55)"/>
+<g fill="#103c31" text-anchor="middle" font-family="Nimbus Roman,serif">
+<text x="720" y="718" font-size="118" font-weight="bold" letter-spacing="6">Yasin dan Tahlil</text>
+<use xlink:href="#branch" transform="translate(669 828) scale(.88)"/><use xlink:href="#branch" transform="translate(771 828) scale(-.88 .88)"/><use xlink:href="#rosette" transform="translate(720 820) scale(.21)"/>
+<text x="720" y="1010" font-size="88" font-style="italic">Mengenang 7 hari wafatnya</text>
+<text x="719" y="1202" font-size="163" font-weight="bold">Mbah Karsa</text>
+<path stroke="#124035" d="M403 1270H1037M505 1282H935" stroke-width="4"/>
+<text x="720" y="1455" font-size="68" font-style="italic">Dari keluarga yang ditinggalkan</text>
+</g></svg>

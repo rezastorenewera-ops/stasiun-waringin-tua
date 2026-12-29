@@ -2,7 +2,7 @@
 
 **[Unduh v0.9.3 · Cahaya Peron](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.3)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL ini memuat sepuluh bab, tiga akhir keluarga dan satu akhir lebih awal. Ada jumpscare dan suara keras.
 
-[Tonton prolog vertikal](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Waringin-Tua.mp4) · [Cara merekam adegan](promo/README.md)
+[Tonton prolog Tiga Ketukan](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Tiga-Ketukan.mp4) · [Cara merekam adegan](promo/README.md)
 
 Di balik karcis KA 63, kakekmu meninggalkan peringatan. Malam ini kamu akan tahu kenapa.
 
@@ -100,9 +100,9 @@ the left mouse button), **Esc** quit.
   12-second version of the shot began.
 - `shaders/` holds wet floors with planar reflections, wet cloth with the simulated folds, rain, drips, splashes, mist and the grade.
 
-## How the clip was made
+## How the original gameplay clip was made
 
-Every frame comes from the Godot project itself, not from Blender or a video generator. The machine it was made on has no
+Every frame of the original gameplay clip comes from the Godot project itself. The machine it was made on has no
 graphics card, so the engine ran on the processor and wrote the frames to disk, slower than real time. Each delivered
 frame is the average of six engine frames spread over half a frame of time, which gives true motion blur and clean
 edges. Playing the project live shows single engine frames, so edges and rain look a little crisper and noisier than in the clip.
