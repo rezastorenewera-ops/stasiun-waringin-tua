@@ -1,15 +1,24 @@
 # Stasiun Waringin Tua
 
-## Unduhan 0.9.3 · Build 14
+## Unduhan 0.9.4 · Build 15
 
-- **[Android 7+ · arm64 · APK Uji](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua-0.9.3-uji.apk)** · 151.2 MB
-- **[Windows · x86-64 · ZIP](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.3_Windows.zip)** · 146.4 MB
-- **[Linux · x86-64 · tar.gz](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.3_Linux.tar.gz)** · 137.9 MB
+- [Android 7+ · arm64 · APK Uji](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua-0.9.4-uji.apk) · 151.2 MB
+- [Windows 10/11 · x86-64 · ZIP](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.4_Windows.zip) · 146.4 MB
+- [Linux · x86-64 · tar.gz](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.4_Linux.tar.gz) · 137.9 MB
 - **[Ambang Interactive · Tiga Ketukan · MP4](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Ambang-Interactive.mp4)** · 1080 × 1920 · 28 detik · [Sampul PNG](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Sampul-Ambang-Interactive.png) · Ada jumpscare dan suara mendadak.
 - [Tiga Ketukan · Versi sebelumnya · MP4](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Tiga-Ketukan.mp4) · 59.0 MB
 - [SHA-256 untuk paket game, video dan sampul](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/SHA256SUMS)
 
-Baca [petunjuk pemasangan dan catatan rilis](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.3). Android Uji bisa dipasang di atas 0.9.2 Uji. Simpan aplikasi lama sampai pembaruan selesai.
+Baca [petunjuk pemasangan dan catatan rilis](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.4). Android Uji bisa dipasang di atas 0.9.3 Uji. Simpan aplikasi lama sampai pembaruan selesai. Di PC, ekstrak seluruh arsip agar berkas .pck tetap bersama program.
+
+## Langkah di Belakang
+
+Saat kamu mundur mendadak, kaki menahan laju sebelum berganti arah. Kamera mengikuti gerak di sepanjang dinding. Sisa geseran layar dibatalkan saat jeda dan saat adegan mengambil alih kamera.
+
+- Karakter mendekati meja sebelum tangannya mengarah ke gagang telepon. Kamera kembali ke posisi bahu yang baru setelah adegan.
+- Pintu tertutup meredam langkah pengejar. Langkah kiri dan kanan mengikuti arah badan dan memakai rekaman berbeda secara bergantian.
+- Mulai Bab 4, pengejar mengingat lokasi umpan. Suara yang berulang di tempat yang sama makin sulit mengecohnya.
+- Mode otomatis Android lebih cepat merespons FPS rendah yang berkepanjangan. Satu jeda muat tidak langsung mengurangi ketajaman.
 
 ## Cahaya Peron
 
