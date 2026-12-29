@@ -1,14 +1,21 @@
 # Stasiun Waringin Tua
 
-## Unduhan 0.9.1 · Build 12
+## Unduhan 0.9.2 · Build 13
 
-- **[Android 7+ · arm64 · APK Uji](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua-0.9.1-uji.apk)** · 151.2 MB
-- **[Windows · x86-64 · ZIP](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.1_Windows.zip)** · 140.7 MB
-- **[Linux · x86-64 · tar.gz](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.1_Linux.tar.gz)** · 133.5 MB
+- **[Android 7+ · arm64 · APK Uji](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua-0.9.2-uji.apk)** · 151.2 MB
+- **[Windows · x86-64 · ZIP](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.2_Windows.zip)** · 146.4 MB
+- **[Linux · x86-64 · tar.gz](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.2_Linux.tar.gz)** · 137.9 MB
 - [Video prolog vertikal · MP4](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Waringin-Tua.mp4) · 53.7 MB
 - [SHA-256 untuk ketiga paket dan video](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/SHA256SUMS)
 
-Baca [petunjuk pemasangan dan catatan rilis](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.1). Android Uji bisa dipasang di atas 0.9.0 Uji. Simpan aplikasi lama sampai pembaruan selesai.
+Baca [petunjuk pemasangan dan catatan rilis](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.2). Android Uji bisa dipasang di atas 0.9.1 Uji. Simpan aplikasi lama sampai pembaruan selesai.
+
+## Benang Merah
+
+Tujuh surat keluarga Ratih membuka sisi lain kisah Mbah Karsa. Teks dalam kurung menandai pikiran tokoh. Posisi dan ukuran dialog bisa diubah di **Pengaturan → Teks**.
+
+![Pikiran di peron](tampilan-0.9.2/pikiran.jpg)
+![Penelepon di kantor stasiun](tampilan-0.9.2/telepon.jpg)
 
 ## Hujan di Peron
 
@@ -39,6 +46,7 @@ Menu utama memadukan hujan dan musik orisinal **Peron Malam**. Pengaturan suara 
 
 ## Arsip
 
+- [0.9.1 · Hujan di Peron](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.1) · [SHA-256](SHA256SUMS-0.9.1)
 - [0.9.0 · Karcis Karsa](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.0) · [SHA-256](SHA256SUMS-0.9.0)
 - [0.8.1 · Menu dan peta](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.8.1) · [SHA-256](SHA256SUMS-0.8.1)
 - [0.8.0 · Suara di Ujung Telepon](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.8.0) · [SHA-256](SHA256SUMS-0.8.0)
