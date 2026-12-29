@@ -1,0 +1,16 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="840" height="440" viewBox="0 0 840 440" fill="#f9ebd0">
+ <title>Ambang Interactive</title>
+ <!-- An ajar door, its threshold and the long shadow of an A. -->
+ <path d="M345 19H495V212H478V36H362V212H345Z"/>
+ <path d="M373 46H460V212H373L316 242H427L460 212V46L407 63V199L373 212Z" fill-rule="evenodd"/>
+ <path d="M466 212H475L507 242H487Z"/>
+ <g transform="translate(40 282)" fill-rule="evenodd">
+  <path id="a" d="M0 78L35 0H49L84 78H69L61 59H23L15 78ZM28 47H56L42 14Z"/>
+  <path d="M138 78V0H152L181 42L210 0H224V78H210V22L182 62H180L152 22V78Z"/>
+  <path d="M291 78V0H328Q353 0 353 20Q353 32 342 37Q357 41 357 56Q357 78 329 78ZM305 12V32H326Q339 32 339 22Q339 12 326 12ZM305 44V66H328Q343 66 343 55Q343 44 328 44Z"/>
+  <use xlink:href="#a" x="411"/>
+  <path d="M550 78V0H563L607 54V0H621V78H609L564 22V78Z"/>
+  <path d="M758 9Q745 -2 727 -2A41 41 0 1 0 727 80Q746 80 760 68V35H726V47H747V62Q740 67 727 67A28 28 0 1 1 727 11Q740 11 750 19Z" transform="translate(-19 0) scale(1.025 1)"/>
+ </g>
+ <text font-family="DejaVu Sans" font-size="31" letter-spacing="22" x="431" y="430" text-anchor="middle">INTERACTIVE</text>
+</svg>

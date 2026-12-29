@@ -1,5 +1,24 @@
 # Prolog Waringin Tua
 
+## Ambang Interactive · Tiga Ketukan
+
+[Film vertikal](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Ambang-Interactive.mp4) · [Poster](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Sampul-Ambang-Interactive.png) · [Logo studio](ambang.svg)
+
+Ada jumpscare dan suara mendadak. Film dibuka dengan logo yang padam saat ketukan ketiga. Ambang pintu pada logo beralih ke ruang tunggu yang kosong. Dua ketukan berikutnya terdengar dari gagang telepon.
+
+Empat sudut kamera baru direkam di Godot pada 810 × 1440. Untuk adegan mimpi buruk, `malam.gdshader` menggerakkan rahang dan mengubah tampilan wajah kepala stasiun hanya pada salinan untuk syuting. Poster merupakan ilustrasi promosi yang dibuat dengan bantuan AI. Film memakai adegan 3D, properti cetak, musik *Peron Malam* dan efek suara dari game.
+
+### Merender versi studio
+
+Jalankan langkah render **Tiga Ketukan** di bawah dulu untuk memperoleh gambar stasiun dan meja. Dalam terminal yang sama jalankan perintah berikut. Pastikan juga font DejaVu Sans terpasang.
+
+```bash
+bash promo/ambang.sh "$work"
+echo "$work/Prolog-Ambang-Interactive.mp4"
+```
+
+Untuk mengulang penyuntingan dengan hasil syuting yang sama, jalankan `bash promo/ambang.sh "$work" mix`. Untuk mengulang audio saja, pertahankan MP4 tanpa suara dan jalankan `python3 promo/ambang.py "$work/master" "$work/Prolog-Ambang-Interactive.mp4" sound`.
+
 ## Tiga Ketukan
 
 Film vertikal baru untuk TikTok. Dua kali cepat, sekali pelan. Mbah Karsa dulu mengetuk seperti itu saat pulang kerja. Tujuh hari sesudah pemakaman, cucunya mendengar bunyi yang sama di stasiun.

@@ -2,7 +2,7 @@
 
 **[Unduh v0.9.3 · Cahaya Peron](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.3)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL ini memuat sepuluh bab, tiga akhir keluarga dan satu akhir lebih awal. Ada jumpscare dan suara keras.
 
-[Tonton prolog Tiga Ketukan](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Tiga-Ketukan.mp4) · [Cara merekam adegan](promo/README.md)
+[Tiga Ketukan · Prolog Ambang Interactive](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Ambang-Interactive.mp4) · [Poster](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Sampul-Ambang-Interactive.png) · [Cara merekam adegan](promo/README.md)
 
 Di balik karcis KA 63, kakekmu meninggalkan peringatan. Malam ini kamu akan tahu kenapa.
 
