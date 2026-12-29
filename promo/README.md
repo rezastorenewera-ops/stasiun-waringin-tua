@@ -2,11 +2,22 @@
 
 ## Ambang Interactive · Tiga Ketukan
 
-[Film vertikal](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Ambang-Interactive.mp4) · [Poster](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Sampul-Ambang-Interactive.png) · [Logo studio](ambang.svg)
+[Film vertikal](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Ambang-Interactive.mp4) · [Sampul](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Sampul-Ambang-Interactive.png) · [Logo studio](ambang.svg)
 
 Ada jumpscare dan suara mendadak. Film dibuka dengan logo yang padam saat ketukan ketiga. Ambang pintu pada logo beralih ke ruang tunggu yang kosong. Dua ketukan berikutnya terdengar dari gagang telepon.
 
-Empat sudut kamera baru direkam di Godot pada 810 × 1440. Untuk adegan mimpi buruk, `malam.gdshader` menggerakkan rahang dan mengubah tampilan wajah kepala stasiun hanya pada salinan untuk syuting. Poster merupakan ilustrasi promosi yang dibuat dengan bantuan AI. Film memakai adegan 3D, properti cetak, musik *Peron Malam* dan efek suara dari game.
+Empat sudut kamera baru direkam di Godot pada 810 × 1440. Untuk adegan mimpi buruk, `malam.gdshader` menggerakkan rahang dan mengubah tampilan wajah kepala stasiun hanya pada salinan untuk syuting. Film memakai adegan 3D, properti cetak, musik *Peron Malam* dan efek suara dari game.
+
+### Sampul dari Godot
+
+Kamera berada di antara rel, menghadap kepala stasiun dan sinyal merah. Gerbong, karakter, kabut dan hujan berasal dari adegan stasiun. Godot menggambar judul dengan Spectral dan Inter di lapisan terpisah. Pengaturan kamera dan lapisan judul hanya berlaku saat merekam sampul.
+
+Untuk mendapatkan PNG 1080 × 1920, gunakan salinan game yang sudah diimpor sesuai langkah di bagian **Tiga Ketukan**. Cukup jalankan perintah berikut sesudah tahap impor, tanpa perlu merender film.
+
+```bash
+bash promo/sampul.sh "$work"
+echo "$work/sampul/Sampul-Ambang-Interactive.png"
+```
 
 ### Merender versi studio
 
