@@ -62,7 +62,13 @@ func run() -> void:
 	settings.touch = true
 	settings.smooth = 1
 	settings.set_value("steady", true)
-	for i in 67: settings.watch(1.0 / 14.0, get_window())
+	settings.watch(0.75,get_window())
+	for i in 12: settings.watch(1.0/60.0,get_window())
+	check(settings.ease == 1.0,"satu jeda muat tidak menurunkan ketajaman")
+	settings.reset_scale()
+	for i in 13: settings.watch(1.0/14.0,get_window())
+	check(is_equal_approx(settings.ease,0.76),"beban 14 FPS direspons sebelum detik pertama")
+	for i in 54: settings.watch(1.0/14.0,get_window())
 	check(settings.ease < 0.8, "resolusi turun dua tahap pada 14 FPS")
 	check(get_window().msaa_3d == Viewport.MSAA_DISABLED and settings.smooth == 1, "MSAA ditangguhkan tanpa menimpa pilihan")
 	for i in 280: settings.watch(1.0/14.0,get_window())
@@ -85,6 +91,6 @@ func run() -> void:
 	s.darken(false)
 	check(s.house_colour("hall", 1.0).b > s.house_colour("hall", 1.0).r and s.house_colour("kantor", 1.0).r > s.house_colour("kantor", 1.0).b, "lampu ruang tunggu dingin dan lampu kantor hangat")
 	settings.set_value("steady", false)
-	for i in 67: settings.watch(1.0 / 14.0, get_window())
+	for i in 67: settings.watch(1.0/14.0,get_window())
 	check(settings.ease == 1.0, "resolusi tetap saat pengaturan otomatis mati")
 	await preload("res://tests/selesai.gd").finish(game, bad)

@@ -87,14 +87,43 @@ func setup(p: Node3D, s: Node3D, m: Node3D) -> void:
 		var st := load("res://audio/%s.wav" % n) as AudioStreamWAV; st.loop_mode = AudioStreamWAV.LOOP_FORWARD; st.loop_end = int(st.get_length() * st.mix_rate + 0.5); var a := AudioStreamPlayer.new(); a.stream = st; a.bus = "Suasana"; a.volume_db = -80.0; add_child(a); a.play(); loops[n] = a
 	for i in 0 if s.has_method("inside") else 3:
 		var st := stream("hum"); st.loop_mode = AudioStreamWAV.LOOP_FORWARD; st.loop_end = int(st.get_length() * st.mix_rate + 0.5); var a := AudioStreamPlayer3D.new(); a.stream = st; a.bus = "Suasana"; a.unit_size = 1.4; a.max_distance = 14.0; a.volume_db = -20.0; add_child(a); a.global_position = [Vector3(0.55, 2.84, 3.55), Vector3(0.55, 2.88, 10.5), Vector3(0.55, 3.6, -1.63)][i]; a.pitch_scale = [1.0, 1.004, 0.997][i]; a.play(); hum.append(a)
-	p.stepped.connect(func(f: int, k: float) -> void: if s.has_method("on_sheet") and s.on_sheet(p.global_position, 0.05) > 0.0: at("step_seng_%d" % rng.randi_range(0, 4), p.global_position + Vector3(0, 0.05, 0), linear_to_db(clampf(k, 0.2, 1.2)) - 8.0, rng.randf_range(0.93, 1.07), 3.2))
-	p.stepped.connect(func(f: int, k: float) -> void: at("step_%s_%d" % [under(p.global_position), rng.randi_range(0, 7 if under(p.global_position) in ["dry", "wet"] else 5)], p.global_position + Vector3((f * 2 - 1) * 0.1, 0.05, 0), linear_to_db(clampf(k, 0.15, 1.3)) - 9.0, rng.randf_range(0.95, 1.05), 3.0))
+	p.stepped.connect(footstep)
 	p.switched.connect(func(on: bool) -> void: at("switch_on" if on else "switch_off", p.beam_from(), -9.0, 1.0, 2.0))
 	p.flickered.connect(func(k: float) -> void: at("contact_%d" % rng.randi_range(0, 2), p.beam_from(), -13.0 + linear_to_db(clampf(k, 0.3, 1.0)), 1.0, 2.0))
 	s.lamp_dipped.connect(func(_w: String, k: float) -> void:
 		if s.time > crackle_at: crackle_at = s.time + 0.05; at("crackle_%d" % rng.randi_range(0, 3), (Vector3(0.55, 3.5, -1.63) if _w == "door" or not s.has_method("lit") else s.bulb_near(_w, p.global_position)), -7.0 + linear_to_db(clampf(k, 0.2, 1.0)), rng.randf_range(0.9, 1.1), 3.0))
 	m.noticed.connect(func() -> void: at("creak_0", m.global_position + Vector3.UP, -5.0, 1.0, 5.0)); m.gone.connect(func() -> void: at("his_step_0", m.global_position, 2.0, 1.0, 5.0))
-	if m.has_signal("stepped"): m.stepped.connect(func(w: Vector3) -> void: at(("dia_basah_%d" if m.get("deaf") != null else "his_step_%d") % rng.randi_range(0, 2), w + Vector3.UP * 0.05, 3.0, rng.randf_range(0.92, 1.04), 4.5); if rng.randf() < 0.22 and m.get("deaf") == null: at("dia_kunci_%d" % rng.randi_range(0, 2), w + Vector3.UP, -7.0, rng.randf_range(0.94, 1.06), 4.0))
+	if m.has_signal("stepped"): m.stepped.connect(pursuer_step)
+
+# Avoid repeating the identical recording on consecutive landings.
+var last_step := {}
+func variation(group: String, count: int) -> String:
+	var previous: int = last_step.get(group,-1)
+	var index := rng.randi_range(0,count-2 if previous >= 0 else count-1)
+	if previous >= 0 and index >= previous: index += 1
+	last_step[group] = index
+	return "%s_%d" % [group,index]
+
+func footstep(foot: int, strength: float) -> void:
+	var pos: Vector3 = player.global_position + player.global_basis * Vector3((foot*2-1)*0.105,0.05,0)
+	var floor_type := under(pos)
+	var metal: bool = station.has_method("on_sheet") and station.on_sheet(pos,0.05) > 0.0
+	var gain := linear_to_db(clampf(strength,0.15,1.3))
+	if metal:
+		at(variation("step_seng",5),pos,gain-8.0,rng.randf_range(0.93,1.07),3.2)
+	var count := 8 if floor_type in ["dry","wet"] else 6
+	at(variation("step_"+floor_type,count),pos,gain-(15.0 if metal else 9.0),rng.randf_range(0.95,1.05),3.0)
+
+func pursuer_step(pos: Vector3) -> void:
+	# One line test per step, never per frame. Keep the direction audible
+	# behind a shut door, but reserve the sharp key rattle for open paths.
+	var clear_path: bool = master.open_line(pos + Vector3.UP,player.global_position + Vector3.UP)
+	var wet := master.get("deaf") != null
+	var step := variation("dia_basah" if wet else "his_step",3)
+	at(step,pos + Vector3.UP*0.05,3.0 if clear_path else -5.0,rng.randf_range(0.92,1.04),4.5)
+	if clear_path and not wet and rng.randf() < 0.22:
+		at(variation("dia_kunci",3),pos+Vector3.UP,-7.0,rng.randf_range(0.94,1.06),4.0)
+
 func inside(q: Vector3) -> float: return station.inside(q) if station.has_method("inside") else maxf(smoothstep(-1.6, -3.4, q.z) * smoothstep(-2.3, -1.6, q.x), maxf(smoothstep(3.3, 3.9, q.x) * float(q.z < 13.0), 0.85 * smoothstep(-6.3, -6.8, q.x) * float(q.x > -9.3 and q.z < -1.1 and q.z > -18.8)))
 func under(q: Vector3) -> String: return station.under(q) if station.has_method("under") else "batu" if q.x < -2.45 and q.y < -0.4 else "kayu" if q.x < -5.7 else "dry" if inside(q) > 0.6 else "wet"
 # ---- sounds that go on, each in its place

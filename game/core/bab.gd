@@ -213,13 +213,16 @@ func lift_phone() -> void:
 func lower_phone() -> void:
 	player.raising = false
 
-func phone_shot() -> void:
-	# Start above the desk, travel up with the hand, then follow it back.
-	# Keep the lens on the same side of the actor throughout the call.
-	var travel := smoothstep(0.0,0.56,clock - phone_start)
+func approach_phone(dt: float) -> void:
+	# Move before foot planting and arm IK. Moving the root after the pose
+	# would also move the gripping hand relative to the stationary cradle.
+	var travel := smoothstep(0.0,0.56,clock + dt - phone_start)
 	if travel > phone_travel:
 		player.slide(phone_step * (travel - phone_travel))
 		phone_travel = travel
+
+func phone_shot() -> void:
+	# Keep the lens on the same side of the actor throughout the call.
 	var low := 1.0 - smoothstep(0.05,0.98,player.lift)
 	var basis := Basis(Vector3.UP, player.yaw)
 	var pivot: Vector3 = player.bone_at("head") + basis * Vector3(-0.11,-0.04,0.0)
@@ -292,6 +295,8 @@ func battery(i: int) -> void: var n := "baterai_%d" % i; work(station.prop(n).po
 func fall() -> void:
 	if falling >= 0.0 or not live or film >= 0.0: return
 	if player.at_phone: cam.post = []
+	player.flinch()
+	sound.hush(0.95)
 	player.release_phone(); falling = 0.0; due.clear(); locked = true; player.control = false; hold = ""; player.reach(Vector3.ZERO, false); hud.offer(""); player.sit = 0.0; player.fail([[0.0, 1.0], [0.05, 0.1], [0.10, 0.7], [0.14, 0.0], [6.0, 0.0]]); sound.flat("dia_tangkap", 0.0); Settings.hum(420, 0.9)
 	var b := Basis(Vector3.UP, player.yaw); master.visible = true; master.global_position = player.global_position + b * Vector3(-0.34, 0.0, 0.52); master.face(player.global_position + b * Vector3(0, 0, -3.0)); f.jatuh = int(f.get("jatuh", 0)) + 1
 func grip(dt: float) -> void:

@@ -20,7 +20,7 @@ func run() -> void:
 	var p = game.player; p.stepped.connect(func(_f: int, _k: float) -> void: strikes += 1); game.begin()
 	if OS.get_cmdline_user_args().has("menu"): await menu(); await preload("res://tests/selesai.gd").finish(game, bad); return
 	if OS.get_cmdline_user_args().has("sentuh"): await thumbs(p); await preload("res://tests/selesai.gd").finish(game, bad); return
-	if OS.get_cmdline_user_args().has("kamera"): cameras(p); await preload("res://tests/selesai.gd").finish(game, bad); return
+	if OS.get_cmdline_user_args().has("kamera"): await cameras(p); await preload("res://tests/selesai.gd").finish(game, bad); return
 	for i in 4:
 		var m := 9.0
 		for f in 60: m = minf(m, foot_height(i, f / 60.0))
@@ -47,6 +47,7 @@ func foot_height(i: int, ph: float) -> float: var p = game.player; var a: float 
 
 # through the doorway and along the walls: the picture must never jump
 func cameras(p) -> void:
+	RenderingServer.render_loop_enabled = false
 	# Look all the way up at spawn, spin near a jamb and walk clear again.
 	var rig = game.cam
 	var here: Vector3 = p.global_position
@@ -85,6 +86,8 @@ func cameras(p) -> void:
 			for back in [false, true]:
 				p.global_position = Vector3(x, 0, -7.0 if back else 2.0); p.yaw = PI if back else 0.0; game.cam.snap(p.global_position, p.yaw); game.cam.aim_w = 1.0 if torch else 0.0; go(0.5, Vector2.ZERO); var was: Vector3 = game.cam.global_position; var mine: Vector3 = p.global_position
 				for i in 480:
+					# Let the engine flush audio and queued transforms during this long sweep.
+					if i % 120 == 0: await get_tree().physics_frame
 					game.look = Vector2(sin(i * 0.013 + x * 9.0) * 0.004, 0.0); p.wish = Vector2(clampf(((x if absf(p.global_position.z + 2.3) < 1.5 else 0.6) - p.global_position.x) * 2.0 * (-1.0 if back else 1.0), -0.4, 0.4), 1); step(); frames += 1
 					var c: Vector3 = game.cam.global_position; var jump: float = ((c - was) - (p.global_position - mine)).length(); was = c; mine = p.global_position
 					if jump > worst: worst = jump; where = p.global_position

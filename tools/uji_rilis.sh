@@ -11,11 +11,15 @@ run_scene() {
     shift 3
     local dir="$reports/$name"
     mkdir -p "$dir"
+    local pacing=()
+    # Playback bots advance their own simulation clock. Avoid catching up
+    # hundreds of seconds of physics on the first frame after a long sweep.
+    if [[ $name == kamera || $name == gerak || $bot == tamat* ]]; then pacing=(--fixed-fps 60); fi
     local touch=0
     if [[ $name == sentuh ]]; then touch=1; fi
     echo "Menguji $name"
     if ! XDG_DATA_HOME="$dir" SENTUH="$touch" timeout "${LIMIT:-650}" godot --headless \
-        --path "$project" --rendering-method gl_compatibility "res://lite/$scene.tscn" \
+        "${pacing[@]}" --path "$project" --rendering-method gl_compatibility "res://lite/$scene.tscn" \
         -- "$bot" "$@" >"$dir/log" 2>&1 ||
         ! grep -q 'SELESAI, gagal: 0' "$dir/log" ||
         grep -Eq 'GAGAL|ERROR:|leaked at exit' "$dir/log"; then
@@ -27,6 +31,7 @@ run_scene() {
 godot --headless --path "$project" -s res://tests/cek.gd
 run_scene main rilis simpan
 run_scene main telepon telepon
+run_scene main langkah langkah
 run_scene main ruang ruang
 run_scene main walkbot gerak
 for mode in menu sentuh kamera; do run_scene main walkbot "$mode" "$mode"; done

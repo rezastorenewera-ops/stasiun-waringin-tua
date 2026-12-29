@@ -163,11 +163,24 @@ func tick(dt: float) -> void:
 	var want := 0.0; var face := yaw
 	var off := angle_difference(yaw, cam_yaw); var late := smoothstep(0.85, 1.35, absf(off)); var hurry := 0.0
 	if going:
-		var go_yaw := cam_yaw + atan2(-push.x, push.y); if walk < 0.06: path = go_yaw
-		var bend := angle_difference(path, go_yaw); path = wrapf(path + clampf(bend * (1.0 - exp(-dt * 10.0)), -dt * 6.5, dt * 6.5), -PI, PI)
+		var go_yaw := cam_yaw + atan2(-push.x, push.y)
+		if walk < 0.06: path = go_yaw
+		var bend := angle_difference(path, go_yaw)
+		# Reversing the stick is a weight transfer, not a semicircle.
+		# Brake on the old line until the stride has almost settled.
+		var reversing := absf(bend) > deg_to_rad(148.0)
+		if reversing and walk < 0.17:
+			path = go_yaw
+			bend = 0.0
+			reversing = false
+		if not reversing:
+			path = wrapf(path + clampf(bend * (1.0 - exp(-dt * 10.0)), -dt * 6.5, dt * 6.5), -PI, PI)
 		# chest and light stay with the camera, which stays behind him; the hips turn towards the path, or walk it backwards
 		var d := angle_difference(cam_yaw, path); backwards = absf(d) > deg_to_rad(80.0 if backwards else 100.0); var leg := angle_difference(0.0, d + PI) if backwards else d; face = cam_yaw + clampf(leg, -0.95, 0.95)
-		want = clampf(cos(angle_difference(yaw, face)), 0.25, 1.0) * clampf(push.length() * 1.15, 0.45, 1.0) * (0.86 if backwards else 1.0) * clampf(1.25 - absf(bend) * 0.55, 0.12, 1.0); turning = false; itch = 0.0
+		want = clampf(cos(angle_difference(yaw, face)), 0.25, 1.0) * clampf(push.length() * 1.15, 0.45, 1.0) * (0.86 if backwards else 1.0) * clampf(1.25 - absf(bend) * 0.55, 0.12, 1.0)
+		if reversing: want = 0.0
+		turning = false
+		itch = 0.0
 		var most := 3.0 + 5.0 * late; spin = move_toward(spin, clampf(angle_difference(yaw, face) * (5.2 + 2.0 * late), -most, most), dt * (22.0 + 20.0 * late)); yaw = wrapf(yaw + spin * dt, -PI, PI)
 	else:
 		# standing: eyes and chest go first. When that is no longer comfortable the feet step round, and the hips go where the feet have gone.
@@ -189,7 +202,12 @@ func tick(dt: float) -> void:
 		if touched: touched = false; unwedge(before, dt)
 	var floor_y: float = ground.call(global_position) if ground.is_valid() else 0.0; global_position.y = lerpf(global_position.y, floor_y, 1.0 - exp(-dt * 13.0)) if dt > 0.0 and absf(floor_y - global_position.y) < 1.5 else floor_y
 	if dt > 0.0:      # leaning on a wall is not walking
-		var got := Vector2(global_position.x - before.x, global_position.z - before.z).length() / dt; free = lerpf(free, clampf(got / maxf(step.length(), 0.001), 0.0, 1.0) if step.length() > 0.004 else 1.0, 1.0 - exp(-dt * 14.0))
+		var got := Vector2(global_position.x - before.x, global_position.z - before.z).length() / dt
+		# Predict the camera from actual travel along a wall, not a step
+		# through it. The floor height is handled separately by the rig.
+		velocity = (global_position - before) / dt
+		velocity.y = 0.0
+		free = lerpf(free, clampf(got / maxf(step.length(), 0.001), 0.0, 1.0) if step.length() > 0.004 else 1.0, 1.0 - exp(-dt * 14.0))
 	if walk > 0.001: phase = fposmod(phase + dt / c_walk.length * rate * (-1.0 if backwards else 1.0), 1.0)
 	strides = going; if ease_w(walk) > 0.35:
 		for s in STRIKE:

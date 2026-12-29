@@ -362,8 +362,6 @@ func lure() -> void:
 	if q == origin:
 		sound.flat("dudukan",-18.0)
 		return
-	last_lure = Vector3.INF
-	wary_until = 0.0
 	# The same sound, twice in the same place, buys less time.
 	var attention := lure_time(q)
 	ready_at = clock+14.0

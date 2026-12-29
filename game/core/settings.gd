@@ -121,6 +121,7 @@ static func apply(root: Window, station: Node3D) -> void:
 
 # ---- smoothness first (light mode): lower the resolution when the machine cannot keep up, raise it again when it can
 static var seen := 0.0; static var frames := 0; static var wait := 3.0; static var before := 0.0; static var calm := 0.0
+static var late_frames := 0
 static func reset_scale() -> void:
 	ease = 1.0
 	before = 0.0
@@ -128,11 +129,28 @@ static func reset_scale() -> void:
 	wait = 3.0
 	seen = 0.0
 	frames = 0
+	late_frames = 0
 
 static func watch(dt: float, root: Window) -> void:
 	if not lite() or not steady: return
-	seen += dt; frames += 1; if seen < 1.5: return
-	var fps := frames / seen; seen = 0.0; frames = 0; wait -= 1.5; if wait > 0.0: return
+	seen += dt
+	frames += 1
+	if dt > 1.0 / 24.0: late_frames += 1
+	# Don't wait through three seconds of severe stutter on entry. Require
+	# a run of slow frames so a single load, shader compile or resume is safe.
+	if touch and ease == 1.0 and seen >= 0.80 and frames >= 8 and late_frames * 4 >= frames * 3 and frames / seen < 20.0:
+		reset_scale()
+		ease = 0.76
+		wait = 1.5
+		rescale(root)
+		return
+	if seen < 1.5: return
+	var fps := frames / seen
+	seen = 0.0
+	frames = 0
+	late_frames = 0
+	wait -= 1.5
+	if wait > 0.0: return
 	var top := 60.0 if cap == 0 else minf(cap, 60.0); var goal := top * 0.80
 	# On low-end phones, a 14 FPS scene can take several reductions to
 	# catch up. Do not oscillate between two scales when both are too slow.

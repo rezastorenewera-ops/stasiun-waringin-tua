@@ -37,11 +37,16 @@ func inside_wall(p: Vector3, r := 0.08) -> bool:
 	ask.shape = ball; ask.transform.origin = p; ask.motion = Vector3.ZERO; ask.collision_mask = 25; return not space.intersect_shape(ask, 1).is_empty()
 func reach(p: Vector3, b: Basis, o: Vector3, f: float, r := 0.14) -> float:
 	# how far back the camera can stand at this shoulder: straight back from the shoulder, or anywhere the head can still be seen from (through a doorway)
-	var out := b.x * o.x * f + Vector3.UP * o.y; var sh := p + out * clear(p, p + out, r); var got := clear(sh, sh + b.z * o.z, r)
+	var out := b.x * o.x * f + Vector3.UP * o.y
+	var sh := p + out * clear(p, p + out, r)
+	return reach_from(p, sh, out, b.z * o.z, r)
+
+func reach_from(p: Vector3, sh: Vector3, out: Vector3, back: Vector3, r: float) -> float:
+	var got := clear(sh, sh + back, r)
 	if got < 0.97:
 		for d in [1.0, 0.85, 0.7, 0.55, 0.4]:
 			if d <= got: break
-			if clear(p, p + out + b.z * o.z * d, r) > 0.999: return d
+			if clear(p, p + out + back * d, r) > 0.999: return d
 	return got
 func peek(sh: Vector3, back: Vector3, got: float) -> float:      # a door that swings between them starts inside the ball and is not noticed by it: a plain line of sight is
 	line.from = pivot; line.to = sh + back * got; var hit := space.intersect_ray(line)
@@ -50,6 +55,7 @@ var aim_ray := PhysicsRayQueryParameters3D.create(Vector3.ZERO,Vector3.ONE,9)
 
 func film_frame() -> void:
 	tracking = false
+	owed = 0.0
 	global_position = post[0]
 	look_at(post[1] + Vector3(sin(clock * 0.7),sin(clock * 0.9 + 1.0),0.0) * 0.012)
 	rotate_object_local(Vector3.BACK,rock.x)
@@ -60,7 +66,17 @@ func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 	clock += dt
 	# Chapter cues run after the player's pose. Apply the lens once both are ready.
 	if not post.is_empty(): return
-	aim_w = lerpf(aim_w, 1.0 if raised else 0.0, 1.0 - exp(-dt * 3.2)); var want := who.global_position + Vector3.UP * PIVOT; pivot = pivot.lerp(want, 1.0 - exp(-dt * 13.0))
+	var want := who.global_position + Vector3.UP * PIVOT
+	if not tracking or dt <= 0.0:
+		# Film shots may have moved the actor through a doorway. Start the
+		# next collision test at the new shoulder, even on a zero-time cut.
+		pivot = want
+		aim_w = float(raised)
+		choose_in = 0.0
+		dt = 0.0
+	else:
+		aim_w = lerpf(aim_w, float(raised), 1.0 - exp(-dt * 3.2))
+		pivot = pivot.lerp(want, 1.0 - exp(-dt * 13.0))
 	var drift := Vector2(sin(clock * 0.53) * 0.0022 + sin(clock * 1.31 + 1.0) * 0.0012, sin(clock * 0.61 + 2.0) * 0.0020 + sin(clock * 1.47) * 0.0011) + Vector2(sin(clock * 5.34) * 0.0009, cos(clock * 10.68) * 0.0008) * moving
 	if kick > 0.0: drift += Vector2(sin(clock * 61.0), sin(clock * 47.0 + 1.0)) * kick; kick = maxf(kick - dt * 0.05, 0.0)
 	# The lens can look up without orbiting down into the platform. Move
@@ -87,7 +103,8 @@ func tick(dt: float, who: Node3D, raised: bool, moving: float) -> void:
 		if score > best + 0.02: best = score; pick = f
 	chosen = pick; side = move_toward(side, lerpf(side, pick, 1.0 - exp(-dt * 7.0)), dt * 2.4) if dt > 0.0 else pick
 	var out := b.x * o.x * side + Vector3.UP * o.y; var sh := pivot + out * clear(pivot, pivot + out)
-	var now := peek(sh,b.z * o.z,reach(pivot,b,o,side))
+	# The shoulder sweep above already found sh, including its wall margin.
+	var now := peek(sh,b.z * o.z,reach_from(pivot,sh,out,b.z * o.z,0.14))
 	var r := now
 	if going:
 		r = minf(r,reach(pivot + soon,b,o,side))

@@ -1,16 +1,20 @@
 # Stasiun Waringin Tua
 
-**[Unduh v0.9.3 · Cahaya Peron](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.3)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL ini memuat sepuluh bab, tiga akhir keluarga dan satu akhir lebih awal. Ada jumpscare dan suara keras.
+**[Unduh v0.9.4 · Langkah di Belakang](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.4)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL ini memuat sepuluh bab, tiga akhir keluarga dan satu akhir lebih awal. Ada jumpscare dan suara keras.
 
 [Tiga Ketukan · Prolog Ambang Interactive](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Ambang-Interactive.mp4) · [Poster](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Sampul-Ambang-Interactive.png) · [Cara merekam adegan](promo/README.md)
 
 Di balik karcis KA 63, kakekmu meninggalkan peringatan. Malam ini kamu akan tahu kenapa.
 
+Di versi 0.9.4, karakter mengerem saat berbalik dari maju ke mundur. Setelah jeda atau adegan telepon, kamera melepaskan sisa geseran. Saat FPS terus rendah, pengaturan otomatis di HP merespons lebih awal.
+
+Langkah di balik pintu tertutup terdengar lebih pelan. Jika terus dipancing ke titik yang sama, pengejar lebih cepat kembali mencari kamu.
+
 Cahaya hangat di pintu masuk berganti dengan cahaya dingin di ruang tunggu. Sinar dari halaman masuk lewat tiga jendela dan menghilang saat listrik padam. Senter meredup dari dekat agar tulisan di dinding lebih mudah dibaca. Saat ponsel kewalahan, mode otomatis mengurangi kabut jendela secara bertahap.
 
 Tujuh surat dari keluarga Ratih tersebar di Bab 4–10. Surat yang ditemukan bisa dibaca lagi lewat **Catatan**. Percakapan dengan Ibu dan halaman terakhir epilog dapat berubah sesuai penemuanmu.
 
-Kamera lebih dekat ke bahu saat mendongak dan kembali ke posisi bermain setelah melewati pintu. Ada detail baru pada telepon putar dan sekring, hujan yang berubah mengikuti angin, serta [rekaman hujan lapangan](game/audio/REKAMAN.md). Permainan menyimpan cadangan checkpoint. Untuk Android, pasang langsung di atas 0.9.2 Uji. Pengguna 0.6.0 punya aplikasi dan simpanan terpisah. Lihat [panduan Android](android/BACA_DULU.txt).
+Kamera lebih dekat ke bahu saat mendongak dan kembali ke posisi bermain setelah melewati pintu. Ada detail baru pada telepon putar dan sekring, hujan yang berubah mengikuti angin, serta [rekaman hujan lapangan](game/audio/REKAMAN.md). Permainan menyimpan cadangan checkpoint. Untuk Android, pasang langsung di atas 0.9.3 Uji. Pengguna 0.6.0 punya aplikasi dan simpanan terpisah. Lihat [panduan Android](android/BACA_DULU.txt).
 
 Layar pembuka menampilkan peringatan tentang kilatan cahaya, suara keras dan kejutan. Di menu utama, dengarkan **Peron Malam**, musik instrumental orisinal yang dibuat dengan Sound dan dipadukan dengan efek kereta dari game. Volume musik dan hujan bisa diatur terpisah di **Pengaturan → Suara**.
 

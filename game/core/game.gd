@@ -112,6 +112,7 @@ func pause(on: bool) -> void:
 	if on == (state == PAUSED): return
 	state = PAUSED if on else PLAY
 	look = Vector2.ZERO
+	cam.owed = 0.0
 	sound.freeze(on)
 	hud.pause(on)
 	pointer(on or hud.puzzle.visible)
@@ -197,13 +198,20 @@ func warm_up(dt: float) -> void:
 	player.lit = true; frame(dt); var w: Array = warm_at()[warm / 2]; cam.global_transform = Transform3D(Basis(Vector3.UP, w[1]), w[0]); station.tick(0.0, cam, player); warm += 1
 	if warm >= warm_at().size() * 2: player.lit = false; player.power = 0.0; player.light_up(0.0); cam.snap(player.global_position, player.yaw)
 func frame(dt: float) -> void:      # everything that happens between two pictures
-	if chapter and (player.receiver or chapter.reading or not chapter.leaves.is_empty() or not cam.post.is_empty() or not is_nan(chapter.look_to)): look = Vector2.ZERO      # a paper in front of his eyes
-	cam.follow(look, player.yaw, not is_nan(player.face_to)); look = Vector2.ZERO
+	# A scripted shot owns the lens. Discard any unfinished swipe, including
+	# the part queued while the character was catching up to the camera.
+	if not cam.post.is_empty() or (chapter and (player.at_phone or chapter.reading or not chapter.leaves.is_empty() or not is_nan(chapter.look_to))):
+		cam.owed = 0.0
+	else:
+		cam.follow(look, player.yaw, not is_nan(player.face_to))
+	look = Vector2.ZERO
 	player.cam_yaw = cam.yaw; player.cam_pitch = cam.pitch; player.aim_at = cam.aim_point if cam.aim_point != Vector3.ZERO else player.global_position + Vector3(0, 1.3, -8)
 	var ahead: Vector3 = -cam.global_basis.z; player.aim_at += ahead * maxf(2.0 - (player.aim_at - player.global_position - Vector3.UP * 1.3).dot(ahead), 0.0)      # up against a wall the point lies beside him: he looks past it, not back at it
 	if player.receiver:
 		var down: Vector3 = player.global_position + Basis(Vector3.UP,player.yaw) * Vector3(0.4,0.08,-1.5)
 		player.aim_at = player.aim_at.lerp(down, smoothstep(0.0,0.45,player.lift))
+	if chapter and player.at_phone and chapter.hold == "gagang":
+		chapter.approach_phone(dt)
 	player.tick(dt)
 	var was_filming: bool = not cam.post.is_empty()
 	cam.tick(dt,player,player.torch_up,player.walk)

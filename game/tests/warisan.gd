@@ -104,6 +104,20 @@ func evade(g: Node) -> void:
 	var cooldown: float = c.ready_at
 	c.lure()
 	check(c.ready_at == cooldown,"umpan tidak bisa ditumpuk")
+	# Exercise the actual throw. Calling lure_time alone misses resets in lure().
+	var target: Vector3 = c.decoy.global_position
+	var now: float = c.clock
+	c.clock = cooldown
+	c.lure()
+	var time: float = m.distracted if c.area == 1 else m.hear
+	check(c.decoy.global_position.is_equal_approx(target) and is_equal_approx(time,2.7),"umpan berulang hanya 2,7 detik")
+	c.clock = c.wary_until + 0.1
+	c.lure()
+	time = m.distracted if c.area == 1 else m.hear
+	check(is_equal_approx(time,6.0),"pengejar lengah kembali setelah 42 detik")
+	c.clock = now
+	c.ready_at = cooldown
+	c.wary_until = now + 42.0
 	if c.area == 1:
 		check(m.distracted > 0.0 and m.bait == c.decoy,"beralih ke umpan")
 		return
