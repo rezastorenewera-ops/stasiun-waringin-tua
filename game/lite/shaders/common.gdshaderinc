@@ -4,6 +4,9 @@
 #define WORLD 0      // 0 station, 1 inside the train, 2 the river.  tools/build_dunia.gd writes the variants w1, w2 of the other shaders
 #endif
 global uniform float scene_time;
+#if WORLD == 0
+global uniform float hall_mist;
+#endif
 global uniform mat4 lamps_ext;        // door lamp | tubes | yard lamp | sky
 global uniform mat4 lamps_int;        // hall: door lamp | its own lamps | yard and tubes | sky
 global uniform mat4 lamps_wing;       // corridor | ticket office and office | yard and tubes | sky
@@ -57,6 +60,39 @@ vec3 train_light(vec3 p, vec3 n) {
 	return e + vec3(1.0, 0.70, 0.36) * train.w * on * row * max(dot(n, l) * 0.85 + 0.15, 0.0) / (0.55 + dx * 0.9);
 }
 #endif
+#if WORLD == 0
+// Project the yard lamp through the three window openings. The penumbra
+// widens away from the sill. Both the actor and the set sample the same beam.
+vec3 through_windows(vec3 p, vec3 n) {
+	if (lamps_ext[2].b <= 0.0 || p.x < -1.51 || p.x > 6.6 || p.z > -2.3 || p.z < -14.5) return vec3(0.0);
+	vec3 to_post = vec3(-9.42, 6.10, -7.02) - p;
+	float u = (p.x + 1.51) / (-to_post.x);
+	vec2 hit = p.yz + u * to_post.yz;
+	vec3 offsets = abs(hit.y + vec3(4.75, 7.55, 10.55));
+	float edge = max(abs(hit.x - 1.80) - 0.8, min(min(offsets.x, offsets.y), offsets.z) - 0.55);
+	float pen = 0.045 + 0.48 * u;
+	float mask = 1.0 - smoothstep(-pen, pen, edge);
+	float facing = max(dot(n, normalize(to_post)), 0.0);
+	// Diffuse skylight around the beam gives the shoulders a soft edge.
+	float fill = (1.0 - smoothstep(-5.0, -2.3, p.z)) * smoothstep(-14.2, -11.5, p.z);
+	fill *= 1.0 - smoothstep(1.6, 4.9, p.x);
+	float sky = max(dot(n, vec3(-0.88, 0.46, -0.12)), 0.0);
+	return lamps_ext[2].rgb * (mask * (0.031 + 0.54 * facing) / dot(to_post, to_post)
+		+ fill * (0.00005 + 0.00055 * sky));
+}
+// Integrate the brightest part of each cone as a soft ellipsoid along
+// the view segment. Clip to the surface, including any actors in front.
+float haze(vec3 eye, vec3 ray, float len, float z) {
+	vec3 a = eye - vec3(-0.15, 1.06, z + 0.175 * (z + 7.02));
+	a = vec3(a.x * 0.46, (a.y + 0.54 * a.x) * 1.25, (a.z - a.x * (z + 7.02) * 0.126) * 1.55);
+	vec3 b = vec3(ray.x * 0.46, (ray.y + 0.54 * ray.x) * 1.25, (ray.z - ray.x * (z + 7.02) * 0.126) * 1.55);
+	float inv = inversesqrt(dot(b,b));
+	float mid = -dot(a,b) * inv;
+	float radius = max(0.0, 1.0 - dot(a,a) + mid * mid);
+	float span = smoothstep(-1.0, 1.0, mid) - smoothstep(-1.0, 1.0, mid - len / inv);
+	return radius * radius * inv * span;
+}
+#endif
 vec4 lamp_e(vec4 coded) { return coded * coded * SC; }
 vec2 unpack_xy(vec2 t, float k) { return (t * 2.0 - 1.0) * k; }
 float hash21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -76,10 +112,20 @@ vec3 tone(vec3 x) {
 	return mix(12.92 * x, 1.055 * pow(x, vec3(0.41666667)) - 0.055, step(vec3(0.0031308), x));
 }
 vec3 finish(vec3 x, vec2 suv) {
+#if WORLD == 0
+	// Preserve the shoulder of the AgX curve. Reduce chroma most near white.
+	x = tone(x);
+	float l = dot(x, vec3(0.2126, 0.7152, 0.0722));
+	x = mix(vec3(l), x, 0.76 - 0.18 * smoothstep(0.60, 0.94, l));
+	x = mix(x, smoothstep(vec3(0.0), vec3(1.0), x), 0.22);
+	vec2 c = (suv - 0.5) * vec2(1.0, 0.5625) * 1.75;
+	x *= 1.0 - 0.23 * smoothstep(0.12, 1.05, dot(c, c));
+#else
 	x *= 1.0 + 0.9 * smoothstep(0.45, 2.2, max(max(x.r, x.g), x.b));      // stands in for the film's bloom on very bright spots
 	x = tone(x); float l = dot(x, vec3(0.2126, 0.7152, 0.0722)); x = mix(vec3(l), x, 0.93);
 	x += vec3(-0.0035, 0.0012, 0.0045) * smoothstep(0.35, 0.02, l) + vec3(0.010, 0.002, -0.010) * smoothstep(0.35, 0.95, l); x = mix(x, smoothstep(vec3(0.0), vec3(1.0), x), 0.30);
 	vec2 c = (suv - 0.5) * vec2(1.0, 0.5625) * 1.75; x *= 1.0 - 0.36 * smoothstep(0.12, 1.05, dot(c, c));
+#endif
 	return clamp(x + (fract(52.9829189 * fract(dot(floor(suv * vec2(1600.0, 900.0)), vec2(0.06711056, 0.00583715)))) - 0.5) * 0.009, 0.0, 1.0);      // a little grain, as in the film: it also hides the steps between dark shades
 }
 // light a lamp leaves in the wet air between the eye and a surface: exact for a point lamp in even mist, thinning out with the distance from the lamp
@@ -107,10 +153,14 @@ vec3 air(vec3 x, vec3 wp, vec3 eye) {
 	vec3 d = wp - eye; float len = max(length(d), 1e-3); d /= len; float in_ = indoors(wp); float out_ = 1.0 - in_ * indoors(eye);      // 0 when the whole view lies inside
 	vec3 some = eye + d * min(len, 15.0);      // how much of the yard's mist lies in between: judged by the first metres, or far things would show the border as a line in the sky
 	float yard = max(smoothstep(-1.4, -4.4, mix(eye.x, some.x, 0.6)), 0.7 * smoothstep(15.0, 22.0, some.z)) * out_; float t = exp(-len * (0.012 + 0.034 * yard)); x = mix(x, sky_of(d), smoothstep(38.0, 88.0, len) * out_);      // the land ends in the haze
-	vec3 glow = lamps_ext[0].rgb * beams(eye, d, len, vec3(0.55, 3.45, -1.55), 0.30, 0.45) * 0.0021 + lamps_ext[1].rgb * (beams(eye, d, len, vec3(0.55, 2.80, 3.55), 0.20, 0.80) + 0.7 * beams(eye, d, len, vec3(0.55, 2.85, 10.5), 0.20, 0.80)) * 0.00045 + lamps_ext[2].rgb * mix(0.25, 1.0, yard) * beams(eye, d, len, vec3(-9.42, 6.10, -7.02), 0.80, 0.17) * 0.0007;
+	vec3 glow = lamps_ext[0].rgb * beams(eye, d, len, vec3(0.55, 3.45, -1.55), 0.30, 0.45) * 0.0009 + lamps_ext[1].rgb * (beams(eye, d, len, vec3(0.55, 2.80, 3.55), 0.20, 0.80) + 0.7 * beams(eye, d, len, vec3(0.55, 2.85, 10.5), 0.20, 0.80)) * 0.00045 + lamps_ext[2].rgb * mix(0.25, 1.0, yard) * beams(eye, d, len, vec3(-9.42, 6.10, -7.02), 0.80, 0.17) * 0.0007;
 	vec3 mid = eye + d * min(len * 0.6, 9.0) - vec3(-9.42, 4.0, -7.02); float near = dot(mid, mid) / 45.0; glow += lamps_ext[2].rgb * (1.0 - t) * yard * 0.0022 / (1.0 + near * near);      // the yard's own mist, lit from the lamp
 	// the flashlight's own cone, from behind it: the narrow part at the lens is a mesh (beam.gdshader)
 	vec3 o = torch_at - eye, q = wp - torch_at; float m = dot(o, d), h = sqrt(max(dot(o, o) - m * m, 0.0) + 0.09); vec3 lit = torch_beam.rgb * (max(atan((len - m) / h), 0.0) / h * smoothstep(0.905, 0.985, dot(q, torch_dir) / max(length(q), 0.05)) * 0.00016);
-	return x * t + glow * out_ + lit + mix(vec3(0.0055, 0.0085, 0.0110), vec3(0.0010, 0.0017, 0.0023), 1.0 - in_) * (1.0 - exp(-len * 0.12)) + dawn.rgb * 1.5 * out_ * (1.0 - in_) * (1.0 - exp(-max(len - 3.0, 0.0) * 0.040));
+	if (hall_mist > 0.0 && wp.z < -2.4) {
+		float mist = haze(eye,d,len,-4.75) + haze(eye,d,len,-7.55) + haze(eye,d,len,-10.55);
+		x += lamps_ext[2].rgb * 0.00013 * mist * hall_mist * smoothstep(2.4, 3.4, -wp.z);
+	}
+	return x * t + glow * out_ + 0.51 * lit + mix(vec3(0.0021, 0.0034, 0.0049), vec3(0.0045, 0.0070, 0.010), out_) * (1.0 - exp(-len * 0.092)) + dawn.rgb * 1.5 * out_ * (1.0 - in_) * (1.0 - exp(-max(len - 3.0, 0.0) * 0.040));
 }
 #endif

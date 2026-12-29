@@ -19,7 +19,7 @@ func _ready() -> void:
 	for n in ["kereta_loko", "kereta_gerbong"]: prop(n).visible = false
 	for i in 2: var w: Node3D = prop("kereta_gerbong").duplicate(); w.name = "kereta_gerbong_%d" % (i + 2); $Props.add_child(w)
 	for n in doors: swing[n] = [0.0, 0.0, 1.6]
-	prop("tuas").rotation_degrees.x = 16.0; for n in BULBS: for b in BULBS[n]: glow["bola_" + b].set_shader_parameter("colour", Color(1.0, 0.72, 0.42))
+	prop("tuas").rotation_degrees.x = 16.0; for n in BULBS: for b in BULBS[n]: glow["bola_" + b].set_shader_parameter("colour", Color(1.0, 0.82, 0.63))
 # ---- where things are
 func place_of(p: Vector3) -> String:
 	if p.x < -2.45: return "car" if p.x < -6.58 and p.x > -9.3 and p.z < -1.2 and p.z > -18.7 else "rel"
@@ -71,9 +71,23 @@ func park(on: bool, lit_ := false) -> void:
 	for n in guest: n.visible = on; for m in n.get_children(): if String(m.name).begins_with("bola_"): m.visible = lit_; (m.material_override as ShaderMaterial).set_shader_parameter("colour", Color(1.0, 0.68, 0.36)); (m.material_override as ShaderMaterial).set_shader_parameter("energy", 0.42)
 var used_to_dark := 0.0      # eyes open up when every lamp is out
 func train_gone() -> bool: return train_on > 0.0 and train_z < -110.0
+static func house_colour(n: String, level: float) -> Color:
+	if n == "hall": return Color(0.82, 0.94, 0.98)
+	return Color(1.0, 0.82, 0.63).lerp(Color(1.0, 0.40, 0.12), clampf(1.0 - level * 1.3, 0.0, 1.0))
+
+# Fade before skipping the three window beams on a struggling phone.
+# The yard light on actors and walls stays independent of this effect.
+var mist_detail := 1.0
+func hall_mist(at: Vector3, dt: float) -> float:
+	mist_detail = move_toward(mist_detail, 0.0 if weather_level >= 2 else 1.0, dt * 2.0)
+	if yard_level <= 0.0 or mist_detail <= 0.0: return 0.0
+	var border := minf(minf(at.x + 1.51, 6.6 - at.x), minf(at.z + 14.2, 0.5 - at.z))
+	return mist_detail * smoothstep(0.0, 1.2, border)
+
 func tick(dt: float, cam: Camera3D, player: Node3D) -> void:
 	time += dt; var rs := RenderingServer; rs.global_shader_parameter_set("scene_time", time); var master: Node3D = get_node("../StationMaster")
 	walk_in(dt, player, master)
+	rs.global_shader_parameter_set("hall_mist", hall_mist(cam.global_position, dt))
 	if door_t >= 0.0:
 		door_t += dt; var l := Curves.at(Curves.DOOR, door_t)
 		if absf(l - door_level) > 0.2: lamp_dipped.emit("door", absf(l - door_level))
@@ -86,16 +100,21 @@ func tick(dt: float, cam: Camera3D, player: Node3D) -> void:
 		else: q[1] = maxf(q[1] - dt / 0.12, 0.0) if q[1] > 0.02 else 0.0
 		if was - q[1] > 0.3 and q[0] > 0.5: lamp_dipped.emit(n, was - q[1])
 		h[n] = q[1] * (1.0 - 0.03 * sin(time * 47.0 + n.length()) - 0.06 * smoothstep(0.90, 1.0, sin(time * 2.9 + n.length() * 2.0) * sin(time * 1.3))) if n != "lentera" else q[1] * (0.88 + 0.12 * sin(time * 9.0) * sin(time * 5.3 + 1.0))
-	var d := door_level * (1.0 + 0.012 * sin(time * 43.0)); var warm := Color(1.0, 0.63, 0.30).lerp(Color(1.0, 0.36, 0.10), clampf(1.0 - d * 1.5, 0.0, 1.0)); var bulb := func(k: float) -> Color: return Color(1.0, 0.72, 0.42).lerp(Color(1.0, 0.40, 0.12), clampf(1.0 - k * 1.3, 0.0, 1.0))
+	var d := door_level * (1.0 + 0.012 * sin(time * 43.0)); var warm := Color(1.0, 0.70, 0.40).lerp(Color(1.0, 0.36, 0.10), clampf(1.0 - d * 1.5, 0.0, 1.0))
 	var h0: float = tube_level[0] * (1.0 - 0.03 * absf(sin(time * 31.0)) - 0.10 * smoothstep(0.93, 1.0, sin(time * 5.3 + 1.0) * sin(time * 1.7 + 0.4))); var h1: float = tube_level[1] * (0.85 - 0.5 * smoothstep(0.90, 0.99, sin(time * 9.1) * sin(time * 2.3 + 2.0)))
 	glow.door_lamp_bulb.set_shader_parameter("energy", 34.0 * pow(maxf(d, 0.0), 0.8)); glow.door_lamp_bulb.set_shader_parameter("colour", warm.lerp(Color(1, 0.8, 0.5), 0.35 * d)); glow.tube_glow_0.set_shader_parameter("energy", 9.0 * h0); glow.tube_glow_1.set_shader_parameter("energy", 6.0 * h1); glow.post_bulb.set_shader_parameter("energy", 60.0 * yard_level)
-	halo.Door.set_shader_parameter("energy", 0.24 * pow(maxf(d, 0.0), 0.6)); halo.TubeNear.set_shader_parameter("energy", 0.32 * h0); halo.TubeFar.set_shader_parameter("energy", 0.28 * h1); halo.Post.set_shader_parameter("energy", 0.75 * yard_level)
-	for n in BULBS: for b in BULBS[n]: glow["bola_" + b].set_shader_parameter("energy", (30.0 if n != "lentera" else 9.0) * h[n]); glow["bola_" + b].set_shader_parameter("colour", bulb.call(h[n])); halo["L_" + b].set_shader_parameter("energy", (0.34 if n != "lentera" else 0.42) * h[n])
-	used_to_dark = lerpf(used_to_dark, 1.0 - yard_level, 1.0 - exp(-dt * 0.35)) if yard_level < 0.5 else maxf(used_to_dark - dt * 2.0, 0.0); var sky := Vector4(0.0085, 0.0125, 0.0190, 0.0) * (1.0 + 1.6 * used_to_dark * (1.0 - morning)) + Vector4(0.36, 0.47, 0.64, 0.0) * morning * morning; rs.global_shader_parameter_set("dawn", Vector4(0.022 * morning, 0.030 * morning, 0.043 * morning, 1.0 if morning > 0.3 else 0.0)); var yard := rgb(Color(0.72, 0.86, 1.0), 90.0 * yard_level); var tubes := rgb(Color(0.90, 1.0, 0.88), 11.0 * (0.5 * h0 + 0.5 * h1)); var into := yard * 0.80 + tubes * 1.9 * 0.27      # what of it reaches the rooms
-	var one := func(n: String, k: float) -> Vector4: return rgb(bulb.call(h[n]), k * h[n])
-	rs.global_shader_parameter_set("lamps_ext", Projection(rgb(warm, 13.5 * d), tubes, yard, sky)); rs.global_shader_parameter_set("lamps_int", Projection(rgb(warm, 13.5 * d), one.call("hall", 22.0), yard, sky))
-	rs.global_shader_parameter_set("lamps_wing", Projection(one.call("lorong", 13.0), one.call("kantor", 24.0), into, sky)); rs.global_shader_parameter_set("lamps_shed", Projection(one.call("gudang", 13.0), one.call("hall", 22.0), yard, sky)); rs.global_shader_parameter_set("lamps_car", Projection(one.call("lentera", 7.0), Vector4.ZERO, yard, sky))
-	glow.bola_jalan.set_shader_parameter("energy", 26.0 * d); halo.L_jalan.set_shader_parameter("energy", 0.55 * pow(maxf(d, 0.0), 0.6))
+	halo.Door.set_shader_parameter("energy", 0.24 * pow(maxf(d, 0.0), 0.6)); halo.TubeNear.set_shader_parameter("energy", 0.16 * h0); halo.TubeFar.set_shader_parameter("energy", 0.13 * h1); halo.Post.set_shader_parameter("energy", 0.75 * yard_level)
+	for n in BULBS:
+		var colour := house_colour(n, h[n])
+		for b in BULBS[n]:
+			glow["bola_" + b].set_shader_parameter("energy", (30.0 if n != "lentera" else 9.0) * h[n])
+			glow["bola_" + b].set_shader_parameter("colour", colour)
+			halo["L_" + b].set_shader_parameter("energy", (0.15 if n != "lentera" else 0.42) * h[n])
+	used_to_dark = lerpf(used_to_dark, 1.0 - yard_level, 1.0 - exp(-dt * 0.35)) if yard_level < 0.5 else maxf(used_to_dark - dt * 2.0, 0.0); var sky := Vector4(0.0085, 0.0125, 0.0190, 0.0) * (1.0 + 1.6 * used_to_dark * (1.0 - morning)) + Vector4(0.36, 0.47, 0.64, 0.0) * morning * morning; rs.global_shader_parameter_set("dawn", Vector4(0.022 * morning, 0.030 * morning, 0.043 * morning, 1.0 if morning > 0.3 else 0.0)); var yard := rgb(Color(0.68, 0.85, 1.0), 96.0 * yard_level); var tubes := rgb(Color(0.83, 0.97, 0.98), 6.9 * (0.5 * h0 + 0.5 * h1)); var into := yard * 0.80 + tubes * 1.9 * 0.27      # what of it reaches the rooms
+	var one := func(n: String, k: float) -> Vector4: return rgb(house_colour(n, h[n]), k * h[n])
+	rs.global_shader_parameter_set("lamps_ext", Projection(rgb(warm, 9.0 * d), tubes, yard, sky)); rs.global_shader_parameter_set("lamps_int", Projection(rgb(warm, 9.0 * d), one.call("hall", 6.0), yard, sky))
+	rs.global_shader_parameter_set("lamps_wing", Projection(one.call("lorong", 13.0), one.call("kantor", 8.5), into, sky)); rs.global_shader_parameter_set("lamps_shed", Projection(one.call("gudang", 13.0), one.call("hall", 6.0), yard, sky)); rs.global_shader_parameter_set("lamps_car", Projection(one.call("lentera", 7.0), Vector4.ZERO, yard, sky))
+	glow.bola_jalan.set_shader_parameter("energy", 26.0 * d); halo.L_jalan.set_shader_parameter("energy", 0.29 * pow(maxf(d, 0.0), 0.6))
 	swing_doors(dt)
 	engine = lerpf(engine, engine_to, 1.0 - exp(-dt * 0.9)); engine_turn = fposmod(engine_turn + engine * 26.0 * dt, TAU); prop("roda").rotation.x = engine_turn
 	if train_on > 0.0:

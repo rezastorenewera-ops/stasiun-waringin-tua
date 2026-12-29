@@ -1,14 +1,16 @@
 # Stasiun Waringin Tua
 
-**[Unduh v0.9.2 · Benang Merah](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.2)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL ini memuat sepuluh bab, tiga akhir keluarga dan satu akhir lebih awal. Ada jumpscare dan suara keras.
+**[Unduh v0.9.3 · Cahaya Peron](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.3)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL ini memuat sepuluh bab, tiga akhir keluarga dan satu akhir lebih awal. Ada jumpscare dan suara keras.
 
 [Tonton prolog vertikal](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Waringin-Tua.mp4) · [Cara merekam adegan](promo/README.md)
 
 Di balik karcis KA 63, kakekmu meninggalkan peringatan. Malam ini kamu akan tahu kenapa.
 
+Cahaya hangat di pintu masuk berganti dengan cahaya dingin di ruang tunggu. Sinar dari halaman masuk lewat tiga jendela dan menghilang saat listrik padam. Senter meredup dari dekat agar tulisan di dinding lebih mudah dibaca. Saat ponsel kewalahan, mode otomatis mengurangi kabut jendela secara bertahap.
+
 Tujuh surat dari keluarga Ratih tersebar di Bab 4–10. Surat yang ditemukan bisa dibaca lagi lewat **Catatan**. Percakapan dengan Ibu dan halaman terakhir epilog dapat berubah sesuai penemuanmu.
 
-Kamera lebih dekat ke bahu saat mendongak dan kembali ke posisi bermain setelah melewati pintu. Ada detail baru pada telepon putar dan sekring, hujan yang berubah mengikuti angin, serta [rekaman hujan lapangan](game/audio/REKAMAN.md). Permainan menyimpan cadangan checkpoint. Untuk Android, pasang langsung di atas 0.9.1 Uji. Pengguna 0.6.0 punya aplikasi dan simpanan terpisah. Lihat [panduan Android](android/BACA_DULU.txt).
+Kamera lebih dekat ke bahu saat mendongak dan kembali ke posisi bermain setelah melewati pintu. Ada detail baru pada telepon putar dan sekring, hujan yang berubah mengikuti angin, serta [rekaman hujan lapangan](game/audio/REKAMAN.md). Permainan menyimpan cadangan checkpoint. Untuk Android, pasang langsung di atas 0.9.2 Uji. Pengguna 0.6.0 punya aplikasi dan simpanan terpisah. Lihat [panduan Android](android/BACA_DULU.txt).
 
 Layar pembuka menampilkan peringatan tentang kilatan cahaya, suara keras dan kejutan. Di menu utama, dengarkan **Peron Malam**, musik instrumental orisinal yang dibuat dengan Sound dan dipadukan dengan efek kereta dari game. Volume musik dan hujan bisa diatur terpisah di **Pengaturan → Suara**.
 
@@ -78,7 +80,10 @@ Both use the film's meshes, textures, cloth and walk. Open `game/` in Godot 4.8 
 
 For a visual check, run the following in a graphical session. The two wall shots face the window next to the notice. The ticket sequence includes a jumpscare.
 
+The lighting check captures eight stills, including a dark hall with and without yard lighting. The optional `gerak` argument adds a 72-frame camera sweep through the doorway towards the windows.
+
     mkdir -p work/stills
+    godot --path game --rendering-method gl_compatibility --fixed-fps 60 res://lite/main.tscn -- cahaya "$PWD/work/stills" gerak
     godot --path game --rendering-method gl_compatibility res://lite/main.tscn -- shots "$PWD/work/stills" tembok tembok2
     godot --path game --rendering-method gl_compatibility --fixed-fps 60 res://lite/bab2.tscn -- putar "$PWD/work/stills" karcis 4.8,5.3,5.7,6.1
 

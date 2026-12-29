@@ -11,6 +11,12 @@ terpasang. Simpanan dan pengaturannya tidak ikut disalin ke aplikasi Uji.
 
 Butuh Android 7 ke atas, prosesor 64-bit (arm64), OpenGL ES 3.0.
 
+Baru di versi 0.9.3 (build 14)
+  - Bisa dipasang di atas 0.9.2 Uji tanpa menghapus aplikasi lama.
+  - Ruang tunggu mendapat cahaya dari tiga jendela. Lampu meja mengikuti listrik kantor.
+  - Senter lebih lembut saat membaca dari dekat.
+  - Saat HP melambat, mode otomatis mengurangi kabut di ruang tunggu.
+
 Baru di versi 0.9.2 (build 13)
   - Bisa dipasang di atas 0.9.1 Uji tanpa menghapus aplikasi lama.
   - Pengaturan > Teks menyediakan tiga posisi dialog.

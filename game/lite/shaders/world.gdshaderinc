@@ -113,6 +113,25 @@ void fragment() {
 #endif
 	vec3 light = (lamps * (Ev * rel)).rgb * cav; if (WORLD == 1 || !indoor) light += train_light(wpos, Wn);
 #if WORLD == 0
+	if (zone == 1) light += through_windows(wpos, Wn) * cav;
+	// Small shaded lamp on the office desk, tied to the same power circuit.
+	if (zone == 2 && wpos.z > 8.3 && wpos.y > 0.77) {
+		vec3 lamp = vec3(6.62, 1.085, 9.02) - wpos;
+		float dist2 = dot(lamp, lamp);
+		vec3 dir = lamp * inversesqrt(dist2 + 0.0001);
+		float cone = smoothstep(0.14, 0.66, dot(dir, vec3(0.75, 0.64, -0.10)));
+		float power = min(1.0, lamps_wing[1].r * 0.46);
+		float local = cone * power * 1.4 / (dist2 + 0.16);
+		// Short contact shadow on the desktop, cast by the phone base.
+		if (abs(wpos.y - 0.785) < 0.002) {
+			vec2 q = abs(wpos.xz - vec2(5.50,9.02)) - vec2(0.19,0.074);
+			local *= 0.08 + 0.92 * smoothstep(-0.01,0.045,max(q.x,q.y));
+		}
+		spec += vec3(1.0, 0.60, 0.36) * 0.34 * local * glint(Wn,V,dir,max(ro,0.28),f0);
+		float bulb = 1.0 - smoothstep(0.04, 0.15, length(lamp));
+		spec += vec3(0.48,0.24,0.08) * power * bulb * (1.0 - smoothstep(1.06,1.112,wpos.y));
+		light += vec3(1.0, 0.52, 0.22) * max(dot(Wn,dir), 0.0) * local * cav;
+	}
 	light += dawn.rgb * (indoor ? 1.6 : 9.0) * (0.35 + 0.35 * abs(Wg.x) + 0.45 * max(Wg.y, 0.0)) * cav;      // the first daylight finds its way under the roof
 #endif
 #if WORLD == 1
@@ -134,6 +153,9 @@ void fragment() {
 		for (int i = 0; i < 3; i++) { vec3 a = i == 0 ? lamp_a[0] : i == 1 ? lamp_b[0] : lamp_c[0], b = i == 0 ? lamp_a[1] : i == 1 ? lamp_b[1] : lamp_c[1]; vec2 d = min(abs(hit.xz - a.xz), abs(hit.xz - b.xz) + 0.0); float q = min(dot(hit.xz - a.xz, hit.xz - a.xz), dot(hit.xz - b.xz, hit.xz - b.xz)); r += lamps[i].rgb * (0.10 * exp(-q * 45.0) + 0.0040 * exp(-q * 0.5)); }
 		spec += r * fr * 6.0 * step(abs(hit.x), 1.75) + t * 0.03; col = vec3(0.020, 0.014, 0.009);
 	}
+#endif
+#if WORLD == 0
+	spec *= 0.76;
 #endif
 	ALBEDO = finish(air(col * light + spec, wpos, CAMERA_POSITION_WORLD), SCREEN_UV);
 }
