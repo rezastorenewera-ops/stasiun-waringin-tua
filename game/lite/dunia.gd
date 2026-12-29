@@ -72,7 +72,29 @@ func turn_door(n: String) -> void:
 	if leaf: leaf.force_update_transform()
 func dress(x: ShaderMaterial) -> void:      # the same people walk through every world: give them the shaders of this one
 	var f: String = x.shader.resource_path.get_file(); var want: String = WORLD_DIR + ("w%d/" % world if world > 0 else "") + f; if x.shader.resource_path != want and ResourceLoader.exists(want): x.shader = load(want)
+const Options = preload("res://core/settings.gd")
+var weather_level := -1
+var shadow_size := Vector2i.ZERO
+
+func weather_budget() -> void:
+	var level := 0
+	if Options.touch and Options.steady:
+		if Options.ease <= 0.61: level = 2
+		elif Options.ease <= 0.77: level = 1
+	if level == weather_level: return
+	weather_level = level
+	if shadow_size == Vector2i.ZERO: shadow_size = pane.size
+	pane.size = Vector2i(Vector2(shadow_size) * [1.0,0.75,0.625][level])
+	# The rain buffer is randomly seeded, unlike the door drips. Keep
+	# every fixed drip and retain the layer closest to the player.
+	var rain := get_node_or_null("Rain/Streaks") as MultiMeshInstance3D
+	if not rain: rain = get_node_or_null("Rain") as MultiMeshInstance3D
+	if rain:
+		var mesh := rain.multimesh
+		mesh.visible_instance_count = -1 if level == 0 else roundi(mesh.instance_count * (0.75 if level == 1 else 0.54))
+
 func walk_in(dt: float, player: Node3D, master: Node3D) -> void:
+	weather_budget()
 	if feet.is_empty():
 		var skin: Skin = load("res://assets/explorer_skin.res"); for i in skin.get_bind_count(): binds.append(skin.get_bind_pose(i))
 		bone_data.resize(binds.size() * 12); carry(player.skel); meet(player); meet(master)

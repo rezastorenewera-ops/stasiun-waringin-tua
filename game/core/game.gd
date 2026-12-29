@@ -68,11 +68,15 @@ func leave() -> void:
 	var until := Time.get_ticks_msec() + 180
 	while Time.get_ticks_msec() < until:
 		await get_tree().process_frame
-	get_tree().quit()
+	# Let the scene release its resources while the renderer and mixer
+	# are still running. The timer belongs to the tree, not this scene.
+	var tree := get_tree()
+	tree.create_timer(0.08,true,false,true).timeout.connect(tree.quit)
+	tree.unload_current_scene.call_deferred()
 func retune(what: String) -> void:      # only what the setting touches, so a slider moves without hitches
 	match what:
 		"master", "ambience", "music", "effects", "suara": Settings.sound()
-		"teks","subtitle": hud.style_captions()
+		"teks","subtitle","baseline": hud.style_captions()
 		"bright": station.brightness(Settings.bright)
 		"mouse", "stick", "invert", "tombol", "show_fps", "swipe", "shake", "buzz": pass
 		"thumb", "kontrol": hud.touch.queue_redraw(); hud.place_dialogue()

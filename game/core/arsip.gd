@@ -11,6 +11,8 @@ var area: int
 var markers := {}
 var decoy := Node3D.new()
 var ready_at := 0.0
+var last_lure := Vector3.INF
+var wary_until := 0.0
 var instrument: Model
 var WARM_AT: Array
 
@@ -36,6 +38,8 @@ func layout() -> void:
 func rebuild() -> void:
 	clear_marks()
 	instrument = null
+	last_lure = Vector3.INF
+	wary_until = 0.0
 	ready_at = clock
 	master.call_off()
 	still_for = 0.0
@@ -79,7 +83,7 @@ func begin() -> void:
 	pages(Book.OPEN[part],opening)
 
 func opening() -> void:
-	f = {"step":0,"found":{},"proof":carried.get("proof",{}).duplicate(true),"history":[]}
+	f = {"step":0,"found":{},"proof":carried.get("proof",{}).duplicate(true),"history":[],"letters":carried.get("letters",{}).duplicate()}
 	player.global_position = master.spot(ENTRANCE[area])
 	player.yaw = 0.0
 	player.rotation.y = 0.0
@@ -95,6 +99,7 @@ func opening() -> void:
 	follow_up(7.0)
 
 func after_restore() -> void:
+	if not f.has("letters"): f.letters = {}
 	if area != 1: player.collision_mask = 5
 	populate()
 
@@ -119,6 +124,15 @@ func populate() -> void:
 	if in_memory():
 		place_memory()
 		return
+	var letter: Array = Book.LETTERS[part]
+	if not f.letters.has(str(part)):
+		var corner: Vector3 = master.spot(letter[0])
+		var packet := parcel(corner,false)
+		packet.rotation.y = -0.48
+		block(packet,Vector3(0.045,0.018,0.36),Vector3(0.0,0.065,0.0),Color("a72d23"))
+		markers["surat"] = packet
+		var here := corner + Vector3.UP * 0.50
+		thing("surat",here,func() -> String: return letter[1],inspect_at.bind("surat",here),1.3)
 	rustle_at = clock + 4.5
 	var entry := current()
 	var visible_items := targets()
@@ -185,6 +199,13 @@ func examine(id: String) -> void:
 	hud.kept.modulate.a = 0.0
 	hud.hint.modulate.a = 0.0
 	hud.hint_t = 0.0
+	if id == "surat":
+		var letter: Array = Book.LETTERS[part]
+		f.letters[str(part)] = true
+		populate()
+		keep(letter[1],true)
+		hud.note(letter[1],letter[2])
+		return
 	for doc in item[3]:
 		if doc[0] != id: continue
 		f.found[id] = true
@@ -218,7 +239,7 @@ func close() -> void:
 func resolve(choice: int) -> void:
 	if not reading or not instrument or not instrument.solved(): return
 	var entry := current()
-	var voice: String = VOICES.get("%d-%d" % [part,f.step],"Aku · dalam hati")
+	var voice: String = VOICES.get("%d-%d" % [part,f.step],"")
 	var line: String = entry[5]
 	if instrument.kind == "pilih":
 		if part == 12: f.ending = choice+1
@@ -252,7 +273,7 @@ func resolve(choice: int) -> void:
 
 func depart() -> void:
 	finished.emit()
-	next_chapter(4 if part == 12 else part+1,{"charge":player.charge,"proof":f.proof,"ending":f.get("ending",0)})
+	next_chapter(4 if part == 12 else part+1,{"charge":player.charge,"proof":f.proof,"letters":f.letters,"ending":f.get("ending",0)})
 
 func journal() -> String:
 	if f.is_empty(): return Book.NAMES[part]
@@ -263,6 +284,10 @@ func journal() -> String:
 		if f.proof.has(str(id)): lines.append("%s  ·  %s" % [Book.EVIDENCE[id],"disimpan" if f.proof[str(id)] else "dilepas"])
 	lines.append("")
 	lines.append_array(f.history)
+	for id in Book.LETTERS:
+		if f.get("letters",{}).has(str(id)):
+			var letter: Array = Book.LETTERS[id]
+			lines.append("\n%s\n%s" % [letter[1],letter[2]])
 	return "\n".join(lines)
 
 func follow_up(wait := 3.0) -> void:
@@ -309,7 +334,7 @@ func events(_dt: float) -> void:
 		master.heard_at = master.spot(("t1" if side == 1 else "e1") if area == 2 else ("r1" if side == 1 else "ujung"))
 		master.hear = 5.2
 		master.path_in = 0.0
-	if area != 1 and player.brisk and player.walk > 0.5 and master.hear <= 1.6:
+	if area != 1 and player.brisk and player.walk > 0.5 and master.hear <= 1.6 and player.global_position.distance_to(master.global_position) < 12.0:
 		master.heard_at = player.global_position
 		master.hear = 2.0
 	if player.global_position.distance_to(master.global_position) < 3.3 and once("takut"):
@@ -337,16 +362,26 @@ func lure() -> void:
 	if q == origin:
 		sound.flat("dudukan",-18.0)
 		return
+	last_lure = Vector3.INF
+	wary_until = 0.0
+	# The same sound, twice in the same place, buys less time.
+	var attention := lure_time(q)
 	ready_at = clock+14.0
 	decoy.global_position = q
 	sound.at("kopling",q+Vector3.UP*0.25,-2.0,1.1,9.0)
 	master.path_in = 0.0
 	if area == 1:
 		master.bait = decoy
-		master.distracted = 6.0
+		master.distracted = attention
 	else:
 		master.heard_at = q
-		master.hear = 6.0
+		master.hear = attention
+
+func lure_time(point: Vector3) -> float:
+	var repeat := clock < wary_until and last_lure.distance_squared_to(point) < 4.0
+	last_lure = point
+	wary_until = clock+42.0
+	return 2.7 if repeat else 6.0
 
 # Close the lamp, listen at a hiding place, or carry a light-sensitive
 # object. Each recovered voice is a checkpoint, including during a chase.
@@ -383,7 +418,7 @@ func remember() -> void:
 	var event := moment()
 	hud.offer("")
 	hud.tell(event[5],4.7,event[4])
-	f.history.append(event[4]+" — "+event[5])
+	f.history.append(event[4]+" — "+event[5] if event[4] != "" else "(%s)" % event[5])
 	f.reel += 1
 	if f.reel == Book.REELS[part].size():
 		f.erase("reel")
@@ -417,8 +452,15 @@ func call_home() -> void:
 		sound.hush(1.3)
 		sound.at("ketuk",player.bone_at("head"),-11.0))
 	after(2.5,func() -> void: hud.tell("Nak? Sudah lama Ibu menunggu kamu menelepon.",3.4,"Ibu"))
-	after(6.2,func() -> void: hud.tell("Bu, waktu itu Mbah pernah minta izin?",3.0,"Aku"))
-	after(9.6,func() -> void: hud.tell("Ibu baru enam tahun. Ibu cuma mau digendong.",3.8,"Ibu"))
+	if f.letters.has("10"):
+		after(6.2,func() -> void: hud.tell("Bu, kenapa namaku ada di saku itu?",3.0,"Aku"))
+		after(9.6,func() -> void: hud.tell("Dulu Ibu kira itu nama adik Ibu.",3.8,"Ibu"))
+	elif f.proof.get("7",false):
+		after(6.2,func() -> void: hud.tell("Di pita ini, Ibu manggil siapa?",3.0,"Aku"))
+		after(9.6,func() -> void: hud.tell("Bapak. Padahal Bapak lagi gendong Ibu.",3.8,"Ibu"))
+	else:
+		after(6.2,func() -> void: hud.tell("Bu, waktu itu Mbah pernah minta izin?",3.0,"Aku"))
+		after(9.6,func() -> void: hud.tell("Ibu baru enam tahun. Ibu cuma mau digendong.",3.8,"Ibu"))
 	after(13.6,lower_phone)
 	after(14.5,func() -> void:
 		hang_up()

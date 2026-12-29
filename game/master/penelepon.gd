@@ -31,7 +31,9 @@ func choose(dt: float, player: Node3D) -> void:
 func way_to(at: Vector3) -> void:
 	var a := global_position; path = PackedVector3Array()
 	if a.distance_to(at) > 5.0 or not open_line(a + Vector3.UP * 0.9, at + Vector3.UP * 0.9) or not open_line(a + Vector3.UP * 0.35, at + Vector3.UP * 0.35):
-		path = way.get_point_path(nearest(a), nearest(at), true)
+		var destination := nearest(at)
+		path = way.get_point_path(nearest(a), destination, true)
+		if path.is_empty() or not path[-1].is_equal_approx(way.get_point_position(destination)): return
 		while path.size() > 1 and Vector2(path[0].x - a.x, path[0].z - a.z).length() + Vector2(path[1].x - a.x, path[1].z - a.z).length() < Vector2(path[0].x - path[1].x, path[0].z - path[1].z).length() * 1.10 + 0.1: path.remove_at(0)
 	path.append(at)
 func go(m: float, stop: float) -> void:
@@ -51,7 +53,10 @@ func hunt(dt: float, player: Node3D, cam: Camera3D) -> void:
 		leap -= dt; if leap <= 0.0: go(1.25, 0.42 if aimed in ["senter", "suara"] else 0.05); face(path[0] if not path.is_empty() and path.size() > 1 else goal_at)
 		return
 	choose(dt, player); var near := global_position.distance_to(player.global_position); var level := absf(global_position.y - player.global_position.y) < 0.7
-	if level and near < 1.05 and aimed == "senter" or level and near < 0.44 and not hiding: hunting = false; caught.emit(); return
+	if level and ((near < 1.05 and aimed == "senter") or (near < 0.44 and not hiding)) and in_reach(player.global_position):
+		hunting = false
+		caught.emit()
+		return
 	if aimed == "": return
 	var stop := 0.42 if aimed in ["senter", "suara"] else 0.05; var left := Vector2(goal_at.x - global_position.x, goal_at.z - global_position.z).length()
 	path_in -= dt; if path_in <= 0.0: path_in = 0.4; way_to(goal_at)

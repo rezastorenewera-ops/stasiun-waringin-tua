@@ -7,6 +7,14 @@ func run() -> void:
 	c = game.chapter
 	p = game.player
 	var hud = game.hud
+	hud.tell("Kok tahu ketukan Mbah?")
+	check(hud.line.text == "(Kok tahu ketukan Mbah?)" and not hud.speaker.visible and hud.speaker.text.is_empty(),"pikiran hanya diapit kurung")
+	hud.tell("“Nak?”",3.0,"Ibu")
+	check(hud.line.text == "Nak?" and hud.speaker.visible and hud.speaker.text == "IBU", "nama kembali saat bicara")
+	hud.tell("(Masih di sini.)")
+	check(hud.line.text == "(Masih di sini.)" and not hud.speaker.visible,"tanpa kurung ganda")
+	hud.tell("Iya, Bu.",2.0,"Aku")
+	check(hud.line.text == "Iya, Bu." and hud.speaker.visible and hud.speaker.text == "AKU","ucapan tokoh utama tetap bernama")
 	c.leaves.clear()
 	c.due.clear()
 	c.live = false

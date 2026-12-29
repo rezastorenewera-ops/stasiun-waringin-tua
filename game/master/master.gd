@@ -20,7 +20,15 @@ func in_beam(player: Node3D) -> bool:
 		var to: Vector3 = global_position + Vector3.UP * up - eye; var along := to.dot(dir); if along < 0.05 or along > 14.0 or (to - dir * along).length() > along * 0.25 + 0.34: continue
 		if open_line(eye, global_position + Vector3.UP * up): return true
 	return false
-func open_line(a: Vector3, b: Vector3) -> bool: return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1)).is_empty()
+var sight := PhysicsRayQueryParameters3D.create(Vector3.ZERO,Vector3.ONE,1)
+func open_line(a: Vector3, b: Vector3) -> bool:
+	sight.from = a
+	sight.to = b
+	return get_world_3d().direct_space_state.intersect_ray(sight).is_empty()
+
+func in_reach(target: Vector3) -> bool:
+	# A thin door can separate two people within arm's reach.
+	return open_line(global_position + Vector3.UP,target + Vector3.UP) and open_line(global_position + Vector3.UP*0.45,target + Vector3.UP*0.45)
 func on_screen(cam: Camera3D) -> bool:
 	if not visible or cam == null: return false
 	var wide := cam.global_basis.x * 0.42      # his shoulders count as well
@@ -54,7 +62,7 @@ func spot(n: String) -> Vector3: return way.get_point_position(names[n])
 func stand(at: Vector3, towards: Vector3) -> void: global_position = Vector3(at.x, height.call(at) if height.is_valid() else 0.0, at.z); face(towards); seen = 0.0; turn_t = -1.0; head.rotation = Vector3.ZERO
 func face(p: Vector3) -> void: var d := p - global_position; if Vector2(d.x, d.z).length() > 0.05: rotation = Vector3(0, atan2(-d.x, -d.z), 0); stirred = Vector2.ZERO
 func hunt_from(n: String, player: Node3D, speed := 0.7, wait := 0.0) -> void: hunting = true; pace = speed; away = wait; held = 0.0; owed = 0.0; path_in = 0.0; stand(spot(n), player.global_position); visible = wait <= 0.0
-func call_off() -> void: distracted = 0.0; hunting = false; held = 0.0; leave()
+func call_off() -> void: distracted = 0.0; bait = null; still = 0.0; path.clear(); hunting = false; held = 0.0; leave()
 func nearest(p: Vector3) -> int:      # the closest place he can get to in a straight line
 	var best := -1; var bd := 1e9
 	for i in way.get_point_ids():
@@ -64,6 +72,7 @@ func route(player: Node3D) -> void:
 	var a := global_position; var b: Vector3 = player.global_position; path = PackedVector3Array()
 	if a.distance_to(b) > 6.0 or absf(a.y - b.y) > 0.25 or not open_line(a + Vector3.UP * 0.9, b + Vector3.UP * 0.9) or not open_line(a + Vector3.UP * 0.35, b + Vector3.UP * 0.35):
 		var i := nearest(a); var j := nearest(b); path = way.get_point_path(i, j, true)
+		if path.is_empty() or not path[-1].is_equal_approx(way.get_point_position(j)): return
 		if path.size() > 1 and Vector2(path[0].x - a.x, path[0].z - a.z).length() + Vector2(path[1].x - a.x, path[1].z - a.z).length() < Vector2(path[0].x - path[1].x, path[0].z - path[1].z).length() * 1.15: path.remove_at(0)      # already past the first one
 	path.append(b)
 func advance(m: float, player: Node3D, backwards := false) -> float:      # walk m metres along the way; what is left when something stops him
@@ -105,7 +114,7 @@ func hunt(dt: float, player: Node3D, cam: Camera3D) -> void:
 	if on_screen(cam):
 		if owed >= 0.62: advance(owed, player); owed = 0.0; face(player.global_position)
 	else: advance(owed, player); owed = 0.0; face(player.global_position)
-	if near < 1.05 and not lamp and absf(global_position.y - player.global_position.y) < 0.6: hunting = false; caught.emit()
+	if near < 1.05 and not lamp and absf(global_position.y - player.global_position.y) < 0.6 and in_reach(player.global_position): hunting = false; caught.emit()
 func retreat(player: Node3D) -> void:      # the light has held him long enough: it falters, and he is further off
 	held = 0.0; player.fail([[0.0, 1.0], [0.04, 0.15], [0.09, 0.7], [0.12, 0.0], [0.34, 0.0], [0.37, 0.8], [0.42, 0.2], [0.50, 1.0]]); player.charge = maxf(player.charge - 0.035, 0.0)
 	var far := global_position.distance_to(player.global_position); var best := -1; var score := 1e9; var ahead := Vector3(-sin(player.cam_yaw), 0, -cos(player.cam_yaw)); var here := nearest(player.global_position)

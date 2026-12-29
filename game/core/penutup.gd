@@ -29,6 +29,7 @@ func begin() -> void:
 func ending() -> int: return clampi(int(f.get("ending",0)),0,3)
 func opening() -> void:
 	f.ending = carried.get("ending",0)
+	f.letters = carried.get("letters",{}).duplicate()
 	player.draining = false; player.charge = maxf(float(carried.get("charge", 0.7)), 0.5); player.torch_up = false; player.lit = false; player.arm = 0.0; player.power = 0.0; player.collision_mask = COLLIDE; player.global_position = Vector3(1.2, 0, 2.4); player.yaw = 1.62; player.rotation.y = 1.62; cam.snap(player.global_position, 1.62); locked = true; player.control = false; hud.fade = 1.0; hud.fade_to = 1.0; aim("", false); keep("Peron", true)
 	after(1.8, func() -> void: hud.card("Jam 04.12", 3.6, true)); after(6.6, func() -> void: hud.veil(0.0, 4.0)); after(9.6, free_hands); after(9.8, func() -> void: hud.tell("Hujannya udah berhenti.", 3.4)); after(14.0, func() -> void: hud.tell("KA 63 udah sampai. Pintunya kebuka.", 4.0)); after(18.8, func() -> void: hud.tell("Jejak kakinya semua ke arah gerbang. Mereka udah pulang.", 4.8); aim("Cek kantor kepala stasiun"))
 func after_restore() -> void: player.collision_mask = COLLIDE; if not has("tulis"): aim("Tulis baris terakhir di buku dinas" if has("buku") else "Cek kantor kepala stasiun")
@@ -115,7 +116,13 @@ func replay(dt: float) -> void:
 		sound.loop("pita",null,false)
 		sound.flat("padam",-12.0)
 		after(1.8,func() -> void: hud.card(LAST_LINE[ending()],5.0,true))
-		after(8.0,func() -> void: pages(Book.EPILOG[ending()] if ending() else Told.AFTER,the_end))
+		after(8.0,func() -> void: pages(final_pages(),the_end))
+
+func final_pages() -> Array:
+	if not ending(): return Told.AFTER
+	var result: Array = Book.EPILOG[ending()].duplicate()
+	if f.get("letters",{}).size() == Book.LETTERS.size(): result.append(Book.POSTSCRIPT[ending()])
+	return result
 
 func the_end() -> void:
 	locked = true

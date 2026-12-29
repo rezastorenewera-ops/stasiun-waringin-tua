@@ -109,10 +109,12 @@ func fit() -> void:
 	message.position = Vector2(page.size.x*0.08,page.size.y*0.84)
 	message.size = Vector2(page.size.x*0.48,85)
 	logo.queue_redraw()
-	place_dialogue()
-	if not Settings.touch: return
+	if not Settings.touch:
+		place_dialogue()
+		return
 	var full_ := DisplayServer.window_get_size(); var safe := DisplayServer.get_display_safe_area() if OS.has_feature("mobile") else Rect2i(Vector2i.ZERO, full_); var l := maxf(safe.position.x, 0.0); var r := maxf(full_.x - safe.end.x, 0.0)
 	if l + r > full_.x * 0.25: l = 0.0; r = 0.0
+	safe_bottom = maxf(0.0,full_.y-safe.end.y) * v.y / maxf(full_.y,1.0) / scale.y if safe.has_area() else 0.0
 	touch.margin = Vector2(maxf(l * v.x / maxf(full_.x, 1.0) / scale.x + 8.0, 24.0), maxf(r * v.x / maxf(full_.x, 1.0) / scale.x + 8.0, 24.0)); fps.position = Vector2(touch.margin.x, 12); touch.queue_redraw()
 	place_dialogue()
 # ---- one place decides when the thumbs have buttons: never over a menu, a paper, a page of the story or a recording
@@ -164,7 +166,7 @@ func story_page() -> void:
 	captions.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	captions.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	captions.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	captions.offset_bottom = -78 if t else -86
+	captions.alignment = BoxContainer.ALIGNMENT_END
 	captions.add_theme_constant_override("separation",2)
 	captions.modulate.a = 0.0
 	page.add_child(captions)
@@ -210,29 +212,71 @@ func story_page() -> void:
 	middle.add_theme_font_override("font",body)
 	more = text("›" if t else Settings.key_name("aksi"), 21, body, 0.6); more.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); more.offset_top = -70; more.offset_bottom = -40; more.modulate.a = 0.0; page.add_child(more); full(tapper); tapper.mouse_filter = Control.MOUSE_FILTER_STOP; tapper.visible = false; tap_on(tapper, func() -> void: closed.emit()); page.add_child(tapper)
 	full(last); last.alignment = BoxContainer.ALIGNMENT_CENTER; last.add_theme_constant_override("separation", 8); last.visible = false; page.add_child(last); at += 0
-# Keep the baseline anchored when a sentence wraps or the safe area changes.
+const Subtitles = preload("res://ui/subtitles.gd")
+var safe_bottom := 0.0
+var sentence := ""
+var duration := 0.0
+var chunks: Array[String] = []
+var chunk_index := 0
+
 func place_dialogue() -> void:
-	var gutter := 170.0
+	var font_size := line.get_theme_font_size("font_size")
+	var w := minf(page.size.x*0.73,font_size*35.0)
+	var offset := 0.0
 	if Settings.touch:
-		gutter = maxf(285.0, 342.0 * Settings.thumb) + maxf(touch.margin.x,touch.margin.y)
-	var w := clampf(page.size.x - 2.0*gutter, 380.0, 740.0 if Settings.touch else 920.0)
+		# Reserve the largest reachable control, whether visible or not.
+		# Keep the centre fixed when the action button appears mid-line.
+		var left := touch.margin.x + 168.0 + Touch.RING + 18.0
+		var right := touch.margin.y + 326.0*Settings.thumb + 18.0
+		var centered := page.size.x - 2.0*maxf(left,right)
+		if centered < 560.0:
+			w = minf(w,minf(560.0,page.size.x-left-right))
+			offset = clampf(0.0,left+w*0.5-page.size.x*0.5,page.size.x*0.5-right-w*0.5)
+		else:
+			w = minf(w,centered)
+	w = maxf(260.0,floorf(w)) if page.size.x >= 640 else 920.0
+	var inset := maxf(safe_bottom + 12.0,page.size.y * [0.06,0.10,0.15][Settings.baseline])
 	line.custom_minimum_size.x = w
-	captions.offset_left = -w*0.5
-	captions.offset_right = w*0.5
-	captions.offset_bottom = -roundf(page.size.y*0.072)
-	captions.offset_top = captions.offset_bottom
+	captions.offset_left = offset-w*0.5
+	captions.offset_right = offset+w*0.5
+	captions.offset_top = -roundf(inset)-font_size*4.5
+	captions.offset_bottom = -roundf(inset)
+	var thought := not speaker.visible and sentence.begins_with("(") and sentence.ends_with(")")
+	if thought:
+		var room := w-10.0-Subtitles.width(body,font_size,"()")
+		chunks = Subtitles.split(sentence.substr(1,sentence.length()-2),body,font_size,room)
+		for i in chunks.size(): chunks[i] = "(%s)" % chunks[i]
+	else:
+		chunks = Subtitles.split(sentence,body,font_size,w-10.0)
+	chunk_index = -1
+	update_chunk()
+
+func update_chunk() -> void:
+	var index := clampi(floori((1.0-line_t/maxf(duration,0.01))*chunks.size()),0,chunks.size()-1)
+	if index == chunk_index: return
+	chunk_index = index
+	line.text = chunks[index]
 
 func style_captions() -> void:
-	line.add_theme_font_size_override("font_size",[23,28,33][Settings.subtitle])
-	speaker.add_theme_font_size_override("font_size",[16,18,21][Settings.subtitle])
-	captions.reset_size()
-
-func tell(s: String, seconds := 4.0, who := "Aku · dalam hati") -> void:
-	line.text = s.strip_edges().trim_prefix('"').trim_suffix('"')
-	speaker.text = who.to_upper()
+	var sizes := [23,27,32] if Settings.touch else [27,32,38]
+	line.add_theme_font_size_override("font_size",sizes[Settings.subtitle])
+	speaker.add_theme_font_size_override("font_size",[16,18,21][Settings.subtitle] if Settings.touch else [18,21,25][Settings.subtitle])
 	place_dialogue()
-	captions.reset_size()
+
+# Unvoiced thoughts use parentheses. An explicit speaker (including Aku)
+# always means spoken dialogue. Narration uses story() independently.
+func tell(s: String, seconds := 4.0, who := "") -> void:
+	var words := s.strip_edges()
+	if (words.begins_with('"') and words.ends_with('"')) or (words.begins_with("“") and words.ends_with("”")):
+		words = words.substr(1,words.length()-2)
+	speaker.text = who.strip_edges().to_upper()
+	speaker.visible = not speaker.text.is_empty()
+	if not speaker.visible and not words.is_empty() and not (words.begins_with("(") and words.ends_with(")")):
+		words = "(" + words + ")"
+	sentence = words
+	duration = seconds
 	line_t = seconds
+	place_dialogue()
 var more: Label; var tapper := Control.new(); var notebook := ColorRect.new(); var notebook_text: Label
 func story(s: String) -> void:      # a page of the story on black; "" when it is over
 	tapper.visible = s != ""; middle.modulate.a = 0.0; middle.text = s; middle_t = 999.0 if s != "" else 0.0; middle_over = true; more.modulate.a = 0.0
@@ -320,6 +364,7 @@ func story_tick(dt: float) -> void:
 	var page_open := sheet.visible or tapper.visible or last.visible or middle_t > 0.0
 	if not page_open: line_t -= dt
 	var speaking := line_t > 0.0 and not page_open
+	if speaking and chunks.size() > 1: update_chunk()
 	captions.modulate.a = move_toward(captions.modulate.a, 1.0 if speaking else 0.0, dt * 6.0)
 	var free := not (page_open or speaking or film.visible or cinematic or fade > 0.45)
 	kept_t -= dt

@@ -95,7 +95,9 @@ func interrupt() -> void:
 		if r.randf() < 0.4:
 			await press("jeda/Catatan"); some(0.1)
 			if not hud.notebook.visible: wrong("Catatan tidak terbuka")
-			await tap(touch.size * 0.5)
+			# The centre now scrolls the journal. Tap the actual close button.
+			var back: Button = hud.notebook.get_node("Kembali")
+			await tap(back.get_global_rect().get_center())
 			if hud.notebook.visible: wrong("Catatan tidak mau ditutup")
 		if r.randf() < 0.3:
 			await press("jeda/Pengaturan"); some(0.1); var n := 0

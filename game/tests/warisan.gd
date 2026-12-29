@@ -157,6 +157,18 @@ func run() -> void:
 		check(g != null,"masuk "+Book.NAMES[id])
 		if not g: quit(1); return
 		var c = g.chapter
+		check(c.f.letters.size() == id-6,"surat dibawa ke bab berikutnya")
+		var first_lure: Vector3 = g.player.global_position
+		check(c.lure_time(first_lure) == 6.0 and c.lure_time(first_lure) < 3.0 and c.lure_time(first_lure+Vector3.LEFT*4.0) == 6.0,"pengejar belajar lokasi umpan")
+		travel(g,Book.LETTERS[id][0])
+		g.cam.snap(g.player.global_position,0.0)
+		c.seek()
+		check(c.focus.get("id") == "surat","surat dapat dijangkau")
+		c.use()
+		for tick in 7: g.frame(0.1)
+		check(c.reading and g.hud.sheet_body.text == Book.LETTERS[id][2],"isi surat")
+		g.back()
+		check(c.resume() and c.f.letters.has(str(id)) and c.journal().contains(Book.LETTERS[id][1]) and c.find("surat").is_empty(),"surat tersimpan satu kali")
 		check(g.elapsed >= 98.0,"waktu terbawa")
 		g.hud.middle_t = -1.0
 		g.hud.middle.modulate.a = 0.0
@@ -269,7 +281,9 @@ func run() -> void:
 					end.hud.tick(0.1,0)
 					await snap("akhir%d"%outcome)
 			if not ep.leaves.is_empty(): break
-		check(ep.leaves == Book.EPILOG[outcome],"epilog "+Book.ENDINGS[outcome])
+		var expected: Array = Book.EPILOG[outcome].duplicate()
+		if outcome == 3: expected.append(Book.POSTSCRIPT[outcome])
+		check(ep.leaves == expected,"epilog "+Book.ENDINGS[outcome])
 		while not ep.leaves.is_empty():
 			ep.leaf_t = 1.0
 			ep.turn_leaf()

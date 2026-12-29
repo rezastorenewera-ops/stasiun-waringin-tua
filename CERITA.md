@@ -133,6 +133,14 @@ Telepon kereta berdering. Suaranya suara Mbah: "Duduk saja, Le. Sebentar lagi sa
 
 Tiap bab lanjutan punya lima penyelidikan dan satu rangkaian tiga ingatan yang dimainkan langsung. Bukti utama tersimpan bersama checkpoint. Pemain dapat kembali ke peta sewaktu mengikuti bunyi ketukan. Saat membuka berkas atau panel teka-teki, pengejar berhenti. Pilihan terakhir tiap bab saksi memerlukan konfirmasi.
 
+### Benang Merah
+
+Ada surat pribadi di setiap bab penyelidikan keluarga, terpisah dari barang bukti kasus. Karsa ingin membuatkan baju Lebaran bagi Ratih. Salah satu sakunya kelak menyimpan karcis atas nama anak yang belum lahir. Benang merah, kelereng dan dua jari tambahan pada pola lengan menjadi penghubung antargenerasi.
+
+Jika pemain membaca amplop Ratih di Kereta Pos, ia menanyakan nama di karcis saat menelepon Ibu. Bila amplop belum dibaca tetapi pita disimpan, ia menanyakan suara di rekaman. Selain itu mereka membicarakan persetujuan yang tak pernah diberikan Ratih.
+
+Ketujuh surat membuka satu halaman tambahan sesuai akhir keluarga. Ketiga bukti utama tetap menentukan pilihan yang tersedia. Kehilangan satu surat tidak mengunci ending.
+
 ## Penutup 04.12
 
 Setelah enam puluh dua orang turun, pemain mengisi buku dinas dan menyalakan kamera di gerbang. Rekaman dan nasib keluarga mengikuti tanda tangan terakhir.

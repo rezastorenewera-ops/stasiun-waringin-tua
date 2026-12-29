@@ -101,7 +101,7 @@ const REELS := {
 		["t4","Kembalikan ke bangku kosong","diam","besi_0","Ratih kecil","Kalau aku pulang, orang yang duduk di sini nanti siapa?"]],
 	8:[
 		["b1","Berlindung di ceruk timur","diam","his_drag","Darmin","Dari sini kulihat orang melintas sampai ke seberang."],
-		["j0","Periksa jejak di papan","biasa","step_kayu_1","Aku · dalam hati","Jejaknya mengarah ke sini, dari tengah jembatan yang putus."],
+		["j0","Periksa jejak di papan","biasa","step_kayu_1","","Jejaknya mengarah ke sini, dari tengah jembatan yang putus."],
 		["h2","Putuskan sambungan palsu","gelap","telepon_putus","Darmin","Sekarang dengar baik-baik. Siapa yang masih bicara?"]],
 	9:[
 		["loket","Jawab ketukan dari laci","gelap","ketuk","Ratih kecil","Bukain, Bu. Aku janji nggak batuk lagi."],
@@ -119,3 +119,17 @@ const REELS := {
 		["peron_s","Matikan lampu halaman","saklar","padam","Suroyo","Selama lampu itu menyala, mereka masih menunggu perintah."],
 		["hall_m","Dengarkan ruang tunggu","diam","ketuk","Mbah Karsa","Le. Sampai sekarang, kalau Ibumu batuk, aku masih bangun."],
 		["loket","Buka jendela loket","biasa","gate_rattle","Aku","Mbah, dia sudah sembuh. Aku yang belum bisa pulang."]]}
+
+# A private correspondence. None of these letters is required for the verdict.
+const LETTERS := {
+	6:["hall_t","Pola baju, 1974","Lastri,\n\nKalau Ratih tidur, tolong ukur lengannya pakai benang merah ini. Lebihkan dua jari. Lebaran kemarin bajunya sudah sesak sebelum sempat dipakai.\n\nKarsa"],
+	7:["l2","Di balik bon makan","Pak,\n\nRatih tidak mau diukur. Katanya kalau Bapak pulang, Bapak sendiri yang harus mengukur. Benangnya dia ikatkan ke kelingking saya.\n\nLastri"],
+	8:["h1","Kertas pembungkus obat","Lastri,\n\nTadi malam Karsa datang ke gardu membawa baju anaknya. Di telepon ada suara minta dibukakan pintu. Karsa menunggu sampai suara itu batuk.\n\nBaru setelah itu dia menangis.\nDarmin"],
+	9:["gerbong_b","Surat dengan huruf besar","BU LASTRI\n\nBAJU RATIH SUDAH JADI. SAKUNYA DUA. SATU BUAT KELERENG. SATU BUAT TANGAN BAPAK.\n\nDi bawahnya ada jiplakan tangan kecil. Jari kelingkingnya dilingkari tinta merah."],
+	10:["k4m","Amplop tanpa perangko","Lastri,\n\nAku menemukan baju itu lagi. Di saku kiri ada kelereng. Di saku kanan ada karcis atas nama anakku. Dia bahkan belum lahir waktu baju itu dijahit.\n\nRatih"],
+	11:["c0","Surat yang dicoret","Nduk,\n\nBapak sudah mencoba menggunting karcis itu. Pagi ini dua potongannya sudah tersambung lagi. Jahitannya kecil-kecil, persis jahitanmu.\n\nKalau nanti anakmu bertanya, jangan bilang Bapak orang baik.\n\nKarsa"],
+	12:["gudang_u","Saku sebelah kanan","Nak,\n\nWaktu kamu kecil, kalau takut kamu selalu menggenggam kelingking Ibu. Malam ini Ibu melepas jahitan di saku kanan itu, satu per satu.\n\nKalau tanganmu terasa hangat, itu tangan Ibu.\n\nRatih"]}
+const POSTSCRIPT := {
+	1:"Di antara surat pembaca, Ibu menemukan pola baju itu.\nDi bawahnya tertulis nama Lastri, dengan tulisan tanganmu.",
+	2:"Ibu menjahit saku kecil di seragam jagamu.\nSetiap subuh, ada satu kelereng baru di dalamnya.",
+	3:"Di rumah, Ibu mengukur lenganmu dengan benang merah.\nSeperti dulu, dilebihkan dua jari."}

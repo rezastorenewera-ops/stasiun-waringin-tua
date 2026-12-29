@@ -1,22 +1,24 @@
 # Stasiun Waringin Tua
 
-**[Unduh v0.9.1 · Hujan di Peron](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.1)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL ini memuat sepuluh bab, tiga akhir keluarga dan satu akhir lebih awal. Ada jumpscare dan suara keras.
+**[Unduh v0.9.2 · Benang Merah](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.2)** — Android arm64, Windows dan Linux x86-64. Edisi OpenGL ini memuat sepuluh bab, tiga akhir keluarga dan satu akhir lebih awal. Ada jumpscare dan suara keras.
 
 [Tonton prolog vertikal](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Waringin-Tua.mp4) · [Cara merekam adegan](promo/README.md)
 
 Di balik karcis KA 63, kakekmu meninggalkan peringatan. Malam ini kamu akan tahu kenapa.
 
-Kamera lebih dekat ke bahu saat mendongak dan kembali ke posisi bermain setelah melewati pintu. Ada detail baru pada telepon putar dan sekring, hujan yang berubah mengikuti angin, serta [rekaman hujan lapangan](game/audio/REKAMAN.md). Permainan menyimpan cadangan checkpoint. Untuk Android, pasang langsung di atas 0.9.0 Uji. Pengguna 0.6.0 punya aplikasi dan simpanan terpisah. Lihat [panduan Android](android/BACA_DULU.txt).
+Tujuh surat dari keluarga Ratih tersebar di Bab 4–10. Surat yang ditemukan bisa dibaca lagi lewat **Catatan**. Percakapan dengan Ibu dan halaman terakhir epilog dapat berubah sesuai penemuanmu.
+
+Kamera lebih dekat ke bahu saat mendongak dan kembali ke posisi bermain setelah melewati pintu. Ada detail baru pada telepon putar dan sekring, hujan yang berubah mengikuti angin, serta [rekaman hujan lapangan](game/audio/REKAMAN.md). Permainan menyimpan cadangan checkpoint. Untuk Android, pasang langsung di atas 0.9.1 Uji. Pengguna 0.6.0 punya aplikasi dan simpanan terpisah. Lihat [panduan Android](android/BACA_DULU.txt).
 
 Layar pembuka menampilkan peringatan tentang kilatan cahaya, suara keras dan kejutan. Di menu utama, dengarkan **Peron Malam**, musik instrumental orisinal yang dibuat dengan Sound dan dipadukan dengan efek kereta dari game. Volume musik dan hujan bisa diatur terpisah di **Pengaturan → Suara**.
 
-Saat jeda, adegan tetap terlihat di balik menu. Pilih **Peta** untuk melihat posisi, arah hadap, dan jalur tertutup. Untuk langsung membuka peta saat bermain, tekan **M**, gunakan **Back** di gamepad atau ketuk ikon peta di samping tombol jeda. Dialog ditampilkan tanpa kotak latar. Atur ukurannya di **Pengaturan → Teks**.
+Saat jeda, adegan tetap terlihat di balik menu. Pilih **Peta** untuk melihat posisi, arah hadap, dan jalur tertutup. Untuk langsung membuka peta saat bermain, tekan **M**, gunakan **Back** di gamepad atau ketuk ikon peta di samping tombol jeda. Percakapan menampilkan nama pembicara. Pikiran tokoh diapit tanda kurung. Keduanya tampil tanpa kotak latar. Atur ukuran dan posisi dialog di **Pengaturan → Teks**.
 
 Peta tidak menandai tujuan atau benda kunci. Bunyi di sekitar dan catatan yang tercecer menjadi bagian dari penyelidikan. Kunci angka bisa dicoba begitu ditemukan. Mulai Bab 4, umpan suara tersedia lewat **Q**, **R3**, atau ikon gelombang. Pemain yang sudah tamat di versi lama bisa membuka **Pilih bab → Karbon Biru**.
 
 **Durasi.** Target desain untuk permainan pertama sekitar tiga jam melalui jalur panjang. Waktu sebenarnya belum diukur dengan pemain baru. Kredit menampilkan waktu main sejak awal atau sejak checkpoint versi lama, termasuk membaca dan memecahkan teka-teki. Waktu jeda tidak dihitung.
 
-[Lihat cuplikan permainan, menu dan peta](https://github.com/rezzrlnmyy/stasiun-waringin-tua/tree/unduhan#tampilan)
+[Lihat cuplikan permainan, menu dan peta](https://github.com/rezzrlnmyy/stasiun-waringin-tua/tree/unduhan#benang-merah)
 
 > **Status:** the project is being turned into a horror game, in `game/` (see [The game](#the-game)). One source, three builds:
 > [`android/`](android), [`linux/`](linux) and [`windows/`](windows) each hold that platform's build script and player notes.

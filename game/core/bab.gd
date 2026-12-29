@@ -80,11 +80,23 @@ static func checkpoint(path: String) -> Dictionary:
 	if not data.goal is String or not data.where is String or not data.torch is bool: return {}
 	for key in ["yaw","charge"]:
 		if typeof(data[key]) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(data[key]): return {}
+	if data.f.has("letters"):
+		var letters: Variant = data.f.letters
+		if not letters is Dictionary: return {}
+		for id in letters:
+			if not id is String or not id in ["6","7","8","9","10","11","12"] or not is_same(letters[id],true): return {}
+			if n != 4 and int(id) > n: return {}
+	if n == 4 and data.f.has("ending"):
+		if not data.f.ending is int or data.f.ending < 0 or data.f.ending > 3: return {}
 	if n >= 6:
 		var flags: Dictionary = data.f
 		if typeof(flags.get("step")) != TYPE_INT or flags.step < 0 or flags.step >= 5: return {}
 		if flags.has("reel") and (flags.step != 3 or typeof(flags.reel) != TYPE_INT or flags.reel < 0 or flags.reel > 2): return {}
 		if not flags.get("proof") is Dictionary or not flags.get("found") is Dictionary or not flags.get("history") is Array: return {}
+		for id in flags.proof:
+			if not id in ["7","9","11"] or not flags.proof[id] is bool: return {}
+		for line in flags.history:
+			if not line is String: return {}
 	if data.charge < 0.0 or data.charge > 1.0: return {}
 	data.elapsed = c.get_value(section,"elapsed",0.0)
 	if typeof(data.elapsed) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(data.elapsed) or data.elapsed < 0.0: return {}

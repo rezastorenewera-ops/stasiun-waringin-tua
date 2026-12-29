@@ -57,11 +57,19 @@ var c_idle: Animation; var c_walk: Animation; var c_aim: Animation; var c_raise:
 var nb := 0; var kind := PackedInt32Array(); var b_torch := 0; var b_arm: Array[int] = []; var b_spine: Array[int] = []; var b_neck: Array[int] = []; var b_foot: Array[int] = []
 var cloth: Array[MeshInstance3D] = []; var energy := 105.0; var cookie: Texture2D
 
+# The exported rig bakes a translation key on every bone, including
+# fixed joints. tests/rig.gd checks all four clips against this list.
+const TRANSLATED := ["foot.L","foot.R","head","lowerarm02.L","lowerarm02.R",
+	"lowerleg01.L","lowerleg01.R","lowerleg02.L","lowerleg02.R","root",
+	"wrist.L","wrist.R","toe.L","toe.R","pack","flashlight","switch"]
+var moving_joints := PackedInt32Array()
 func _ready() -> void:
 	c_idle = clips.get_animation("idle"); c_walk = clips.get_animation("walk"); c_aim = clips.get_animation("aim"); c_raise = clips.get_animation("raise"); clips.active = false
 	nb = skel.get_bone_count(); kind.resize(nb); b_torch = skel.find_bone("flashlight"); energy = torch.light_energy
 	for i in nb:      # 0 legs, 1 spine, 2 neck and head, 3 flashlight arm, 4 free arm
 		var n := skel.get_bone_name(i); var arm_bone := n.begins_with("clavicle") or n.begins_with("shoulder") or n.begins_with("upperarm") or n.begins_with("lowerarm") or n.begins_with("wrist") or n.begins_with("finger") or n.begins_with("metacarpal")
+		if n in TRANSLATED: moving_joints.append(i)
+		else: skel.set_bone_pose_position(i,c_idle.position_track_interpolate(2*i+1,0.0))
 		kind[i] = 3 if n in ["flashlight", "switch"] or (arm_bone and n.ends_with(".R")) else 4 if arm_bone else 1 if n.begins_with("spine") or n == "pack" else 2 if n.begins_with("neck") or n == "head" else 0
 	for n in ["spine05", "spine04", "spine03", "spine02", "spine01"]: b_spine.append(skel.find_bone(n))
 	for n in ["neck01", "neck02", "neck03", "head"]: b_neck.append(skel.find_bone(n))
@@ -241,15 +249,35 @@ func pose(dt := 0.0) -> void:
 	var ws := ease_w(walk); var a := ease_w(arm); var ti := fposmod(clock, c_idle.length); var tw := phase * c_walk.length; var ta := fposmod(clock, c_aim.length); var s := 1.0 if raise_t < 0.0 else 0.0; s *= ease_w(settle) if torch_up else 1.0; var tr := raise_t if raise_t >= 0.0 else c_raise.length
 	var m := [a * (1.0 - ws), a * (1.0 - 0.55 * ws), a * (1.0 - 0.6 * ws), a, a * (1.0 - 0.85 * ws)]
 	for i in nb:
-		var r := c_idle.rotation_track_interpolate(2 * i, ti); var p := c_idle.position_track_interpolate(2 * i + 1, ti)
-		if ws > 0.0: r = r.slerp(c_walk.rotation_track_interpolate(2 * i, tw), ws); p = p.lerp(c_walk.position_track_interpolate(2 * i + 1, tw), ws)
+		var track := 2*i
+		var k: float = m[kind[i]]
+		var r: Quaternion
+		if k < 1.0:
+			if ws < 1.0: r = c_idle.rotation_track_interpolate(track,ti)
+			if ws > 0.0:
+				var stride := c_walk.rotation_track_interpolate(track,tw)
+				r = stride if ws == 1.0 else r.slerp(stride,ws)
+		if k > 0.0:
+			var up: Quaternion
+			if s < 1.0: up = c_raise.rotation_track_interpolate(track,tr)
+			if s > 0.0:
+				var aimed := c_aim.rotation_track_interpolate(track,ta)
+				up = aimed if s == 1.0 else up.slerp(aimed,s)
+			r = up if k == 1.0 else r.slerp(up,k)
+		skel.set_bone_pose_rotation(i,r)
+	for i in moving_joints:
+		var track := 2*i+1
+		var pos := c_idle.position_track_interpolate(track,ti)
+		if ws > 0.0: pos = pos.lerp(c_walk.position_track_interpolate(track,tw),ws)
 		var k: float = m[kind[i]]
 		if k > 0.0:
-			var r2: Quaternion; var p2: Vector3
-			if s < 1.0: r2 = c_raise.rotation_track_interpolate(2 * i, tr); p2 = c_raise.position_track_interpolate(2 * i + 1, tr)
-			if s > 0.0: var ra := c_aim.rotation_track_interpolate(2 * i, ta); var pa := c_aim.position_track_interpolate(2 * i + 1, ta); r2 = ra if s >= 1.0 else r2.slerp(ra, s); p2 = pa if s >= 1.0 else p2.lerp(pa, s)
-			r = r.slerp(r2, k); p = p.lerp(p2, k)
-		skel.set_bone_pose_rotation(i, r); skel.set_bone_pose_position(i, p)
+			var up: Vector3
+			if s < 1.0: up = c_raise.position_track_interpolate(track,tr)
+			if s > 0.0:
+				var aim := c_aim.position_track_interpolate(track,ta)
+				up = aim if s == 1.0 else up.lerp(aim,s)
+			pos = pos.lerp(up,k)
+		skel.set_bone_pose_position(i,pos)
 	if sit > 0.001: seated(ease_w(sit)); feet.fresh = true
 	else: stand(dt, ws)
 	# Short recoil through the upper body. Feet and collision stay planted.
@@ -303,7 +331,10 @@ func point(dt: float, k: float) -> void:
 			bend = smoothstep(0.015,0.58,-local.y) * interest * 0.57
 	glance = glance.lerp(gaze, 1.0 - exp(-dt * 12.0))
 	reach_pitch = lerpf(reach_pitch,bend,1.0 - exp(-dt * 8.0))
-	var trunk := Quaternion(Vector3.UP,spine_turn.x * 0.2) * Quaternion(Vector3.RIGHT,(spine_turn.y - reach_pitch - stride_pitch) * 0.2) * Quaternion(Vector3.BACK,lean * 0.2)
+	# Breath catches during a hunt. Keep the hands stable at the phone.
+	var breath := sin(clock * 2.2) * 0.008 + scared * sin(clock * 4.8) * 0.012
+	breath *= (1.0 - maxf(hand_w,ease_w(walk))) * (1.0 - sit) * (1.0 - lift)
+	var trunk := Quaternion(Vector3.UP,spine_turn.x * 0.2) * Quaternion(Vector3.RIGHT,(spine_turn.y - reach_pitch - stride_pitch + breath) * 0.2) * Quaternion(Vector3.BACK,lean * 0.2)
 	for b in b_spine: turn_bone(b,trunk)
 	if k > 0.001:
 		# turning the arm also carries the lens along, so the direction is worked out again from where it ends up
@@ -316,6 +347,7 @@ func point(dt: float, k: float) -> void:
 	# the head looks where the camera looks, before the body has come round
 	var look := Vector2(clampf(angle_difference(yaw, cam_yaw), -1.2, 1.2) - spine_turn.x, clampf(cam_pitch, -0.5, 0.4) - spine_turn.y) * (0.75 if k > 0.3 else 0.5)
 	if absf(angle_difference(yaw, cam_yaw)) > 2.2: look = Vector2.ZERO
+	look.y -= breath
 	look = look.lerp(glance, clampf(hand_w * 1.6,0.0,0.85))
 	if lift > 0.0: look = look.lerp(Vector2(0.09, -0.13 + 0.025 * sin(clock * 1.8)), ease_w(lift))
 	if bow > 0.0: look = Vector2(0.0, -0.80 * bow)

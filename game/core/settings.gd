@@ -10,7 +10,7 @@ const PHONE_ABOUT := ["Paling tajam, tepi dihaluskan. Untuk HP yang kencang.", "
 const CAPS := [0, 30, 45, 60, 90, 120, 144]
 const HEIGHTS := [2160, 1600, 1440, 1200, 1080, 1050, 900, 800, 768, 720, 600, 540, 480]
 const KEYS := {"maju": [KEY_W, "Maju"], "mundur": [KEY_S, "Mundur"], "kiri": [KEY_A, "Kiri"], "kanan": [KEY_D, "Kanan"], "cepat": [KEY_SHIFT, "Jalan cepat"], "senter": [KEY_F, "Senter"], "aksi": [KEY_E, "Aksi: ambil, buka, baca"], "kocok": [KEY_R, "Kocok senter"], "umpan": [KEY_Q, "Lempar umpan"], "peta": [KEY_M, "Peta"], "jeda": [KEY_ESCAPE, "Menu jeda"]}
-const FIRST := {"phone": 1, "height": 0, "window": false, "vsync": true, "cap": 0, "bright": 1.0, "show_fps": false, "subtitle": 1, "steady": true, "smooth": 0, "master": 1.0, "ambience": 1.0, "music": 1.0, "effects": 1.0, "mouse": 1.0, "stick": 1.0, "invert": false, "swipe": 1.0, "thumb": 1.0, "buzz": true, "shake": true}
+const FIRST := {"phone": 1, "height": 0, "window": false, "vsync": true, "cap": 0, "bright": 1.0, "show_fps": false, "subtitle": 1, "baseline": 1, "steady": true, "smooth": 0, "master": 1.0, "ambience": 1.0, "music": 1.0, "effects": 1.0, "mouse": 1.0, "stick": 1.0, "invert": false, "swipe": 1.0, "thumb": 1.0, "buzz": true, "shake": true}
 static var quality := LITE
 static var chosen := false          # false until a mode has been picked, by the player or for the graphics card
 static var note := ""               # something to tell on the title page
@@ -21,6 +21,7 @@ static var cap := 0
 static var bright := 1.0
 static var show_fps := false
 static var subtitle := 1
+static var baseline := 1
 static var steady := true           # light mode: give up resolution before smoothness
 static var smooth := 0              # light mode: multisampling 0 / 2x / 4x
 static var master := 1.0
@@ -44,6 +45,7 @@ static func read() -> void:
 	if touch: cap = 60; smooth = 0
 	var c := ConfigFile.new(); if c.load(FILE) != OK: return
 	phone = clampi(int(c.get_value("gambar", "hp", phone)), 0, 2); swipe = clampf(float(c.get_value("kontrol", "geser", swipe)), 0.2, 3.0); thumb = clampf(float(c.get_value("kontrol", "ukuran", thumb)), 0.8, 1.4); buzz = bool(c.get_value("kontrol", "getar", buzz)); shake = bool(c.get_value("kontrol", "goyang", shake))
+	baseline = clampi(int(c.get_value("teks","posisi",1)),0,2)
 	subtitle = clampi(int(c.get_value("teks","ukuran",1)),0,2)
 	chosen = c.has_section_key("gambar", "mode"); quality = clampi(int(c.get_value("gambar", "mode", LITE)), 0, LITE)
 	height = maxi(int(c.get_value("gambar", "tinggi", 0)), 0); window = bool(c.get_value("gambar", "jendela", window)); vsync = bool(c.get_value("gambar", "vsync", vsync)); cap = int(c.get_value("gambar", "batas_fps", cap)); cap = cap if cap in CAPS else 0; bright = clampf(float(c.get_value("gambar", "terang", bright)), 0.6, 1.6); show_fps = bool(c.get_value("gambar", "fps", show_fps)); steady = bool(c.get_value("gambar", "jaga_lancar", steady)); smooth = clampi(int(c.get_value("gambar", "penghalus", smooth)), 0, 2)
@@ -54,6 +56,7 @@ static func read() -> void:
 static func write() -> void:
 	var c := ConfigFile.new(); c.load(FILE); c.set_value("gambar", "mode", quality); c.set_value("gambar", "tinggi", height); c.set_value("gambar", "jendela", window); c.set_value("gambar", "vsync", vsync); c.set_value("gambar", "batas_fps", cap); c.set_value("gambar", "terang", bright); c.set_value("gambar", "fps", show_fps); c.set_value("gambar", "jaga_lancar", steady); c.set_value("gambar", "penghalus", smooth)
 	c.set_value("teks","ukuran",subtitle)
+	c.set_value("teks","posisi",baseline)
 	c.set_value("suara", "utama", master); c.set_value("suara", "suasana", ambience); c.set_value("suara", "musik", music); c.set_value("suara", "efek", effects); c.set_value("kontrol", "mouse", mouse); c.set_value("kontrol", "stik", stick); c.set_value("kontrol", "balik", invert)
 	c.set_value("gambar", "hp", phone); c.set_value("kontrol", "geser", swipe); c.set_value("kontrol", "ukuran", thumb); c.set_value("kontrol", "getar", buzz); c.set_value("kontrol", "goyang", shake)
 	if c.has_section("tombol"): c.erase_section("tombol")
@@ -173,7 +176,7 @@ static func bind(a: String, k: int) -> void:      # a key that is already taken 
 static func put(a: String, k: int) -> void:
 	keys[a] = k; if k == KEYS[a][0]: keys.erase(a)
 static func reset(tab: String) -> void:
-	for k in {"teks":["subtitle"], "grafis": ["height", "window", "vsync", "cap", "bright", "show_fps", "steady", "smooth", "phone"], "suara": ["master", "ambience", "music", "effects"], "kontrol": ["mouse", "stick", "invert", "swipe", "thumb", "buzz", "shake"]}[tab]: set_value(k, 60 if k == "cap" and touch else FIRST[k])
+	for k in {"teks":["subtitle","baseline"], "grafis": ["height", "window", "vsync", "cap", "bright", "show_fps", "steady", "smooth", "phone"], "suara": ["master", "ambience", "music", "effects"], "kontrol": ["mouse", "stick", "invert", "swipe", "thumb", "buzz", "shake"]}[tab]: set_value(k, 60 if k == "cap" and touch else FIRST[k])
 	if tab == "kontrol": keys = {}; actions()
 static func set_value(k: String, v: Variant) -> void:
 	match k:
@@ -184,6 +187,7 @@ static func set_value(k: String, v: Variant) -> void:
 		"bright": bright = v
 		"show_fps": show_fps = v
 		"subtitle": subtitle = v
+		"baseline": baseline = clampi(int(v),0,2)
 		"steady": steady = v; reset_scale()
 		"smooth": smooth = v
 		"master": master = v
@@ -198,7 +202,7 @@ static func set_value(k: String, v: Variant) -> void:
 		"thumb": thumb = v
 		"buzz": buzz = v
 		"shake": shake = v
-static func get_value(k: String) -> Variant: return {"subtitle":subtitle,"height": height, "window": window, "vsync": vsync, "cap": cap, "bright": bright, "show_fps": show_fps, "steady": steady, "smooth": smooth, "master": master, "ambience": ambience, "music": music, "effects": effects, "mouse": mouse, "stick": stick, "invert": invert, "phone": phone, "swipe": swipe, "thumb": thumb, "buzz": buzz, "shake": shake}[k]
+static func get_value(k: String) -> Variant: return {"baseline":baseline,"subtitle":subtitle,"height": height, "window": window, "vsync": vsync, "cap": cap, "bright": bright, "show_fps": show_fps, "steady": steady, "smooth": smooth, "master": master, "ambience": ambience, "music": music, "effects": effects, "mouse": mouse, "stick": stick, "invert": invert, "phone": phone, "swipe": swipe, "thumb": thumb, "buzz": buzz, "shake": shake}[k]
 static func actions() -> void:
 	var more := {"maju": [KEY_UP], "mundur": [KEY_DOWN], "kiri": [KEY_LEFT], "kanan": [KEY_RIGHT], "jeda": [KEY_P], "fps": [KEY_F3]}
 	for a in KEYS.keys() + ["fps", "lihat_kiri", "lihat_kanan", "lihat_atas", "lihat_bawah"]:

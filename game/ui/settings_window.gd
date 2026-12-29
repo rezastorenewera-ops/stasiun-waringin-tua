@@ -29,6 +29,7 @@ func _ready() -> void:
 	# ---- Grafis
 	choice("grafis", "mode", "Mode grafis", "", Settings.PHONE if Settings.touch else Settings.MODES); choice("grafis", "height", "Resolusi", "", []); toggle("grafis", "full", "Layar penuh", "Mati: game berjalan di dalam jendela biasa."); toggle("grafis", "vsync", "Sinkron vertikal (VSync)", "Mencegah gambar terlihat sobek saat bergerak."); choice("grafis", "cap", "Batas FPS", "Membatasi FPS membuat %s lebih dingin dan baterainya lebih awet." % ("HP" if Settings.touch else "laptop"), ["Tanpa batas", "30", "45", "60", "90", "120", "144"])
 	slide("grafis", "bright", "Kecerahan", "Atur sampai sudut tergelap masih samar terlihat.", 0.6, 1.6, 100.0, "%"); choice("grafis", "smooth", "Penghalus tepi", "Menghaluskan garis bergerigi. Sedikit lebih berat.", ["Mati", "MSAA 2x", "MSAA 4x"]); toggle("grafis", "steady", "Jaga kelancaran", "Saat FPS rendah, resolusi 3D dan penghalus tepi turun sementara." if Settings.touch else "Resolusi turun sementara saat FPS rendah."); toggle("grafis", "show_fps", "Tampilkan FPS", "Angka di pojok kiri atas." if Settings.touch else "Angka di pojok kiri atas. Tombol cepat: F3.")
+	choice("teks","baseline","Posisi dialog","Jarak teks dari tepi bawah layar.",["Rendah","Standar","Lebih tinggi"])
 	choice("teks","subtitle","Ukuran dialog","Ukuran nama pembicara dan teks percakapan.",["Kecil","Sedang","Besar"])
 	# ---- Suara
 	slide("suara", "master", "Volume utama", "Semua suara.", 0.0, 1.0, 100.0, "%"); slide("suara", "ambience", "Suasana", "Hujan, dengung lampu, dan nada tegang.", 0.0, 1.0, 100.0, "%"); slide("suara", "music", "Musik menu", "Peron Malam", 0.0, 1.0, 100.0, "%"); slide("suara", "effects", "Efek", "Langkah kaki, senter, pintu, dan bunyi di sekitarmu.", 0.0, 1.0, 100.0, "%")
@@ -82,7 +83,7 @@ func fill() -> void:      # show what is set now
 	for v in Settings.sizes(): r.add_item("%d × %d" % [v.x, v.y]); r.set_item_metadata(r.item_count - 1, v.y); if v.y == Settings.height: sel = r.item_count - 1
 	r.select(sel); r.get_parent().get_parent().set_meta("help", "Ukuran jendela game." if Settings.window else "Gambar 3D dibuat sebesar ini lalu dipaskan ke layar. Tulisan tetap tajam. Makin kecil, makin ringan.")
 	fields.full.button_pressed = not Settings.window; for k in ["vsync", "steady", "show_fps", "invert", "shake", "buzz"]: fields[k].button_pressed = Settings.get_value(k)
-	fields.subtitle.select(Settings.subtitle); fields.cap.select(maxi(Settings.CAPS.find(Settings.cap), 0)); fields.smooth.select(Settings.smooth)
+	fields.baseline.select(Settings.baseline); fields.subtitle.select(Settings.subtitle); fields.cap.select(maxi(Settings.CAPS.find(Settings.cap), 0)); fields.smooth.select(Settings.smooth)
 	for k in ["bright", "master", "ambience", "music", "effects", "mouse", "stick", "swipe", "thumb"]: var s: HSlider = fields[k]; s.set_value_no_signal(Settings.get_value(k)); s.value_changed.emit(s.value)
 	for k in ["smooth", "steady"]: fields[k].get_parent().get_parent().visible = light      # the other modes have both built in
 	for b in key_buttons: key_buttons[b].text = Settings.key_name(b)
@@ -100,6 +101,7 @@ func picked(key: String, i: int) -> void:
 		"cap": Settings.cap = Settings.CAPS[i]
 		"smooth": Settings.smooth = i
 		"subtitle": Settings.subtitle = i
+		"baseline": Settings.baseline = i
 	fill(); about.text = fields[key].get_parent().get_parent().get_meta("help"); changed.emit("layar" if key == "height" else key)
 func open_tab(t: String) -> void:
 	at = t; for k in pages: pages[k].get_parent().get_parent().visible = k == t; tabs[k].set_pressed_no_signal(k == t)
