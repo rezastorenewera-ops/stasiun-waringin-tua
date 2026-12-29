@@ -5,7 +5,7 @@
 - **[Android 7+ · arm64 · APK Uji](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua-0.9.3-uji.apk)** · 151.2 MB
 - **[Windows · x86-64 · ZIP](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.3_Windows.zip)** · 146.4 MB
 - **[Linux · x86-64 · tar.gz](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/StasiunWaringinTua_v0.9.3_Linux.tar.gz)** · 137.9 MB
-- [Video prolog vertikal · MP4](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Waringin-Tua.mp4) · 53.7 MB
+- [Tiga Ketukan · Prolog vertikal · MP4](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Tiga-Ketukan.mp4) · 59.0 MB
 - [SHA-256 untuk ketiga paket dan video](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/SHA256SUMS)
 
 Baca [petunjuk pemasangan dan catatan rilis](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.3). Android Uji bisa dipasang di atas 0.9.2 Uji. Simpan aplikasi lama sampai pembaruan selesai.
@@ -55,6 +55,7 @@ Menu utama memadukan hujan dan musik orisinal **Peron Malam**. Pengaturan suara 
 
 ## Arsip
 
+- [Prolog vertikal versi awal](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Waringin-Tua.mp4)
 - [0.9.2 · Benang Merah](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.2) · [SHA-256](SHA256SUMS-0.9.2)
 - [0.9.1 · Hujan di Peron](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.1) · [SHA-256](SHA256SUMS-0.9.1)
 - [0.9.0 · Karcis Karsa](https://github.com/rezzrlnmyy/stasiun-waringin-tua/releases/tag/v0.9.0) · [SHA-256](SHA256SUMS-0.9.0)
