@@ -54,12 +54,12 @@ func read_now(id: String) -> void:
 	if id == "buku": f.buku = true; aim("Tulis baris terakhir di buku dinas", false)
 func close() -> void:
 	super.close(); if not has("tulis") or not once("selesai"): return
-	after(0.8, func() -> void: station.lamp("kantor", false); sound.at("saklar", Vector3(5.6, 2.2, 9.0), -10.0)); after(1.6, func() -> void: station.darken(true); sound.at("saklar", Vector3(0.6, 2.8, 8.0), -8.0)); after(2.4, func() -> void: hud.tell(["Dinas selesai, Pak. Besok aku bawa buku ini ke koran.","Maaf, Mbah. Besok semua orang akan tahu.","Pak, pulanglah. Aku yang jaga mulai malam ini.","Ibu akan membawa ketiga bukti ini ke koran."][ending()], 4.5, "Aku")); after(3.0, func() -> void: aim("Tinggalkan kamera di gerbang" if ending() == 2 else "Pulang lewat gerbang"); keep("Kantor", true))
+	after(0.8, func() -> void: station.lamp("kantor", false); sound.at("saklar", Vector3(5.6, 2.2, 9.0), -10.0)); after(1.6, func() -> void: station.darken(true); sound.at("saklar", Vector3(0.6, 2.8, 8.0), -8.0)); after(2.4, func() -> void: hud.tell(["Dinas selesai, Pak. Besok aku bawa buku ini ke koran.","Maaf, Mbah. Besok semua orang akan tahu.","Pak, pulanglah. Aku yang jaga mulai malam ini.","Ibu akan membawa ketiga bukti ini ke koran."][ending()], 4.5, "Nayla")); after(3.0, func() -> void: aim("Tinggalkan kamera di gerbang" if ending() == 2 else "Pulang lewat gerbang"); keep("Kantor", true))
 
 # ---- the only film he takes himself
 const SHOTS := [[Vector3(0.55, 1.62, 14.3), Vector3(0.1, 1.15, 2.0), 58.0, 7.0], [Vector3(0.55, 1.62, 13.9), Vector3(-3.6, 1.2, 4.0), 52.0, 5.5], [Vector3(0.55, 1.62, 12.6), Vector3(0.55, 1.35, 20.0), 56.0, 5.0]]
 func record() -> void:
-	f.rekam = true; aim("", false); hud.offer(""); locked = true; player.control = false; due.clear(); hud.tell("Bu, tolong simpan ini." if ending() == 2 else "Kameranya. Akhirnya kepakai juga.", 3.2,"Aku"); after(3.4, func() -> void: hud.veil(1.0, 0.5)); after(4.4, func() -> void: film = 0.0; shot = -1)
+	f.rekam = true; aim("", false); hud.offer(""); locked = true; player.control = false; due.clear(); hud.tell("Bu, tolong simpan ini." if ending() == 2 else "Kameranya. Akhirnya kepakai juga.", 3.2,"Nayla"); after(3.4, func() -> void: hud.veil(1.0, 0.5)); after(4.4, func() -> void: film = 0.0; shot = -1)
 # Hold the final composition on the consequences of the signature.
 const FINAL_SHOT := {
 	1:[Vector3(6.9,1.5,7.55),Vector3(5.67,0.91,9.28),46.0,5.0],

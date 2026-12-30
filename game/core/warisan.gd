@@ -8,24 +8,24 @@ const NAMES := {6:"Karbon Biru",7:"Kamar Tiga",8:"Suara di Kawat",9:"Anak di Lok
 const AREAS := {6:1,7:2,8:3,9:1,10:2,11:3,12:1}
 const OPEN := {
 	6:["KA 63 kembali. Semua pintunya masih terkunci.\nDi balik kaca ada anak kecil membawa kotak jahit merah.",
-		"Di rumah, Ibu masih menyimpan kotak yang sama.\nDi tutupnya ada goresan namanya. Ratih."],
-	7:["Ibu selalu bilang, malam itu dia tidur di rumah.\nDi lutut Karsa ada anak enam tahun. Namanya tak masuk daftar."],
+		"Di rumah, Ibu masih menyimpan kotak yang sama.\nDi tutupnya ada goresan namanya. Ratih.", "Nayla, cari tahu kenapa nama Ibu ada di kereta ini."],
+	7:["Ibu selalu bilang, malam itu dia tidur di rumah.\nDi lutut Karsa ada anak enam tahun. Namanya tak masuk daftar.\nAnak itu Ibu. Dan kursinya masih menunggu pengganti."],
 	8:["Di ujung rekaman terdengar dua suara Darmin.\nYang pertama kehabisan napas. Yang kedua tidak pernah menarik napas."],
-	9:["31 Agustus 1974. Empat menit sebelum tengah malam.\nDi laci loket ada anak kecil yang takut batuk."],
+	9:["31 Agustus 1974. Empat menit sebelum tengah malam.\nDi laci loket ada anak kecil yang takut batuk.", "Yang dijanjikan malam itu belum lahir.\nNamanya Nayla."],
 	10:["Ada satu gerbong yang tak tercatat di jadwal.\nDi sinilah surat-surat yang tak pernah sampai disimpan."],
 	11:["Jam di gardu sudah bergerak.\nTinggal satu salinan perjanjian yang belum ditemukan."],
-	12:["04.06. Kereta kembali ke peron yang sama.\nKali ini ada seseorang di seberang telepon yang mau menunggu."]}
+	12:["04.06. Kereta kembali ke peron yang sama.\nDi seberang telepon, Ibu menunggu. Nayla, ini pilihanmu, bukan pilihan Mbah."]}
 const EPILOG := {
 	0:["Pagi itu, kamu membawa buku dinas ke kantor koran.","Di bawah tulisanmu muncul sebaris tinta basah.\n“Terima kasih sudah menggantikan saya malam ini.”\nSuroyo"],
 	1:["Koran pagi itu memuat nama Karsa.\nUntuk pertama kalinya, di sebelah nama Suroyo tertulis “tidak bersalah”.","Ibu melepas foto Mbah dari dinding.\nMalamnya, dari gardu kosong, terdengar dua ketukan cepat. Satu pelan.","Ibu mengangkat tangan, lalu menurunkannya lagi.\nKali ini pintu itu tidak dibuka."],
 	2:["Kamera itu sampai di rumah. Kamu tidak.\nDi halaman terakhir buku dinas, tulisanmu terus berulang.","“04.12. Semua penumpang sudah turun. Saya masih menunggu.”","Setiap malam Ibu datang membawa dua bungkus nasi.\nPaginya, satu sudah kosong."],
-	3:["Tiga saksi. Tiga salinan. Tak satu pun memuat persetujuanmu.\nUntuk pertama kalinya, nomor 63 dibiarkan kosong.","Ibu menyerahkan rekaman itu ke redaksi sendiri.\nDi rumah, kalian memasang kembali foto Mbah.","Dua ketukan cepat. Satu pelan.\nKali ini dari dalam rumah. Ibu sedang mengajari anak tetangga menjahit."]}
+	3:["Tiga saksi. Tiga salinan. Tak satu pun memuat persetujuanmu.\nUntuk pertama kalinya, nomor 63 dibiarkan kosong.","Ibu menyerahkan rekaman itu ke redaksi sendiri.\nDi rumah, Nayla dan Ibu memasang kembali foto Mbah.","Dua ketukan cepat. Satu pelan.\nKali ini dari dalam rumah. Ibu sedang mengajari anak tetangga menjahit."]}
 const ENDINGS := ["Dinas Selesai","Nama di Koran","Penjaga Baru","Pintu Rumah"]
 const DECISIONS := {
 	7:["Simpan pita sebagai bukti", "Putar sampai habis untuk Ibu"],
 	9:["Simpan cetakan jempol Ratih", "Kembalikan ke kotak jahit"],
 	11:["Bawa lembar asli Darmin", "Kuburkan di bawah lentera"],
-	12:["Karsa harus bertanggung jawab", "Aku yang akan berjaga", "Batalkan perjanjian dengan tiga bukti"]}
+	12:["Karsa harus bertanggung jawab", "Nayla yang akan berjaga", "Batalkan perjanjian dengan tiga bukti"]}
 const EVIDENCE := {7:"Pita Ratih",9:"Cap jempol anak",11:"Lembar Darmin"}
 # destination, case, alarm, sources, instrument, result
 # Instruments: lock, chronological chain, relay board, winding circuit, deduction, choice.
@@ -97,7 +97,7 @@ const REELS := {
 		["gudang","Hidupkan genset","saklar","genset_hidup","Lastri","Itu bukan suara bapakmu. Dia masih di loket, Nak."]],
 	7:[
 		["k3","Ambil kaleng film","biasa","ambil","Karsa","Pegang yang erat. Jangan sampai tutupnya lepas."],
-		["d1","Cuci film di dapur","gelap","drop_1","Aku","Ada Ibu di situ. Di kaca, di belakang kursi Mbah."],
+		["d1","Cuci film di dapur","gelap","drop_1","Nayla","Ada Ibu di situ. Di kaca, di belakang kursi Mbah."],
 		["t4","Kembalikan ke bangku kosong","diam","besi_0","Ratih kecil","Kalau aku pulang, orang yang duduk di sini nanti siapa?"]],
 	8:[
 		["b1","Berlindung di ceruk timur","diam","his_drag","Darmin","Dari sini kulihat orang melintas sampai ke seberang."],
@@ -117,8 +117,8 @@ const REELS := {
 		["r2","Lepaskan kabel dari rel","gelap","besi_1","Darmin","Terima kasih, Nak. Sudah bertahun-tahun aku ingin melepaskannya."]],
 	12:[
 		["peron_s","Matikan lampu halaman","saklar","padam","Suroyo","Selama lampu itu menyala, mereka masih menunggu perintah."],
-		["hall_m","Dengarkan ruang tunggu","diam","ketuk","Mbah Karsa","Le. Sampai sekarang, kalau Ibumu batuk, aku masih bangun."],
-		["loket","Buka jendela loket","biasa","gate_rattle","Aku","Mbah, dia sudah sembuh. Aku yang belum bisa pulang."]]}
+		["hall_m","Dengarkan ruang tunggu","diam","ketuk","Mbah Karsa","Nduk. Sampai sekarang, kalau Ibumu batuk, aku masih bangun."],
+		["loket","Buka jendela loket","biasa","gate_rattle","Nayla","Mbah, dia sudah sembuh. Aku yang belum bisa pulang."]]}
 
 # A private correspondence. None of these letters is required for the verdict.
 const LETTERS := {
@@ -126,9 +126,9 @@ const LETTERS := {
 	7:["l2","Di balik bon makan","Pak,\n\nRatih tidak mau diukur. Katanya kalau Bapak pulang, Bapak sendiri yang harus mengukur. Benangnya dia ikatkan ke kelingking saya.\n\nLastri"],
 	8:["h1","Kertas pembungkus obat","Lastri,\n\nTadi malam Karsa datang ke gardu membawa baju anaknya. Di telepon ada suara minta dibukakan pintu. Karsa menunggu sampai suara itu batuk.\n\nBaru setelah itu dia menangis.\nDarmin"],
 	9:["gerbong_b","Surat dengan huruf besar","BU LASTRI\n\nBAJU RATIH SUDAH JADI. SAKUNYA DUA. SATU BUAT KELERENG. SATU BUAT TANGAN BAPAK.\n\nDi bawahnya ada jiplakan tangan kecil. Jari kelingkingnya dilingkari tinta merah."],
-	10:["k4m","Amplop tanpa perangko","Lastri,\n\nAku menemukan baju itu lagi. Di saku kiri ada kelereng. Di saku kanan ada karcis atas nama anakku. Dia bahkan belum lahir waktu baju itu dijahit.\n\nRatih"],
+	10:["k4m","Amplop tanpa perangko","Lastri,\n\nAku menemukan baju itu lagi. Di saku kiri ada kelereng. Di saku kanan ada karcis atas nama Nayla. Dia bahkan belum lahir waktu baju itu dijahit.\n\nRatih"],
 	11:["c0","Surat yang dicoret","Nduk,\n\nBapak sudah mencoba menggunting karcis itu. Pagi ini dua potongannya sudah tersambung lagi. Jahitannya kecil-kecil, persis jahitanmu.\n\nKalau nanti anakmu bertanya, jangan bilang Bapak orang baik.\n\nKarsa"],
-	12:["gudang_u","Saku sebelah kanan","Nak,\n\nWaktu kamu kecil, kalau takut kamu selalu menggenggam kelingking Ibu. Malam ini Ibu melepas jahitan di saku kanan itu, satu per satu.\n\nKalau tanganmu terasa hangat, itu tangan Ibu.\n\nRatih"]}
+	12:["gudang_u","Saku sebelah kanan","Nayla,\n\nWaktu kamu kecil, kalau takut kamu selalu menggenggam kelingking Ibu. Malam ini Ibu melepas jahitan di saku kanan itu, satu per satu.\n\nKalau tanganmu terasa hangat, itu tangan Ibu.\n\nRatih"]}
 const POSTSCRIPT := {
 	1:"Di antara surat pembaca, Ibu menemukan pola baju itu.\nDi bawahnya tertulis nama Lastri, dengan tulisan tanganmu.",
 	2:"Ibu menjahit saku kecil di seragam jagamu.\nSetiap subuh, ada satu kelereng baru di dalamnya.",

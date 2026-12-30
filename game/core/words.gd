@@ -1,11 +1,11 @@
 extends RefCounted
 ## Everything that is written or said in chapter one.
-const PHONE := ["\"Halo? Waringin Tua?\"", "\"Kereta enam tiga masih menunggu di sinyal masuk.\"", "\"Ada yang titip pesan. Katanya kamu kenal ketukan ini.\"", "\"Beri tanda berangkat. Nanti semua bisa pulang. Kamu juga.\""]
+const PHONE := ["\"Halo? Waringin Tua?\"", "\"Nayla. Kereta enam tiga masih menunggu di sinyal masuk.\"", "\"Mbahmu menitipkan ketukan ini untukmu.\"", "\"Beri tanda berangkat. Nanti semua bisa pulang. Kamu juga, Nduk.\""]
 const CAUGHT := ["Tangan di bahumu. Dingin.", "\"Peron ditutup, Nak.\"", "Dia sudah berdiri di belakangmu.", "\"Pulang, Nak. Belum waktunya.\""]
 const FIRST := "Dia nggak nyakitin aku. Dia cuma nganterin aku balik ke tempat terang."
 const FILM_IN := "Kamu ingat sampai di rumah dan membuka ransel.\nDi kameramu ada tujuh rekaman yang tak pernah kamu ambil."
 const FILM_OUT := "Gerbangnya nggak pernah kebuka."
-const FILM_LAST := "Kamu nggak pernah pulang.\nKamu naik ke kereta itu."
+const FILM_LAST := "Nayla nggak pernah pulang.\nKamu naik ke kereta itu."
 const NOTES := {
 	"catatan_1": ["Di meja loket", "14 September 1974\n\nSudah dua minggu KA 63 hilang. Pak Suroyo, kepala stasiun kami, ikut hilang. Tapi tiap malam saya masih lihat beliau berdiri di peron.\n\nKalau lampu nyala, beliau diam saja. Tadi sekring genset saya cabut sebentar. Begitu gelap, tahu-tahu beliau sudah di belakang saya.\n\nSekringnya saya tinggal di sini. Saya kapok jaga malam."],
 	"catatan_2": ["Catatan montir", "12 September 1974\n\nEngkolnya berat lagi. Bahu saya masih sakit. Tadi baru di putaran keempat mesinnya mau hidup.\n\nAda yang aneh. Setiap kali lampu berkedip, bayangan di kaca makin besar.\n\nSaya kerja sendiri malam ini."],

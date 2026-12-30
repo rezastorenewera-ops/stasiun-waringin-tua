@@ -4,7 +4,7 @@
 
 [Tiga Ketukan · Prolog Ambang Interactive](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Prolog-Ambang-Interactive.mp4) · [Poster](https://github.com/rezzrlnmyy/stasiun-waringin-tua/raw/unduhan/Sampul-Ambang-Interactive.png) · [Cara merekam adegan](promo/README.md)
 
-Di balik karcis KA 63, kakekmu meninggalkan peringatan. Malam ini kamu akan tahu kenapa.
+Namamu Nayla. Di balik karcis KA 63, Mbah Karsa meninggalkan peringatan untuk cucunya. Malam ini kamu akan tahu kenapa Ibu melarangmu ke stasiun itu.
 
 Di versi 0.9.4, karakter mengerem saat berbalik dari maju ke mundur. Setelah jeda atau adegan telepon, kamera melepaskan sisa geseran. Saat FPS terus rendah, pengaturan otomatis di HP merespons lebih awal.
 

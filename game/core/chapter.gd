@@ -35,7 +35,7 @@ func layout() -> void:
 # ---- start, checkpoints
 func opening() -> void:      # a new night
 	player.draining = false; player.charge = 1.0; aim("Masuk ke stasiun"); keep("Peron", true)
-	hud.veil(0.0, 2.6); after(1.2, func() -> void: hud.card("Bab 1: Kereta Terakhir", 4.2)); after(6.4, func() -> void: hud.tell("Di sinilah Mbah turun. Kenapa cuma dia?", 5.0))
+	hud.veil(0.0, 2.6); after(1.2, func() -> void: hud.card("Bab 1: Kereta Terakhir", 4.2)); after(6.4, func() -> void: hud.tell("Di sinilah Mbah turun. Kenapa cuma dia yang pulang?", 5.0))
 func after_restore() -> void:
 	lost = -1.0; crank = -1.0; if has("listrik") and not has("berdering"): ring(3.0)      # closed the game in the quiet before the telephone
 func rebuild() -> void:      # the station as the marks say it is
@@ -147,11 +147,11 @@ func phone() -> void:
 	var t := 2.0; for l in Words.PHONE: after(t, func() -> void: hud.tell(l, 2.9, "Penelepon")); t += 3.1
 	after(9.0, func() -> void: sound.hush(2.4))
 	after(9.74, func() -> void: sound.at("ketuk", player.bone_at("head"), -8.0, 1.0, 2.0))
-	after(t + 0.2, func() -> void: hud.tell("Kok tahu ketukan Mbah?", 1.9, "Aku"); sound.at("telepon_putus", player.global_position + Vector3.UP * 1.6, -14.0, 1.0, 1.5))
+	after(t + 0.2, func() -> void: hud.tell("Dia tahu namaku. Dia tahu ketukan Mbah.", 2.6, "Nayla"); sound.at("telepon_putus", player.global_position + Vector3.UP * 1.6, -14.0, 1.0, 1.5))
 	after(t + 2.2 - 0.84, lower_phone)
 	after(t + 2.2, func() -> void: hang_up(); aim("Baca buku dinas di meja"); keep("Kantor Kepala Stasiun"))
 func close() -> void:
-	super.close(); if has("buku") and not has("tuas") and once("rencana"): after(0.6, func() -> void: hud.tell("Jadi keretanya ditahan. Nggak pernah diberangkatkan.", 4.6)); after(5.8, func() -> void: hud.tell("Terus siapa yang nelepon tadi?", 5.0))
+	super.close(); if has("buku") and not has("tuas") and once("rencana"): after(0.6, func() -> void: hud.tell("Jadi Pak Suroyo menahan keretanya. Dia nggak pernah diberangkatkan.", 4.6)); after(5.8, func() -> void: hud.tell("Yang nelepon tadi mau aku yang memberi tanda. Gerbangnya terkunci. Kalau keretanya berangkat, mungkin kami semua bisa pulang.", 5.0))
 func disc() -> void: work(Vector3(3.74, 1.40, 8.9), 1.1, func() -> void: f.papan = true; station.prop("papan").visible = false; sound.at("ambil", player.global_position + Vector3.UP, -6.0); hud.tell("Di foto lama, Mbah pegang papan ini.", 3.5); aim("Tarik tuas sinyal di pojok kantor"))
 func pull() -> void:
 	if not (has("buku") and has("papan")): hud.tell("Tuas sinyal. Aku belum tahu urutannya." if not has("buku") else "Ada bekas cat hijau di pegangannya.", 4.0); return
@@ -200,7 +200,7 @@ func send() -> void:
 	after(17.0, func() -> void: hud.tell("Lampunya nyala. Di dalamnya penuh orang...", 4.0)); after(20.2, func() -> void: look_to = PI / 2 - 0.35)
 	after(21.0, func() -> void: master.stand(Vector3(-5.75, 0, 2.2), Vector3(-1.3, 0, 2.9)); master.visible = true; look_to = PI / 2 - 0.10)      # on the other side of the track, when the last carriage has gone by
 	after(23.0, func() -> void: player.release_phone(); hold = ""; station.prop("papan_tangan").visible = false; player.reach(Vector3.ZERO, false, 1.6))
-	after(25.0, func() -> void: hud.tell("Pak Suroyo? Kenapa Bapak masih di sini?", 3.6, "Aku")); after(28.6, func() -> void: station.darken(false); station.door_t = -1.0; station.door_level = 1.0; station.lamp_dipped.emit("door", 1.0); sound.flat("saklar", -6.0)); after(28.7, func() -> void: master.leave())
+	after(25.0, func() -> void: hud.tell("Pak Suroyo? Kenapa Bapak masih di sini?", 3.6, "Nayla")); after(28.6, func() -> void: station.darken(false); station.door_t = -1.0; station.door_level = 1.0; station.lamp_dipped.emit("door", 1.0); sound.flat("saklar", -6.0)); after(28.7, func() -> void: master.leave())
 	after(31.0, func() -> void: sound.loop("kereta", Vector3.ZERO, false); sound.at("rantai_jatuh", Vector3(0.55, 1.0, 14.8), 4.0, 1.0, 7.0); station.prop("rantai").visible = false); after(32.4, func() -> void: station.open("gerbang", 3.4); sound.at("gerbang_buka", Vector3(0.55, 1.2, 14.9), 1.0, 1.0, 6.0))
 	after(33.5, func() -> void: look_to = NAN; free_hands(); aim("Gerbangnya kebuka. Pulang!"); hud.tell("Gerbangnya kebuka!", 3.0); keep("Peron"))
 

@@ -33,7 +33,7 @@ func opening() -> void:
 	player.global_position = Vector3(2.35, 0, 1.6); player.yaw = 0.0; player.rotation.y = 0.0; cam.snap(player.global_position, 0.0); locked = true; player.control = false; hud.fade = 1.0; hud.fade_to = 1.0; aim("", false)
 	after(1.6, func() -> void: hud.card("Bab 3: Kali Lawang", 3.4, true)); after(6.0, func() -> void: hud.veil(0.0, 3.0)); after(8.0, func() -> void: hud.tell("Itu jembatannya. Tengahnya udah nggak ada.", 3.6)); after(9.2, free_hands)
 	after(11.6, func() -> void: f.sorot = true; station.lamp("sorot", true); sound.at("saklar", Vector3(0, 1.5, 0), 2.0); sound.flat("padam", -10.0); step = 0; show_him(); freeze(); keep("Kali Lawang", true))
-	after(13.4, func() -> void: hud.tell("Lampu depan keretanya nyala sendiri.", 4.0)); after(18.0, func() -> void: hud.tell("Yang nelepon itu diam aja. Dia bengong lihat lampunya.", 4.2)); after(22.6, func() -> void: hud.tell("Ada orang di samping rel. Topinya merah. Itu Pak Suroyo!", 4.6); aim("Ikutin Pak Suroyo"))
+	after(13.4, func() -> void: hud.tell("Lampu depan keretanya nyala sendiri.", 4.0)); after(18.0, func() -> void: hud.tell("Yang nelepon itu diam aja. Selama lampu itu nyala, dia nggak bisa ke mana-mana.", 4.2)); after(22.6, func() -> void: hud.tell("Ada orang di samping rel. Topinya merah. Itu Pak Suroyo!", 4.6); aim("Ikutin Pak Suroyo"))
 func after_restore() -> void:
 	player.collision_mask = COLLIDE
 	if not has("sorot"): begin()
@@ -84,7 +84,7 @@ func follow_up(wait := 3.0) -> void:
 func read_now(id: String) -> void: if id == "catatan_1" and not has("log"): f.log = true; step = maxi(step, 1); aim("Ambil kunci wesel di ujung jembatan", false)
 func close() -> void:
 	super.close(); if has("log") and not has("kunci"): keep("Gardu", true)
-	if has("log") and not has("kunci") and once("jelas_log"): after(0.6, func() -> void: hud.tell("Suara Darmin. Ketukan Mbah. Dia bisa niru siapa aja.", 4.8))
+	if has("log") and not has("kunci") and once("jelas_log"): after(0.6, func() -> void: hud.tell("Suara Darmin. Ketukan Mbah. Panggilan Nduk. Dia bisa niru siapa aja yang pernah kudengar.", 4.8))
 func key() -> void:
 	work(find("kunci").at, 1.2, func() -> void: f.log = true; f.jembatan = true; f.kunci = true; station.prop("kunci_wesel").visible = false; sound.at("dia_kunci_1", player.global_position + Vector3.UP, -6.0); him.visible = false; aim("Balik ke darat"))
 	after(2.4, func() -> void: station.lamp("sorot", false); station.lamp("gardu", false); sound.flat("padam", -3.0); if player.torch_up: player.fail([[0.0, 1.0], [0.05, 0.2], [0.10, 0.9], [0.2, 0.3], [0.45, 1.0]]))

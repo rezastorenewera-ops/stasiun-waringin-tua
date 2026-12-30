@@ -28,7 +28,7 @@
 
 **Penelepon.** Sesuatu di Kali Lawang yang lapar cahaya. Dia ingin kereta itu, lengkap 63 orang. Kereta hanya berangkat dengan tiga tanda: sinyal hijau, peluit, papan hijau. Dia tidak bisa memberi tanda sendiri, jadi dia menelepon orang yang bisa.
 
-**Pemain adalah cucu Karsa.** Mbah tidak pernah mau cerita soal stasiun itu. Setelah dia meninggal, cucunya menemukan karcis lama KA 63 di saku seragamnya. Di balik karcis, Karsa menulis, “Kalau dengar suaraku di sana, jangan jawab.”
+**Pemain adalah Nayla, cucu Karsa dan anak Ratih.** Ibu melarangnya ke stasiun itu; dia datang untuk tahu kenapa Mbah lari. Mbah tidak pernah mau cerita soal stasiun itu. Setelah dia meninggal, cucunya menemukan karcis lama KA 63 di saku seragamnya. Di balik karcis, Karsa menulis, “Kalau dengar suaraku di sana, jangan jawab.”
 
 ### Tiga ketukan
 
@@ -51,6 +51,7 @@ Dulu, setiap pulang kerja, Mbah mengetuk pintu dua kali cepat, lalu sekali pelan
 - **Kepala Stasiun menangkap pemain** bukan untuk menyakiti. Setiap kali tertangkap, pemain bangun di bawah lampu terakhir. Dia yang mengantarnya ke sana.
 - **Di semua rekaman dia ada di belakang pemain** karena sedang menjaga punggungnya.
 - **Dia memberi hormat ke kereta yang lewat** karena itu tugasnya. Dia tahu kereta itu pergi ke mana.
+- Nayla memberi tanda berangkat di Bab 1 bukan karena percaya Penelepon, tapi karena gerbang terkunci dan dia mengira itu satu-satunya jalan pulang untuk semua orang.
 
 ## Bab 1: Kereta Terakhir
 
@@ -74,7 +75,7 @@ Sudah jadi di game. Yang berubah:
 >
 > Suroyo, kepala stasiun
 
-Pintu ke depan hanya terbuka untuk karcis yang sudah dilubangi. Di papan kondektur ada daftar penumpang: 62 nama dicentang. Nomor 63, "Karsa, kondektur", dicoret. Di bawahnya, tintanya masih basah: "diganti cucunya". Karcisnya ada di satu-satunya kursi kosong.
+Pintu ke depan hanya terbuka untuk karcis yang sudah dilubangi. Di papan kondektur ada daftar penumpang: 62 nama dicentang. Nomor 63, "Karsa, kondektur", dicoret. Di bawahnya, tintanya masih basah: "diganti Nayla, cucunya". Karcisnya ada di satu-satunya kursi kosong.
 
 Begitu karcis dilubangi, lampu mati. Waktu menyala lagi, semua penumpang sudah mengangkat kepala dan menoleh ke pemain. Ketukan itu terdengar lagi. Pemain melepas tang dan berbalik. Sesaat, wajah kosong kondektur memenuhi layar. Saat kamera kembali ke bahu pemain, ia masih berdiri di ujung gerbong, di belakang semua penumpang.
 
@@ -90,7 +91,7 @@ Begitu karcis dilubangi, lampu mati. Waktu menyala lagi, semua penumpang sudah m
 >
 > Enam puluh dua orang. Maafkan saya.
 
-Telepon kereta berdering. Suaranya suara Mbah: "Duduk saja, Le. Sebentar lagi sampai." Pemain mengambil engkol rem, menyalakan lampu di kamar kosong, menunggu Penelepon masuk, lalu mengunci pintunya dari luar.
+Telepon kereta berdering. Suaranya suara Mbah: "Duduk saja, Nduk. Sebentar lagi sampai." Pemain mengambil engkol rem, menyalakan lampu di kamar kosong, menunggu Penelepon masuk, lalu mengunci pintunya dari luar.
 
 **Lokomotif.** Masinisnya masih memegang tuas. Semua jam menunjuk 23.47. Di depan, lampu sorot kereta memperlihatkan jembatan yang tengahnya kosong. Pemain memasang engkol dan memutar rem tiga kali. Kereta berhenti beberapa meter sebelum jembatan. Lampu padam. Dari belakang terdengar pintu yang tadi dikunci, terbuka.
 
@@ -113,7 +114,7 @@ Telepon kereta berdering. Suaranya suara Mbah: "Duduk saja, Le. Sebentar lagi sa
 **Wesel.** Gemboknya dibuka. Tuasnya punya dua arah: LURUS, JEMBATAN dan BELOK, WARINGIN TUA. Telepon di gardu berdering. Di sini ceritanya bercabang.
 
 - **Tuas dibelokkan.** Pemain meniup peluit Mbah dan mengangkat papan hijau, gerakan yang sama seperti di Bab 1, kali ini untuk jalur yang benar. Penelepon sudah di belakangnya. Lalu ada tangan di bahu, tapi bukan bahu pemain. Kepala Stasiun berdiri di belakang Penelepon: "Peron ditutup." Kereta lewat, jendelanya terang, penumpangnya duduk tegak menatap ke depan. Setelah gerbong terakhir, keduanya tidak ada lagi.
-- **Telepon diangkat.** "Terima kasih, Le. Kursimu masih kosong." Tuasnya bergerak sendiri. Lanjut ke akhir buruk.
+- **Telepon diangkat.** "Terima kasih, Nduk. Kursimu masih kosong." Tuasnya bergerak sendiri. Lanjut ke akhir buruk.
 
 ## Bab 4 sampai 10
 

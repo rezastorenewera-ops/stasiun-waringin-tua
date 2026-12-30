@@ -449,15 +449,15 @@ func call_home() -> void:
 	after(1.6,func() -> void:
 		sound.hush(1.3)
 		sound.at("ketuk",player.bone_at("head"),-11.0))
-	after(2.5,func() -> void: hud.tell("Nak? Sudah lama Ibu menunggu kamu menelepon.",3.4,"Ibu"))
+	after(2.5,func() -> void: hud.tell("Nayla? Sudah lama Ibu menunggu kamu menelepon.",3.4,"Ibu"))
 	if f.letters.has("10"):
-		after(6.2,func() -> void: hud.tell("Bu, kenapa namaku ada di saku itu?",3.0,"Aku"))
-		after(9.6,func() -> void: hud.tell("Dulu Ibu kira itu nama adik Ibu.",3.8,"Ibu"))
+		after(6.2,func() -> void: hud.tell("Bu, kenapa namaku ada di saku itu?",3.0,"Nayla"))
+		after(9.6,func() -> void: hud.tell("Dulu Ibu kira Nayla itu nama adik Ibu. Ternyata itu namamu, ditulis sebelum kamu lahir.",3.8,"Ibu"))
 	elif f.proof.get("7",false):
-		after(6.2,func() -> void: hud.tell("Di pita ini, Ibu manggil siapa?",3.0,"Aku"))
+		after(6.2,func() -> void: hud.tell("Di pita ini, Ibu manggil siapa?",3.0,"Nayla"))
 		after(9.6,func() -> void: hud.tell("Bapak. Padahal Bapak lagi gendong Ibu.",3.8,"Ibu"))
 	else:
-		after(6.2,func() -> void: hud.tell("Bu, waktu itu Mbah pernah minta izin?",3.0,"Aku"))
+		after(6.2,func() -> void: hud.tell("Bu, waktu itu Mbah pernah minta izin?",3.0,"Nayla"))
 		after(9.6,func() -> void: hud.tell("Ibu baru enam tahun. Ibu cuma mau digendong.",3.8,"Ibu"))
 	after(13.6,lower_phone)
 	after(14.5,func() -> void:

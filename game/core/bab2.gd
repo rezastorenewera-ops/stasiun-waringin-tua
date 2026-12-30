@@ -113,7 +113,7 @@ func read_now(id: String) -> void:
 func close() -> void:
 	super.close()
 	if has("surat") and not has("daftar") and once("jelas_surat"): after(0.6, func() -> void: hud.tell("Jadi Pak Suroyo yang nahan kereta ini. Dan malah aku yang ngelepasin.", 5.4))
-	elif has("daftar") and not has("karcis") and once("jelas_daftar"): after(0.6, func() -> void: hud.tell("Karsa itu Mbah. Cucunya... ya aku.", 4.2))
+	elif has("daftar") and not has("karcis") and once("jelas_daftar"): after(0.6, func() -> void: hud.tell("Kursi 63 itu kursi Mbah. Dia sudah menulis namaku di bawahnya.", 4.2))
 	elif has("karsa") and not has("telepon") and once("jelas_karsa"): after(0.4, func() -> void: hud.tell("Jadi Mbah kabur. Terus Pak Suroyo yang disalahin.", 4.6))
 func ticket() -> void: work(find("karcis").at, 1.0, func() -> void: f.karcis = true; station.prop("karcis").visible = false; sound.at("kertas", player.global_position + Vector3.UP, -8.0); hud.tell("Kursi 63. Yang tadi kududuki.", 4.0); aim("Lubangin karcisnya di papan kondektur"); keep("Kereta"))
 func front_door() -> void:
@@ -176,7 +176,7 @@ func phone() -> void:
 	after(0.7, func() -> void: sound.loop("telepon", Vector3.ZERO, false); sound.at("telepon_angkat", find("telepon").at, -5.0); lift_phone())
 	after(1.6, func() -> void: sound.at("telepon_suara", player.global_position + Vector3.UP * 1.6, -5.0, 1.12, 2.0)); var t := 2.0
 	for l in Words.PHONE: after(t, func() -> void: hud.tell(l, 3.0, "Suara Mbah Karsa")); t += 3.4
-	after(t + 0.2, func() -> void: hud.tell("Mbah sudah ngingetin aku. Jangan jawab.", 3.4); sound.at("telepon_putus", player.global_position + Vector3.UP * 1.6, -14.0, 1.0, 1.5))
+	after(t + 0.2, func() -> void: hud.tell("Mbah sudah ngingetin aku. Jangan jawab. Apalagi kalau dia memanggilku Nduk.", 3.4); sound.at("telepon_putus", player.global_position + Vector3.UP * 1.6, -14.0, 1.0, 1.5))
 	after(t + 2.8 - 0.84, lower_phone)
 	after(t + 2.8, func() -> void: hang_up(); aim("Ambil engkol rem di dinding" if not has("engkol") else goal); keep("Kelas satu"))
 func take_crank() -> void:
