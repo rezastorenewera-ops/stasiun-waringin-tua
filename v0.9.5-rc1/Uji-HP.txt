@@ -1,0 +1,42 @@
+AMBANG INTERACTIVE
+STASIUN WARINGIN TUA   /   UJI ANDROID 0.9.5-rc1   /   BUILD 16
+
+Android 7 ke atas, ARM64, OpenGL ES 3.0
+Game memuat kilatan, jumpscare, dan suara mendadak.
+
+Kalau 0.9.4 Uji sudah terpasang, pilih Perbarui. Simpan aplikasi dan datanya.
+Pilih Lanjutkan untuk memeriksa progres lama sebelum memulai permainan baru.
+Kalau Android menolak pembaruan, simpan pesan error dan jangan hapus aplikasi lama.
+
+Cek cepat tanpa spoiler
+
+1   Sebelum main
+    Di menu utama, pindah ke layar utama HP. Musik dan hujan harus berhenti.
+    Buka lagi game. Suara menu harus kembali tanpa terdengar dua kali.
+
+2   Ruang tunggu
+    Putar kamera ke atas di depan tembok dan jendela, lalu mundur lewat pintu.
+    Cek garis berkedip, kamera tertahan, atau kepala yang menutupi layar.
+    Coba mode Sedang dulu. Untuk perbandingan, ulang di Tinggi dengan FPS aktif.
+
+3   Telepon
+    Dekati meja dari samping. Perhatikan kontak tangan dan gagang saat diangkat
+    dan dikembalikan. Jeda di tengah percakapan dan dengarkan dengan volume aman.
+    Saat dilanjutkan, dialog harus kembali dari tempat terakhir.
+
+4   Interupsi Android
+    Saat sedang berjalan, pindah aplikasi lalu kembali. Game tetap dijeda.
+    Setelah dilanjutkan, karakter dan kamera harus diam sampai disentuh lagi.
+
+5   Mulai Bab 4
+    Ubah beberapa angka atau sakelar, tutup panel, lalu buka lagi.
+    Coba pindah aplikasi tepat setelah memasukkan angka terakhir yang benar.
+    Setelah memilih Lanjutkan, kunci harus terbuka satu kali.
+
+Uji durasi
+    Kalau main sampai selesai, catat waktu di kredit dan total waktu nyata.
+    Catat juga bagian yang membingungkan atau terasa berulang.
+
+Kalau menemukan masalah
+    Catat tipe HP, versi Android, mode grafis, bab/lokasi, dan tindakan terakhir.
+    Rekaman 10–15 detik atau tangkapan layar dengan FPS aktif akan membantu.
