@@ -14,6 +14,7 @@ var captions := VBoxContainer.new()
 var cinematic := false
 var puzzle := preload("res://ui/sandi.gd").new()
 var before_pause: Array[Control] = []
+var puzzle_focus: Control
 signal resume_asked; signal closed; signal home_asked; signal began; signal resumed; signal changed(what: String); signal quit_asked; signal restart_wanted
 const Settings = preload("res://core/settings.gd"); const Look = preload("res://ui/look.gd"); const SettingsWindow = preload("res://ui/settings_window.gd"); const Touch = preload("res://ui/touch.gd")
 var body: Font = load("res://ui/fonts/Inter-Regular.otf"); var strong: Font = load("res://ui/fonts/Inter-Medium.otf"); var thin: Font = load("res://ui/fonts/InterDisplay-Light.otf")
@@ -133,6 +134,9 @@ func start() -> void: awake = true; logo.hide(); backdrop.hide(); title.visible 
 func arrive() -> void: awake = false; logo.hide(); backdrop.hide(); touch.visible = false; title.visible = false; settings.visible = false; fade = 1.0; fade_to = 1.0      # from another chapter: no title page
 func pause(on: bool) -> void:
 	if on and not menu.visible:
+		if puzzle.visible:
+			puzzle_focus = get_viewport().gui_get_focus_owner()
+			puzzle.suspend(true)
 		for item in [puzzle, prompt, film, sheet, last, tapper, captions, hint, kept, dot, middle, more, narration, cell, fps]:
 			if item.visible:
 				before_pause.append(item)
@@ -149,6 +153,11 @@ func pause(on: bool) -> void:
 		buttons["jeda/Lanjutkan"].grab_focus()
 	else:
 		settings.visible = false; notebook.visible = false; menu_layers(); var f := get_viewport().gui_get_focus_owner(); if f: f.release_focus()
+		if puzzle.visible:
+			puzzle.suspend(false)
+			if is_instance_valid(puzzle_focus) and puzzle.is_ancestor_of(puzzle_focus) and puzzle_focus.is_visible_in_tree():
+				puzzle_focus.grab_focus()
+		puzzle_focus = null
 func say(s: String, seconds := 5.0, key := "") -> void: hint.text = s; hint_t = seconds; hint_key = key
 func unsay(key: String) -> void: if hint_key == key: hint_t = 0.0; hint_key = ""      # done what it asked for
 # ---- the chapter: what he thinks, what there is to do, what lies in front of him

@@ -2,7 +2,7 @@ STASIUN WARINGIN TUA  -  versi uji untuk Android
 
 Pasang
 1. Kirim StasiunWaringinTua-<versi>.apk ke HP (Drive, WhatsApp sebagai dokumen, atau kabel).
-2. Cocokkan SHA-256 dengan halaman rilis. Batalkan jika berbeda.
+2. Cocokkan SHA-256 dengan berkas SHA256SUMS yang menyertai paket uji. Batalkan jika berbeda.
 3. Ketuk berkasnya. Android akan minta izin "Instal aplikasi tidak dikenal" untuk
    aplikasi yang dipakai membukanya: izinkan, lalu ketuk Instal.
 
@@ -10,6 +10,13 @@ APK dengan akhiran -uji memakai ID aplikasi sendiri. Versi 0.6.0 bisa tetap
 terpasang. Simpanan dan pengaturannya tidak ikut disalin ke aplikasi Uji.
 
 Butuh Android 7 ke atas, prosesor 64-bit (arm64), OpenGL ES 3.0.
+
+Uji internal 0.9.5-rc1 (build 16)
+  - Pasang sebagai pembaruan 0.9.4 Uji. Jangan hapus aplikasi atau datanya.
+  - Setelah kembali dari aplikasi lain, pilih Lanjutkan untuk meneruskan permainan.
+  - Angka, urutan kartu, sakelar relai, dan posisi kabel diingat saat panel
+    ditutup atau permainan dijeda. Pilihan akhir disimpan sebelum layar meredup.
+  - Simpanan lama tetap bisa dibaca. Simpanan baru memerlukan build ini atau lebih baru.
 
 Baru di versi 0.9.4 (build 15)
   - Bisa dipasang di atas 0.9.3 Uji tanpa menghapus aplikasi lama.

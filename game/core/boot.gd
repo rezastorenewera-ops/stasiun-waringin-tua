@@ -14,7 +14,7 @@ func _ready() -> void:
 	if test: get_tree().change_scene_to_file.call_deferred(path); return
 	DisplayServer.mouse_set_mode(DisplayServer.MOUSE_MODE_HIDDEN)
 	resized.connect(queue_redraw)
-	if OS.has_feature("mobile") or not ResourceLoader.exists(FILM): Settings.quality = Settings.LITE; path = LIGHT; ResourceLoader.load_threaded_request(path); return      # one picture there, made for it
+	if OS.has_feature("mobile") or not ResourceLoader.exists(FILM): Settings.quality = Settings.LITE; path = LIGHT; prepare(); return      # one picture there, made for it
 	if not Settings.window: get_window().mode = Window.MODE_FULLSCREEN
 	if not Settings.chosen:
 		var g := Gpu.suggest(); Settings.quality = g[0]; Settings.write(); Settings.remember("dipilih_untuk", g[1])
@@ -29,7 +29,51 @@ func _ready() -> void:
 	Settings.remember("sudah_ulang", false); if not Settings.lite(): Settings.remember("film_dibuka", true)
 	Settings.note = Settings.recall("pesan", ""); Settings.remember("pesan", "")
 	if Settings.note == "" and Settings.recall("dipilih_untuk", "") != "": Settings.note = "Grafis %s dipilih otomatis untuk %s. Bisa diganti di Pengaturan." % [Settings.MODES[Settings.quality], Settings.recall("dipilih_untuk", "")]; Settings.remember("dipilih_untuk", "")
-	ResourceLoader.load_threaded_request(path)
+	prepare()
+# Keep the warning responsive without handing OpenGL scene creation to a
+# worker. Hold each resource until the scene takes over its references.
+const BUDGET_US := 6500
+var queue: Array[String] = []
+var pinned: Array[Resource] = []
+var scene: PackedScene
+
+func prepare() -> void:
+	if path != LIGHT:
+		ResourceLoader.load_threaded_request(path)
+		return
+	var seen := {}
+	for part in ["res://lite/station.tscn","res://lite/master.tscn","res://lite/player.tscn"]:
+		for dependency in ResourceLoader.get_dependencies(part):
+			# Dependencies can be a path, a UID, or UID::type::fallback.
+			var fields := dependency.split("::")
+			var file := fields[fields.size()-1]
+			if file.is_empty(): file = fields[0]
+			if seen.has(file): continue
+			seen[file] = true
+			queue.append(file)
+		queue.append(part)
+	queue.append(path)
+	queue.reverse()
+
+func advance() -> int:
+	if scene: return ResourceLoader.THREAD_LOAD_LOADED
+	if path != LIGHT:
+		var status := ResourceLoader.load_threaded_get_status(path)
+		if status != ResourceLoader.THREAD_LOAD_LOADED: return status
+		scene = ResourceLoader.load_threaded_get(path) as PackedScene
+	else:
+		var deadline := Time.get_ticks_usec() + BUDGET_US
+		while not queue.is_empty():
+			var id: String = queue.pop_back()
+			var asset := ResourceLoader.load(id)
+			if not asset: return ResourceLoader.THREAD_LOAD_FAILED
+			if id == path:
+				scene = asset as PackedScene
+				break
+			pinned.append(asset)
+			if Time.get_ticks_usec() >= deadline: return ResourceLoader.THREAD_LOAD_IN_PROGRESS
+	return ResourceLoader.THREAD_LOAD_LOADED if scene else ResourceLoader.THREAD_LOAD_FAILED
+
 func _input(event: InputEvent) -> void:
 	if t > 0.7 and event.is_pressed() and (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey or event is InputEventJoypadButton):
 		skip = true
@@ -38,7 +82,7 @@ func _input(event: InputEvent) -> void:
 func _process(dt: float) -> void:
 	if Settings.testing(): return
 	t += dt
-	var status := ResourceLoader.load_threaded_get_status(path)
+	var status := advance()
 	if status in [ResourceLoader.THREAD_LOAD_FAILED,ResourceLoader.THREAD_LOAD_INVALID_RESOURCE]:
 		failed = true
 		set_process(false)
@@ -46,7 +90,7 @@ func _process(dt: float) -> void:
 		fade += dt
 		if fade >= 0.42:
 			set_process(false)
-			get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(path))
+			get_tree().change_scene_to_packed(scene)
 	queue_redraw()
 
 func _draw() -> void:

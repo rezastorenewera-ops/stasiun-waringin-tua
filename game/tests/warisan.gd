@@ -78,7 +78,7 @@ func solve(panel: Control) -> void:
 	match m.kind:
 		"kode":
 			for i in m.cells.size():
-				for j in int(m.spec[2][i]): panel.tiles[i].pressed.emit()
+				for j in posmod(int(m.spec[2][i])-m.cells[i],10): panel.tiles[i].pressed.emit()
 		"urut":
 			for text in m.spec[2]: panel.tiles[m.options.find(text)].pressed.emit()
 		"saksi":
@@ -157,7 +157,15 @@ func run() -> void:
 		check(choices.size() == (3 if bits == 7 else 2),"pilihan akhir %d" % bits)
 	for files in Book.FILES.values():
 		for item in files:
-			if item[4][0] not in ["jalur","relai"]: continue
+			var kind: String = item[4][0]
+			if kind in ["kode","urut","jalur","relai"]:
+				var original := Model.new(item[4])
+				original.press(0)
+				original.press(1)
+				var copy := Model.new(item[4])
+				copy.restore_moves(original.snapshot())
+				check(copy.cells == original.cells and copy.snapshot() == original.snapshot() and copy.lit == original.lit,"pulih "+item[1])
+			if kind not in ["jalur","relai"]: continue
 			var test := Model.new(item[4])
 			for j in 47: test.press((j*j+13)%test.cells.size())
 			for j in 128:
@@ -208,6 +216,9 @@ func run() -> void:
 				if id == 6:
 					check(visit(g,c.current()[0]),"akses tanpa catatan")
 					g.hud.puzzle.act(0)
+					g.pause(true)
+					check(c.latest(true).get("data",{}).get("f",{}).get("moves",[]) == [1,0,0,0],"angka tersimpan saat masuk latar")
+					g.pause(false)
 					g.back()
 					check(c.f.found.is_empty() and c.f.step == 0,"kunci belum terbuka")
 					check(c.resume(),"tinggalkan kunci")
@@ -239,6 +250,8 @@ func run() -> void:
 			if not visit(g,c.current()[0]): quit(1); return
 			var panel = g.hud.puzzle
 			check(panel.visible and not g.player.control,"panel")
+			if id == 6 and step == 0:
+				check(panel.model.cells == [1,0,0,0],"angka tetap setelah muat dan membaca dokumen")
 			for widget in panel.board.get_children():
 				if widget is Label and widget.position.x < 500:
 					check(widget.size.x <= 520 and widget.size.y <= 140,"kolom teks")
@@ -262,9 +275,13 @@ func run() -> void:
 				check(not g.player.receiver and g.player.control,"telepon kembali ke meja")
 			check(not panel.visible and not c.reading,"panel tertutup")
 			if step < 4:
-				check(c.resume() and c.f.step == step+1,"checkpoint kasus")
+				check(c.resume() and c.f.step == step+1 and not c.f.has("moves"),"checkpoint kasus")
 				await process_frame
-		for i in 66: g.frame(0.1)
+		if id in [7,9,11,12]:
+			check(c.resume() and c.f.get("departing",false) and c.locked,"keputusan tersimpan sebelum pindah")
+			for i in 5: g.frame(0.1)
+		else:
+			for i in 66: g.frame(0.1)
 	var end := await at(4)
 	check(end != null and end.chapter.ending() == 3,"akhir ketiga")
 	for outcome in [3,1,2]:
@@ -278,7 +295,8 @@ func run() -> void:
 			c.examine(c.current()[0])
 			last.hud.puzzle.act(outcome-1)
 			last.hud.puzzle.submit()
-			for j in 66: last.frame(0.1)
+			check(c.resume() and c.f.get("ending",0) == outcome,"pilihan bertahan setelah aplikasi ditutup")
+			for j in 5: last.frame(0.1)
 			end = await at(4)
 		var ep = end.chapter
 		check(ep.resume() and ep.ending() == outcome,"akhir tersimpan "+Book.ENDINGS[outcome])

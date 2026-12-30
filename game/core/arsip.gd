@@ -101,6 +101,12 @@ func opening() -> void:
 func after_restore() -> void:
 	if not f.has("letters"): f.letters = {}
 	if area != 1: player.collision_mask = 5
+	if f.get("departing",false):
+		locked = true
+		player.control = false
+		hud.veil(1.0,0.35)
+		after(0.45,depart)
+		return
 	populate()
 
 func targets() -> Array:
@@ -213,7 +219,9 @@ func examine(id: String) -> void:
 		keep(doc[1],true)
 		hud.note(doc[1],doc[2])
 		return
-	if not instrument: instrument = Model.new(item[4],Book.choices(part,f.proof))
+	if not instrument:
+		instrument = Model.new(item[4],Book.choices(part,f.proof))
+		instrument.restore_moves(f.get("moves",[]))
 	hud.puzzle.open(item,instrument)
 	hud.thumbs()
 	game.pointer(true)
@@ -225,8 +233,17 @@ func fall() -> void:
 	if reading: return
 	super.fall()
 
+func suspend() -> void:
+	if not reading or not hud.puzzle.visible or not instrument: return
+	var moves := instrument.snapshot()
+	if f.get("moves",[]) == moves: return
+	if moves.is_empty(): f.erase("moves")
+	else: f.moves = moves
+	keep(current()[1],true)
+
 func close() -> void:
 	if not reading: return
+	suspend()
 	hud.puzzle.hide()
 	game.pointer(false)
 	super.close()
@@ -246,8 +263,9 @@ func resolve(choice: int) -> void:
 		else:
 			f.proof[str(part)] = choice == 0
 			if choice == 1: line = Book.FAREWELL[part]
-	close()
 	instrument = null
+	f.erase("moves")
+	close()
 	master.call_off()
 	clear_marks()
 	hud.touch.shown.umpan = false
@@ -268,6 +286,10 @@ func resolve(choice: int) -> void:
 		locked = true
 		player.control = false
 		aim("",false)
+		# Keep the decision before the fade. Android may stop the process
+		# here, or during the recap before the next room saves its entrance.
+		f.departing = true
+		keep(entry[1],true)
 		after(4.9,func() -> void: sound.flat("kopling",-7.0); hud.veil(1.0,1.3))
 		after(6.4,depart)
 
@@ -291,7 +313,7 @@ func journal() -> String:
 	return "\n".join(lines)
 
 func follow_up(wait := 3.0) -> void:
-	if f.is_empty(): return
+	if f.is_empty() or f.get("departing",false): return
 	if area != 1:
 		master.deaf = false
 		master.hiding = false

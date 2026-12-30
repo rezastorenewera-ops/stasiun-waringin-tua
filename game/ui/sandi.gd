@@ -94,7 +94,7 @@ func wheel(e: InputEvent,i: int) -> void:
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: act(i)
 
 func act(i: int, direction := 1) -> void:
-	if loose: return
+	if loose or not visible: return
 	failed = false
 	if direction == -1:
 		for j in 8: model.press(i)
@@ -110,6 +110,13 @@ func release_if_solved() -> void:
 		movement = create_tween()
 		movement.tween_interval(0.26)
 		movement.tween_callback(submit)
+
+# The menu hides us without pausing SceneTree. Preserve the final click
+# until the instrument is visible again, including its remaining delay.
+func suspend(on: bool) -> void:
+	if not loose or not movement or not movement.is_valid(): return
+	if on: movement.pause()
+	else: movement.play()
 
 func _process(dt: float) -> void:
 	if not visible or not model or model.kind != "kode": return

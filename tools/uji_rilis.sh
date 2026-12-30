@@ -14,9 +14,9 @@ run_scene() {
     local pacing=()
     # Playback bots advance their own simulation clock. Avoid catching up
     # hundreds of seconds of physics on the first frame after a long sweep.
-    if [[ $name == kamera || $name == gerak || $bot == tamat* ]]; then pacing=(--fixed-fps 60); fi
+    if [[ $name == pulih || $name == kamera || $name == gerak || $bot == tamat* ]]; then pacing=(--fixed-fps 60); fi
     local touch=0
-    if [[ $name == sentuh ]]; then touch=1; fi
+    if [[ $name == sentuh || $name == pulih ]]; then touch=1; fi
     echo "Menguji $name"
     if ! XDG_DATA_HOME="$dir" SENTUH="$touch" timeout "${LIMIT:-650}" godot --headless \
         "${pacing[@]}" --path "$project" --rendering-method gl_compatibility "res://lite/$scene.tscn" \
@@ -29,7 +29,13 @@ run_scene() {
     grep -c '^  ok' "$dir/log"
 }
 godot --headless --path "$project" -s res://tests/cek.gd
+mkdir -p "$reports/muat"
+XDG_DATA_HOME="$reports/muat" timeout "${LIMIT:-650}" godot --headless --fixed-fps 60 --path "$project" \
+    --rendering-method gl_compatibility -s res://tests/muat.gd >"$reports/muat/log" 2>&1
+grep 'SELESAI, gagal: 0' "$reports/muat/log"
+if grep -E 'GAGAL|ERROR:|leaked at exit' "$reports/muat/log"; then exit 1; fi
 run_scene main rilis simpan
+run_scene main pulih pulih
 run_scene main telepon telepon
 run_scene main langkah langkah
 run_scene main ruang ruang

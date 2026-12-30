@@ -11,6 +11,7 @@ var lit := {}
 var remaining := {}
 var sequence: Array[int] = []
 var selected := -1
+var turns: Array[int] = []
 var options: Array = []
 
 func _init(task: Array, choices := []) -> void:
@@ -46,6 +47,38 @@ func _init(task: Array, choices := []) -> void:
 				power()
 				if solved(): press(0)
 
+	# Save only moves made by the player, relative to the generated board.
+	if n: turns.resize(cells.size())
+
+func snapshot() -> Array:
+	match kind:
+		"kode": return cells.duplicate()
+		"relai","jalur": return turns.duplicate()
+		"urut":
+			var order := []
+			for i in sequence: order.append(spec[2].find(options[i]))
+			return order
+	return []
+
+func restore_moves(moves: Variant) -> void:
+	if not moves is Array or moves.is_empty(): return
+	# Never load a raw circuit or an answer. Replay a bounded, validated
+	# set of presses on the same puzzle, even if the cards have shuffled.
+	if kind == "urut":
+		if moves.size() > options.size(): return
+		var seen := {}
+		for id in moves:
+			if not id is int or id < 0 or id >= options.size() or seen.has(id): return
+			seen[id] = true
+		for id in moves: press(options.find(spec[2][id]))
+		return
+	if moves.size() != cells.size(): return
+	var limit := 10 if kind == "kode" else (4 if kind == "jalur" else 2)
+	for count in moves:
+		if not count is int or count < 0 or count >= limit: return
+	for i in moves.size():
+		for j in moves[i]: press(i)
+
 func neighbor(i: int, d: int) -> int:
 	var p: Vector2i = Vector2i(i % n, floori(float(i)/n)) + DIR[d]
 	return p.x + p.y*n if Rect2i(0,0,n,n).has_point(p) else -1
@@ -66,6 +99,7 @@ func power() -> void:
 				queue.append(k)
 
 func press(i: int) -> void:
+	if not turns.is_empty(): turns[i] = (turns[i]+1) % (4 if kind == "jalur" else 2)
 	match kind:
 		"relai":
 			if not remaining.erase(i): remaining[i] = true

@@ -44,7 +44,11 @@ func _ready() -> void:
 	if a.size() > 0 and ResourceLoader.exists("res://tests/%s.gd" % a[0]): auto = load("res://tests/%s.gd" % a[0]).new(); auto.game = self; add_child(auto)
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST: leave()
-	elif what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and state == PLAY and auto == null: pause(true)
+	elif what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and auto == null:
+		if state == PLAY: pause(true)
+		elif is_node_ready(): sound.freeze(true)
+	elif what in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED] and auto == null:
+		if is_node_ready() and state != PAUSED and not leaving: sound.freeze(false)
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST: back()      # Android's own back gesture
 func go(n: int, carry := {}, resume := false) -> void: arriving = {"carry": carry, "resume": resume, "to": n, "elapsed": elapsed}; if not stay: get_tree().change_scene_to_file.call_deferred(SCENES[Book.AREAS.get(n,n)])
 func home() -> void: arriving = {}; get_tree().change_scene_to_file.call_deferred(SCENES[1])
@@ -57,6 +61,7 @@ var leaving := false
 func leave() -> void:
 	if leaving: return
 	leaving = true
+	if chapter: chapter.suspend()
 	hud.hide()
 	Settings.write()
 	Settings.remember("film_dibuka", false)
@@ -114,6 +119,7 @@ func pause(on: bool) -> void:
 	look = Vector2.ZERO
 	cam.owed = 0.0
 	sound.freeze(on)
+	if on and chapter: chapter.suspend()
 	hud.pause(on)
 	pointer(on or hud.puzzle.visible)
 	if not on:

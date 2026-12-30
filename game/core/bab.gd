@@ -27,6 +27,7 @@ func opening() -> void: pass
 func events(_dt: float) -> void: pass
 func replay(_dt: float) -> void: pass     # a film running
 func after_restore() -> void: pass
+func suspend() -> void: pass
 func danger() -> Vector2: return Vector2.ZERO      # how heavy the air is without anybody hunting, and how near he is
 func doors() -> Array: return []
 
@@ -51,6 +52,7 @@ func once(k: String) -> bool:
 func fresh() -> void: f = {}; kept = {}; told = {}; due.clear(); aim(""); rebuild()
 func begin() -> void: fresh(); pages(Told.BEFORE.get(part, []), opening)
 # ---- a few plain sentences on black: who, where, why. A tap turns the page
+const Archive = preload("res://core/warisan.gd")
 const Told = preload("res://core/ingatan.gd")
 var leaves: Array = []; var leaf_t := 0.0; var leaf_then := Callable()
 func pages(list: Array, then: Callable) -> void:
@@ -72,11 +74,16 @@ static func checkpoint(path: String) -> Dictionary:
 	var n: Variant = c.get_value("main", "bab", 1)
 	if typeof(n) != TYPE_INT or n < 1 or n == 5 or n > 12: return {}
 	var section := "bab%d" % n
+	# A temporary file may have been cut off just after an optional
+	# field. Current writers always finish the record with drain.
+	if path.ends_with(".tmp") and not c.has_section_key(section,"drain"): return {}
 	var data := {}
 	for key in ["f", "at", "yaw", "charge", "goal", "where", "torch"]:
 		if not c.has_section_key(section,key): return {}
 		data[key] = c.get_value(section,key)
 	if not data.f is Dictionary or not data.at is Vector3 or not data.at.is_finite(): return {}
+	if absf(data.at.x) > 128 or absf(data.at.z) > 256 or absf(data.at.y) > 32: return {}
+	if data.f.has("jatuh") and (not data.f.jatuh is int or data.f.jatuh < 0): return {}
 	if not data.goal is String or not data.where is String or not data.torch is bool: return {}
 	for key in ["yaw","charge"]:
 		if typeof(data[key]) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(data[key]): return {}
@@ -94,7 +101,17 @@ static func checkpoint(path: String) -> Dictionary:
 		if flags.has("reel") and (flags.step != 3 or typeof(flags.reel) != TYPE_INT or flags.reel < 0 or flags.reel > 2): return {}
 		if not flags.get("proof") is Dictionary or not flags.get("found") is Dictionary or not flags.get("history") is Array: return {}
 		for id in flags.proof:
-			if not id in ["7","9","11"] or not flags.proof[id] is bool: return {}
+			if not id in ["7","9","11"] or not flags.proof[id] is bool or int(id) > n: return {}
+		var entry: Array = Archive.FILES[n][flags.step]
+		for id in flags.found:
+			if not id is String or not is_same(flags.found[id],true): return {}
+			if id != entry[3][0][0] and id != entry[3][1][0]: return {}
+		if flags.has("departing"):
+			if not is_same(flags.departing,true) or flags.step != Archive.FILES[n].size()-1: return {}
+			if n in Archive.EVIDENCE and not flags.proof.has(str(n)): return {}
+			if n == 12:
+				var ending: Variant = flags.get("ending")
+				if not ending is int or ending < 1 or ending > Archive.choices(n,flags.proof).size(): return {}
 		for line in flags.history:
 			if not line is String: return {}
 	if data.charge < 0.0 or data.charge > 1.0: return {}
@@ -107,7 +124,15 @@ static func checkpoint(path: String) -> Dictionary:
 static func latest(testing: bool) -> Dictionary:
 	var path := file(testing)
 	var primary := checkpoint(path)
-	return checkpoint(path + ".bak") if primary.is_empty() else primary
+	if not primary.is_empty(): return primary
+	# A crash after rotating the old save may leave the next one fully
+	# written but not installed. Rescue it before the next write reuses .tmp.
+	var pending := checkpoint(path + ".tmp")
+	if not pending.is_empty():
+		var dir := DirAccess.open(path.get_base_dir())
+		if dir != null: dir.rename(path + ".tmp",path)
+		return pending
+	return checkpoint(path + ".bak")
 
 static func saved(testing := false) -> int:
 	return latest(testing).get("part",0)
